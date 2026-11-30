@@ -42,6 +42,8 @@ tr.p.open td{background:var(--accent-tint)}
 .c.none{background:var(--warn-tint);color:var(--warn);font-weight:600}
 .c.unk{color:var(--ink3);font-weight:600}
 .c.na{color:var(--ink3);background:#f1f1f1;font-weight:600}
+.c.so{background:#1A1D21;color:#fff}
+.hold td{background:#FAFAFB}.hold .why{font-size:12px;color:var(--ink2);margin-top:2px}.hold .by{font-size:11px;color:var(--ink3);margin-top:2px}
 .num{font-weight:700}
 .num.bad{color:var(--accent-ink)}
 .flags{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left}
@@ -84,6 +86,9 @@ tr.det td{background:#FBFBFC;text-align:left;padding:10px 16px 14px}
  <div class="stats" id="stats"></div>
  <div id="statDet"></div>
 
+ <div class="card" id="holdCard" hidden><h2>일시품절 · 판매중지 <small>수동 등록 (국주 전달) · 판매 재개하면 빠짐</small></h2>
+  <div class="tw"><table><thead><tr id="thH"></tr></thead><tbody id="tbH"></tbody></table></div></div>
+
  <div class="card"><h2>채널별 예약 발송일 <small>상품을 누르면 채널별 안내 문구 · 미송 · 입고 일정</small></h2>
   <div class="sub"><span class="c rv">12/9</span> 예약 발송일 &nbsp; <span class="c gen">일반</span> 일반 발송 &nbsp; <span class="c none">표기 없음</span> 예약 표기 안 됨 &nbsp; <span class="c unk">?</span> 확인 못 함 &nbsp; <span class="c na">미등록</span> 그 채널에 상품 없음(상품 등록 현황 기준)</div>
   <div class="tw"><table><thead><tr id="thA"></tr></thead><tbody id="tbA"></tbody></table></div></div>
@@ -108,12 +113,13 @@ const WD='일월화수목금토';
 const today=new Date();today.setHours(0,0,0,0);
 const dOf=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d);};
 const daysAgo=s=>{if(!s)return null;return Math.round((today-dOf(s))/864e5);};
-let PRE={items:[],scan:{}},STK=null,brand='전체',openK=null,statK=null;
+let PRE={items:[],scan:{}},STK=null,HOLD=null,brand='전체',openK=null,statK=null;
 
 async function load(){
   const v='?v='+Date.now();
   try{PRE=await fetch('preorder.json'+v).then(r=>r.json());}catch(e){}
   try{STK=await fetch('stock.json'+v).then(r=>r.json());}catch(e){STK=null;}
+  try{HOLD=await fetch('hold.json'+v).then(r=>r.json());}catch(e){HOLD=null;}
   build();
 }
 function stockOpts(name,opt){ // 같은 상품의 옵션들 (opt 있으면 그 컬러만)
@@ -154,6 +160,12 @@ function build(){
   fr.push(STK?`<span class="${stale>=1?'old':''}">재고(이지어드민) ${esc(STK.asof)}${stale>=1?` · ${stale}일 전`:''}</span>`:'<span class="old">재고 파일 없음</span>');
   if(STK&&STK.inbAsof)fr.push(`<span class="${daysAgo(STK.inbAsof)>=3?'old':''}">입고 일정 ${esc(STK.inbAsof)}</span>`);
   document.getElementById('fresh').innerHTML=fr.join('');
+
+  // H 일시품절
+  const H=(HOLD&&HOLD.items)||[];const hc=document.getElementById('holdCard');hc.hidden=!H.length;
+  if(H.length){document.getElementById('thH').innerHTML='<th class="l">상품</th><th>재고</th>'+CH.map(([,l])=>`<th>${l}</th>`).join('')+'<th class="l">품절일</th>';
+    document.getElementById('tbH').innerHTML=H.map(h=>{const os=stockOpts(h.name,h.opt);const st=os.reduce((a,o)=>a+Math.max(0,o.st),0);
+      return `<tr class="hold"><td class="l nm"><b>${esc(h.name)}</b>${h.opt?`<small>${esc(h.opt)}</small>`:''}<div class="why">${esc(h.why||'')}${h.extra?' · '+esc(h.extra):''}</div>${h.by?`<div class="by">${esc(h.by)}</div>`:''}</td><td>${os.length?st+'장':'-'}</td>`+CH.map(([k])=>{const v=(h.ch||{})[k];return `<td>${v==='so'?'<span class="c so">품절</span>':v==='na'?'<span class="c na">미등록</span>':'<span class="c unk">?</span>'}</td>`}).join('')+`<td class="l">${md(h.since)}</td></tr>`}).join('');}
 
   // A
   const items=PRE.items.map(it=>({...it,opts:stockOpts(it.name,it.opt)}));
