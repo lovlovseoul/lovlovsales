@@ -62,6 +62,11 @@ tr.det td{background:#FBFBFC;text-align:left;padding:10px 16px 14px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 16px 10px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;color:var(--ink2);background:var(--card)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.brandrow{display:flex;gap:7px;align-items:center}
+.brandrow button{font-size:13px;font-weight:700;padding:7px 18px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);background:var(--card)}
+.brandrow button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.brandrow small{color:var(--ink3);font-size:12px;margin-left:6px}
+.shc{font-size:12px;color:var(--ink2)}
 .inl{font-size:12px;color:var(--ink2);white-space:nowrap}
 .inl i{font-style:normal;color:var(--ink3)}
 .cal{display:flex;flex-direction:column}
@@ -83,13 +88,14 @@ tr.det td{background:#FBFBFC;text-align:left;padding:10px 16px 14px}
  <div class="hd"><h1>예약발송 현황</h1>
   <p>채널별 예약 발송일 · 미송(재고 없이 주문 들어온 수량) · 입고 일정을 한 화면에서</p>
   <div class="fresh" id="fresh"></div></div>
+ <div class="brandrow" id="brandRow"></div>
  <div class="stats" id="stats"></div>
  <div id="statDet"></div>
 
  <div class="card" id="holdCard" hidden><h2>일시품절 · 판매중지 <small>수동 등록 (국주 전달) · 판매 재개하면 빠짐</small></h2>
   <div class="tw"><table><thead><tr id="thH"></tr></thead><tbody id="tbH"></tbody></table></div></div>
 
- <div class="card"><h2>채널별 예약 발송일 <small>상품을 누르면 채널별 안내 문구 · 미송 · 입고 일정</small></h2>
+ <div class="card"><h2><span id="aTitle">채널별 예약 발송일</span> <small>상품을 누르면 채널별 안내 문구 · 미송 · 입고 일정</small></h2>
   <div class="sub"><span class="c rv">12/9</span> 예약 발송일 &nbsp; <span class="c gen">일반</span> 일반 발송 &nbsp; <span class="c none">표기 없음</span> 예약 표기 안 됨 &nbsp; <span class="c unk">?</span> 확인 못 함 &nbsp; <span class="c na">미등록</span> 그 채널에 상품 없음(상품 등록 현황 기준)</div>
   <div class="tw"><table><thead><tr id="thA"></tr></thead><tbody id="tbA"></tbody></table></div></div>
 
@@ -113,7 +119,9 @@ const WD='일월화수목금토';
 const today=new Date();today.setHours(0,0,0,0);
 const dOf=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d);};
 const daysAgo=s=>{if(!s)return null;return Math.round((today-dOf(s))/864e5);};
-let PRE={items:[],scan:{}},STK=null,HOLD=null,brand='전체',openK=null,statK=null;
+let PRE={items:[],scan:{}},STK=null,HOLD=null,brand='전체',openK=null,statK=null,CHX=CH;
+let B=(()=>{try{return localStorage.getItem('po_brand')||'로브로브'}catch(e){return '로브로브'}})();
+const LESCH=[['musinsa','무신사']];
 
 async function load(){
   const v='?v='+Date.now();
@@ -135,15 +143,43 @@ function cover(o){ // 미송을 입고로 언제 메우는지
 }
 function inList(o){return (o.in||[]).map(i=>`<span class="inl">${i.q}장 ${i.eta?md(i.eta):'<i>미정</i>'}${i.rd?` <i>${esc(i.rd)}</i>`:''}${i.stale?' <i>(지남)</i>':''}</span>`).join('<br>')||'<span class="inl"><i>없음</i></span>';}
 
+function sheetRsv(name,color){ // 입출고 시트 예약발송일 칸 (stock.json rsvRaw, 영문명 키)
+  if(!STK||!STK.rsvRaw)return null;const key=Object.keys(STK.P).find(x=>nk(x)===nk(name));const en=key&&STK.P[key].en;
+  const raw=en&&Object.entries(STK.rsvRaw).find(([k])=>nk(k)===nk(en));if(!raw)return null;
+  const txt=raw[1];const m={};const re=/(?:([A-Za-z][A-Za-z ]*[A-Za-z]))?\s*(\d{1,2})\/(\d{1,2})/g;let x;
+  while((x=re.exec(txt))){const c=(x[1]||'').trim().toUpperCase();const y=(+x[2]<today.getMonth()-5?today.getFullYear()+1:today.getFullYear());const d=y+'-'+String(+x[2]).padStart(2,'0')+'-'+String(+x[3]).padStart(2,'0');if(!m[c]||d<m[c])m[c]=d;}
+  const ks=Object.keys(m);const c=String(color||'').toUpperCase();
+  let d=null;if(c&&m[c])d=m[c];else if(m[''])d=m[''];else if(!c&&ks.length)d=ks.map(k=>m[k]).sort()[0];
+  return {txt,d,m};
+}
+function rvCols(t){ // '옵션별 예약배송 · DARK GRAY 12/4, BLACK/1(L) 12/11 이내 발송' → ['DARK GRAY','BLACK']
+  return String(t||'').replace(/^옵션별 예약배송 · /,'').replace(/ 이내 발송$/,'').split(', ').map(x=>x.replace(/\s+(\d+\/\d+|날짜 없음)$/,'').split('/')[0].trim().toUpperCase());
+}
+function lesItems(){ // 레세터: 무신사 상품(컬러별) 중 예약 걸렸거나 미송 있거나 시트에 예약발송일 있는 것
+  const L=(PRE.les&&PRE.les.list)||[];const out=[];const seen=new Set();
+  for(const e of L){const opts=stockOpts(e.name,e.color);seen.add(nk(e.name)+'|'+nk(e.color));
+    const mis=opts.some(o=>o.av<0&&o.sj>0);const sh=sheetRsv(e.name,e.color);
+    if(e.s==='rv'||mis||(sh&&sh.d))out.push({name:e.name,opt:e.color,les:true,sh,ch:{musinsa:{s:e.s,d:e.d||'',t:e.t,i:e.id}}});}
+  if(STK)for(const [p,v] of Object.entries(STK.P)){if(v.b!=='레세터')continue;
+    const cols=[...new Set(v.o.filter(o=>o.av<0&&o.sj>0).map(o=>o.c))];
+    for(const c of cols){if(seen.has(nk(p)+'|'+nk(c))||seen.has(nk(p)+'|'))continue;seen.add(nk(p)+'|'+nk(c));out.push({name:p,opt:c,les:true,sh:sheetRsv(p,c),ch:{musinsa:{s:'unk',t:'무신사 목록에서 못 찾음'}}});}}
+  return out;
+}
 function itemFlags(it,opts){
-  const F=[];const reg=CH.filter(([k])=>it.ch[k]&&it.ch[k].s!=='na');
+  const F=[];const reg=CHX.filter(([k])=>it.ch[k]&&it.ch[k].s!=='na');
   const rv=reg.filter(([k])=>it.ch[k].s==='rv'&&it.ch[k].d);
   const plain=reg.filter(([k])=>['gen','none'].includes(it.ch[k].s));
   const ds=[...new Set(rv.map(([k])=>it.ch[k].d))].sort();
   if(ds.length>1)F.push(['w',`채널마다 날짜 다름 (${ds.map(md).join(' · ')})`]);
   const mis=opts.reduce((a,o)=>a+Math.max(0,-o.av),0);
   if(rv.length&&plain.length)F.push([mis>0?'r':'w',`${plain.map(([k])=>CHN[k]).join('·')}는 예약 표기 없이 판매 중${mis>0?' (미송 있음)':''}`]);
-  if(mis>0){opts.filter(o=>o.av<0).forEach(o=>{const c=cover(o);if(!c.ok)F.push(['r',`${o.c} ${c.txt}`]);else if(c.eta&&ds.length&&c.eta>ds[0])F.push(['r',`${o.c} 입고(${md(c.eta)})가 발송일(${md(ds[0])})보다 늦음`]);});}
+  if(mis>0){opts.filter(o=>o.av<0).forEach(o=>{const c=cover(o);if(!c.ok)F.push(['r',`${o.c} ${c.txt}`]);else if(c.und&&rv.length)F.push(['w',`${o.c} 미송 ${-o.av} 중 일부는 입고일 미정 오더로 메워야 함 (예약 ${md(ds[0])})`]);else if(c.eta&&ds.length&&c.eta>ds[0])F.push(['r',`${o.c} 입고(${md(c.eta)})가 발송일(${md(ds[0])})보다 늦음`]);});}
+  if(it.les){const e=it.ch.musinsa||{};
+    if(e.s!=='rv'&&mis>0)F.push(['r',`미송 ${mis}인데 무신사 예약 표기 없이 판매 중 — 예약 설정 필요`]);
+    if(e.s==='rv'&&/옵션별/.test(e.t||''))opts.filter(o=>o.av<0&&o.sj>0&&!rvCols(e.t).includes(String(o.c).toUpperCase())).forEach(o=>F.push(['r',`${o.c} 미송 ${-o.av}인데 이 컬러는 예약 아님 (${String(e.t).replace(/^옵션별 예약배송 · /,'')}만 예약)`]));
+    const sh=it.sh;if(sh&&sh.d&&e.s==='rv'&&e.d&&sh.d!==e.d)F.push(['w',`시트 ${md(sh.d)} ≠ 무신사 ${md(e.d)} — 둘 중 하나 맞춰야 함`]);
+    if(sh&&sh.d&&e.s!=='rv')F.push(['w',`시트엔 예약발송 ${md(sh.d)}인데 무신사는 일반`]);
+    if(e.s==='rv'&&!(sh&&sh.d))F.push(['w','시트 예약발송일 칸 비어 있음']);}
   if(STK&&daysAgo(STK.asof)<2&&rv.length&&opts.length&&mis===0&&opts.every(o=>o.av>0))F.push(['i','재고상 미송 없음 — 예약 해제 검토']);
   return F;
 }
@@ -155,48 +191,52 @@ function cellA(e,k){
   return '<span class="c unk">?</span>';
 }
 function build(){
+  const LES=B==='레세터';CHX=LES?LESCH:CH;
+  document.getElementById('brandRow').innerHTML=['로브로브','레세터'].map(b=>`<button type="button" class="${b===B?'on':''}" data-brand="${b}">${b}</button>`).join('')+`<small>${LES?'무신사 · 입출고 시트(레세터) 예약발송일 · 레세터 미송':'8개 채널 · 로브로브 미송'}</small>`;
+  document.getElementById('aTitle').textContent=LES?'레세터 무신사 예약 발송일':'채널별 예약 발송일';
   const stale=STK?daysAgo(STK.asof):null;
-  const fr=[`<span>채널 발송일 ${esc(PRE.asof||'-')}</span>`];
+  const fr=[LES?`<span>무신사 발송일 ${esc((PRE.les||{}).asof||'-')}</span>`:`<span>채널 발송일 ${esc(PRE.asof||'-')}</span>`];
   fr.push(STK?`<span class="${stale>=1?'old':''}">재고(이지어드민) ${esc(STK.asof)}${stale>=1?` · ${stale}일 전`:''}</span>`:'<span class="old">재고 파일 없음</span>');
   if(STK&&STK.inbAsof)fr.push(`<span class="${daysAgo(STK.inbAsof)>=3?'old':''}">입고 일정 ${esc(STK.inbAsof)}</span>`);
   document.getElementById('fresh').innerHTML=fr.join('');
 
   // H 일시품절
-  const H=(HOLD&&HOLD.items)||[];const hc=document.getElementById('holdCard');hc.hidden=!H.length;
+  const H=((HOLD&&HOLD.items)||[]).filter(h=>(h.b||'로브로브')===B);const hc=document.getElementById('holdCard');hc.hidden=!H.length;
   if(H.length){document.getElementById('thH').innerHTML='<th class="l">상품</th><th>재고</th>'+CH.map(([,l])=>`<th>${l}</th>`).join('')+'<th class="l">품절일</th>';
     document.getElementById('tbH').innerHTML=H.map(h=>{const os=stockOpts(h.name,h.opt);const st=os.reduce((a,o)=>a+Math.max(0,o.st),0);
       return `<tr class="hold"><td class="l nm"><b>${esc(h.name)}</b>${h.opt?`<small>${esc(h.opt)}</small>`:''}<div class="why">${esc(h.why||'')}${h.extra?' · '+esc(h.extra):''}</div>${h.by?`<div class="by">${esc(h.by)}</div>`:''}</td><td>${os.length?st+'장':'-'}</td>`+CH.map(([k])=>{const v=(h.ch||{})[k];return `<td>${v==='so'?'<span class="c so">품절</span>':v==='na'?'<span class="c na">미등록</span>':'<span class="c unk">?</span>'}</td>`}).join('')+`<td class="l">${md(h.since)}</td></tr>`}).join('');}
 
   // A
-  const items=PRE.items.map(it=>({...it,opts:stockOpts(it.name,it.opt)}));
-  items.forEach(it=>{it.mis=it.opts.reduce((a,o)=>a+Math.max(0,-o.av),0);it.F=itemFlags(it,it.opts);it.first=CH.map(([k])=>it.ch[k]).filter(e=>e&&e.s==='rv'&&e.d).map(e=>e.d).sort()[0]||'9999';});
+  const items=(LES?lesItems():PRE.items).map(it=>({...it,opts:stockOpts(it.name,it.opt)}));
+  items.forEach(it=>{it.mis=it.opts.reduce((a,o)=>a+Math.max(0,-o.av),0);it.F=itemFlags(it,it.opts);it.first=CHX.map(([k])=>it.ch[k]).filter(e=>e&&e.s==='rv'&&e.d).map(e=>e.d).sort()[0]||'9999';});
   items.sort((a,b)=>a.first<b.first?-1:a.first>b.first?1:b.mis-a.mis);
-  document.getElementById('thA').innerHTML='<th class="l">상품</th><th title="이지어드민 재고 기준일 기준">미송'+(STK&&daysAgo(STK.asof)>=1?`<br><span style="font-weight:400">${md(STK.asof)} 기준</span>`:'')+'</th>'+CH.map(([,l])=>`<th>${l}</th>`).join('')+'<th class="l">확인</th>';
+  document.getElementById('thA').innerHTML='<th class="l">상품</th><th title="이지어드민 재고 기준일 기준">미송'+(STK&&daysAgo(STK.asof)>=1?`<br><span style="font-weight:400">${md(STK.asof)} 기준</span>`:'')+'</th>'+CHX.map(([,l])=>`<th>${l}</th>`).join('')+(LES?'<th class="l">입출고 시트 예약발송일</th>':'')+'<th class="l">확인</th>';
   const tbA=document.getElementById('tbA');
   tbA.innerHTML=items.length?items.map((it,ix)=>{const op=openK==='a'+ix;
-    return `<tr class="p${op?' open':''}" data-k="a${ix}"><td class="l nm"><b>${esc(it.name)}</b>${it.opt?`<small>${esc(it.opt)}</small>`:''}</td><td><span class="num${it.mis>0?' bad':''}">${STK?(it.opts.length?it.mis:'<span class="c unk">?</span>'):'-'}</span></td>`+CH.map(([k])=>`<td>${cellA(it.ch[k],k)}</td>`).join('')+`<td class="l"><div class="flags">${it.F.map(([t,s])=>`<span class="fl ${t}">${esc(s)}</span>`).join('')||'<span class="inl"><i>-</i></span>'}</div></td></tr>`+(op?detA(it):'');}).join(''):`<tr><td colspan="${CH.length+3}" class="empty">예약 걸린 상품 없음</td></tr>`;
+    return `<tr class="p${op?' open':''}" data-k="a${ix}"><td class="l nm"><b>${esc(it.name)}</b>${it.opt?`<small>${esc(it.opt)}</small>`:''}</td><td><span class="num${it.mis>0?' bad':''}">${STK?(it.opts.length?it.mis:'<span class="c unk">?</span>'):'-'}</span></td>`+CHX.map(([k])=>`<td title="${esc((it.ch[k]||{}).t||'')}">${cellA(it.ch[k],k)}${it.les&&/옵션별/.test((it.ch[k]||{}).t||'')?`<br><span class="inl"><i>${esc(String(it.ch[k].t).replace(/^옵션별 예약배송 · /,'').replace(/ 이내 발송$/,''))}</i></span>`:''}</td>`).join('')+(LES?`<td class="l shc">${it.sh&&it.sh.d?`<b>${md(it.sh.d)}</b>`:''}${it.sh?`<br><span class="inl"><i>${esc(it.sh.txt)}</i></span>`:'<span class="inl"><i>비어 있음</i></span>'}</td>`:'')+`<td class="l"><div class="flags">${it.F.map(([t,s])=>`<span class="fl ${t}">${esc(s)}</span>`).join('')||'<span class="inl"><i>-</i></span>'}</div></td></tr>`+(op?detA(it):'');}).join(''):`<tr><td colspan="${CHX.length+3+(LES?1:0)}" class="empty">${LES?'예약 걸렸거나 미송 있는 레세터 상품 없음':'예약 걸린 상품 없음'}</td></tr>`;
 
   // B
   const mis=[];if(STK)for(const [p,v] of Object.entries(STK.P))for(const o of v.o)if(o.sj>0&&o.av<0)mis.push({...o,p,b:v.b});
   mis.sort((a,b)=>a.av-b.av);
-  const brands=['전체',...new Set(mis.map(o=>o.b))];
-  document.getElementById('brandChips').innerHTML=brands.map(b=>`<button class="chip${b===brand?' on':''}" data-b="${esc(b)}">${esc(b)} ${b==='전체'?mis.length:mis.filter(o=>o.b===b).length}</button>`).join('')+(stale>=1?`<span class="fl w">재고 ${stale}일 전 기준 — 지금은 달라졌을 수 있음</span>`:'');
-  const L=mis.filter(o=>brand==='전체'||o.b===brand);
-  document.getElementById('tbB').innerHTML=!STK?'<tr><td colspan="7" class="empty">stock.json을 못 읽음</td></tr>':L.length?L.map(o=>{const c=cover(o);const it=PRE.items.find(x=>nk(x.name)===nk(o.p)&&(!x.opt||nk(x.opt)===nk(o.c)));
-    const rvN=it?CH.filter(([k])=>it.ch[k]&&it.ch[k].s==='rv').length:0,regN=it?CH.filter(([k])=>it.ch[k]&&it.ch[k].s!=='na').length:0;
-    const chTxt=it?(rvN?`<span class="fl ${rvN<regN?'w':'i'}">예약 ${rvN}/${regN}채널</span>`:'<span class="fl r">예약 표기 없음</span>'):(o.b==='레세터'?(()=>{const al=(STK.alerts||[]).find(a=>a.p===o.p&&a.c===o.c&&a.s===o.s);return al&&al.rsv?`<span class="fl i">무신사 예약 ${md(al.rsv)}</span>`:'<span class="fl r">무신사 예약 표기 없음</span>';})():'<span class="fl r">예약 표기 없음</span>');
+  const misAll=mis.splice(0).filter(o=>o.b===B);mis.push(...misAll);
+  document.getElementById('brandChips').innerHTML=`<span class="inl">${esc(B)} 미송 ${mis.length}옵션</span>`+(stale>=1?`<span class="fl w">재고 ${stale}일 전 기준 — 지금은 달라졌을 수 있음</span>`:'');
+  const L=mis;
+  document.getElementById('tbB').innerHTML=!STK?'<tr><td colspan="7" class="empty">stock.json을 못 읽음</td></tr>':L.length?L.map(o=>{const c=cover(o);const it=items.find(x=>nk(x.name)===nk(o.p)&&(!x.opt||nk(x.opt)===nk(o.c)));
+    const rvN=it?CHX.filter(([k])=>it.ch[k]&&it.ch[k].s==='rv').length:0,regN=it?CHX.filter(([k])=>it.ch[k]&&it.ch[k].s!=='na').length:0;
+    const optRv=it&&it.les&&/옵션별/.test((it.ch.musinsa||{}).t||'')&&!rvCols(it.ch.musinsa.t).includes(String(o.c).toUpperCase());
+    const chTxt=optRv?'<span class="fl r">이 컬러는 무신사 예약 아님</span>':it?(rvN?`<span class="fl ${rvN<regN?'w':'i'}">예약 ${rvN}/${regN}채널</span>`:'<span class="fl r">예약 표기 없음</span>'):(o.b==='레세터'?(()=>{const al=(STK.alerts||[]).find(a=>a.p===o.p&&a.c===o.c&&a.s===o.s);return al&&al.rsv?`<span class="fl i">무신사 예약 ${md(al.rsv)}</span>`:'<span class="fl r">무신사 예약 표기 없음</span>';})():'<span class="fl r">예약 표기 없음</span>');
     return `<tr><td class="l nm"><b>${esc(o.p)}</b><small>${esc(o.b)} · ${esc(o.c)} / ${esc(o.s)}</small></td><td>${o.st}</td><td>${o.sj}</td><td><span class="num bad">${-o.av}</span></td><td class="l">${inList(o)}</td><td>${c.ok?`<span class="c ${c.und?'none':'gen'}">${esc(c.txt)}</span>`:`<span class="fl r">${esc(c.txt)}</span>`}</td><td class="l">${chTxt}</td></tr>`;}).join(''):'<tr><td colspan="7" class="empty">미송 없음</td></tr>';
 
   // C
   const ev={};const add=(d,h)=>{if(!d)return;(ev[d.slice(0,10)]=ev[d.slice(0,10)]||[]).push(h);};
-  items.forEach(it=>{const by={};CH.forEach(([k,l])=>{const e=it.ch[k];if(e&&e.s==='rv'&&e.d)(by[e.d]=by[e.d]||[]).push(l);});Object.entries(by).forEach(([d,ls])=>add(d,`<div class="e"><span class="k s">발송 시작</span>${esc(it.name)}${it.opt?' '+esc(it.opt):''} <span class="inl"><i>${ls.join('·')}</i></span></div>`));});
-  if(STK)for(const [p,v] of Object.entries(STK.P))for(const o of v.o)for(const i of (o.in||[]))if(i.eta&&!i.stale&&(o.av<0||o.sj>0))add(i.eta,`<div class="e"><span class="k in">입고</span>${esc(p)} ${esc(o.c)}${o.s!=='FREE'&&o.s!=='ONE SIZE'?' '+esc(o.s):''} ${i.q}장 <span class="inl"><i>${esc(i.rd||'')}${o.av<0?` · 미송 ${-o.av}`:''}</i></span></div>`);
+  items.forEach(it=>{const by={};CHX.forEach(([k,l])=>{const e=it.ch[k];if(e&&e.s==='rv'&&e.d)(by[e.d]=by[e.d]||[]).push(l);});Object.entries(by).forEach(([d,ls])=>add(d,`<div class="e"><span class="k s">발송 시작</span>${esc(it.name)}${it.opt?' '+esc(it.opt):''} <span class="inl"><i>${ls.join('·')}</i></span></div>`));});
+  if(STK)for(const [p,v] of Object.entries(STK.P)){if(v.b!==B)continue;for(const o of v.o)for(const i of (o.in||[]))if(i.eta&&!i.stale&&(o.av<0||o.sj>0))add(i.eta,`<div class="e"><span class="k in">입고</span>${esc(p)} ${esc(o.c)}${o.s!=='FREE'&&o.s!=='ONE SIZE'?' '+esc(o.s):''} ${i.q}장 <span class="inl"><i>${esc(i.rd||'')}${o.av<0?` · 미송 ${-o.av}`:''}</i></span></div>`);}
   const days=[];for(let n=-7;n<21;n++){const d=new Date(today);d.setDate(d.getDate()+n);const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(ev[s]&&(n>=0||ev[s]))days.push([s,d,n]);}
   const past=days.filter(x=>x[2]<0),fut=days.filter(x=>x[2]>=0);
   document.getElementById('cal').innerHTML=(fut.length||past.length)?[...past.map(x=>[...x,true]),...fut.map(x=>[...x,false])].map(([s,d,n,p])=>`<div class="day${n===0?' today':''}"${p?' style="opacity:.55"':''}><div class="dt">${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})<small>${n===0?'오늘':n<0?`${-n}일 전 · 지남`:`${n}일 후`}</small></div><div class="ev">${ev[s].join('')}</div></div>`).join(''):'<div class="empty">3주 안에 잡힌 일정 없음</div>';
 
   // stats
-  const rvItems=items.filter(it=>CH.some(([k])=>it.ch[k]&&it.ch[k].s==='rv'));
+  const rvItems=items.filter(it=>CHX.some(([k])=>it.ch[k]&&it.ch[k].s==='rv'));
   const misSum=mis.reduce((a,o)=>a-o.av,0);
   const nf=items.filter(it=>it.F.some(f=>f[0]==='r')).length;
   const noIn=mis.filter(o=>!cover(o).ok).length;
@@ -205,22 +245,22 @@ function build(){
   const optTxt=o=>`${esc(o.c)}${o.s&&o.s!=='FREE'&&o.s!=='ONE SIZE'?' / '+esc(o.s):''}`;
   const go=ix=>` <span class="go" data-go="a${ix}">표에서 보기</span>`;
   let sd='';
-  if(statK==='rv')sd=`<h4>예약 걸린 상품 ${rvItems.length}개 — 채널별 발송일</h4><table>`+rvItems.map(it=>{const ix=items.indexOf(it);const ds=CH.filter(([k])=>it.ch[k]&&it.ch[k].s==='rv').map(([k,l])=>`${l} ${it.ch[k].d?md(it.ch[k].d):'예약'}`).join(' · ');return `<tr><td class="n"><b>${esc(it.name)}</b>${it.opt?' '+esc(it.opt):''}</td><td>${ds}</td><td class="n">미송 ${it.mis}${go(ix)}</td></tr>`}).join('')+'</table>';
+  if(statK==='rv')sd=`<h4>예약 걸린 상품 ${rvItems.length}개 — 채널별 발송일</h4><table>`+rvItems.map(it=>{const ix=items.indexOf(it);const ds=CHX.filter(([k])=>it.ch[k]&&it.ch[k].s==='rv').map(([k,l])=>`${l} ${it.ch[k].d?md(it.ch[k].d):'예약'}`).join(' · ');return `<tr><td class="n"><b>${esc(it.name)}</b>${it.opt?' '+esc(it.opt):''}</td><td>${ds}</td><td class="n">미송 ${it.mis}${go(ix)}</td></tr>`}).join('')+'</table>';
   if(statK==='mis')sd=`<h4>미송 옵션 ${mis.length}개 · ${misSum.toLocaleString()}장</h4><table>`+mis.map(o=>{const c=cover(o);return `<tr><td class="n"><b>${esc(o.p)}</b> <span class="inl"><i>${esc(o.b)}</i></span></td><td class="n">${optTxt(o)}</td><td class="n">미송 <b>${-o.av}</b></td><td>${c.ok?'해소 '+esc(c.txt):'<span class="fl r">'+esc(c.txt)+'</span>'}</td></tr>`}).join('')+'</table>';
   if(statK==='noin'){const L=mis.filter(o=>!cover(o).ok);sd=`<h4>입고로 못 메우는 미송 ${L.length}개</h4><table>`+(L.map(o=>{const c=cover(o);const q=(o.in||[]).filter(i=>!i.stale).reduce((a,i)=>a+i.q,0);return `<tr><td class="n"><b>${esc(o.p)}</b> <span class="inl"><i>${esc(o.b)}</i></span></td><td class="n">${optTxt(o)}</td><td class="n">미송 <b>${-o.av}</b> · 입고 예정 ${q}장</td><td><span class="fl r">${esc(c.txt)}</span></td></tr>`}).join('')||'<tr><td>없음</td></tr>')+'</table>';}
   if(statK==='red'){const L=items.filter(it=>it.F.some(f=>f[0]==='r'));sd=`<h4>확인 필요 ${L.length}개 상품</h4><table>`+(L.map(it=>{const ix=items.indexOf(it);return `<tr><td class="n"><b>${esc(it.name)}</b>${it.opt?' '+esc(it.opt):''}</td><td><div class="flags">${it.F.filter(f=>f[0]==='r').map(([t,s])=>`<span class="fl r">${esc(s)}</span>`).join('')}</div></td><td class="n">${go(ix)}</td></tr>`}).join('')||'<tr><td>없음</td></tr>')+'</table>';}
   document.getElementById('statDet').innerHTML=sd?`<div class="sd">${sd}</div>`:'';
   const sc=PRE.scan||{};
-  document.getElementById('note').innerHTML=`· <b>채널 발송일</b>은 각 채널 공개 상품 페이지 기준 (${esc(PRE.asof||'')} 수집)<br>`+CH.map(([k,l])=>`&nbsp;&nbsp;– ${l}: ${esc(sc[k]||'-')}`).join('<br>')+`<br>· <b>미송</b> = 이지어드민 송장 − 정상재고 (가용재고가 마이너스인 옵션). 이지어드민 파일을 받은 날 갱신됨<br>· <b>입고 예정</b>은 입출고 시트 · 중국 사입 보드 · 국주 전달 일정에서 가져옴. 예정일 3일 넘게 지난 건은 (지남) 표시하고 계산에서 뺌<br>· <b>예상 해소</b> = 입고 예정 수량을 날짜순으로 더해서 미송을 다 채우는 날 (물류 출고 하루 이틀은 별도)`;
+  document.getElementById('note').innerHTML=(LES?`· <b>레세터 무신사 발송일</b>은 무신사 공개 상품 페이지 기준 (${esc((PRE.les||{}).asof||'아직 수집 안 됨')} 수집 · ${esc((PRE.les||{}).scan||'')})<br>· <b>입출고 시트 예약발송일</b>은 레세터 입출고 시트 예약발송일 칸 (입고 일정 갱신 때 같이 읽음) — 무신사와 다르면 노란 표시<br>`:`· <b>채널 발송일</b>은 각 채널 공개 상품 페이지 기준 (${esc(PRE.asof||'')} 수집)<br>`+CH.map(([k,l])=>`&nbsp;&nbsp;– ${l}: ${esc(sc[k]||'-')}`).join('<br>'))+`<br>· <b>미송</b> = 이지어드민 송장 − 정상재고 (가용재고가 마이너스인 옵션). 이지어드민 파일을 받은 날 갱신됨<br>· <b>입고 예정</b>은 입출고 시트 · 중국 사입 보드 · 국주 전달 일정에서 가져옴. 예정일 3일 넘게 지난 건은 (지남) 표시하고 계산에서 뺌<br>· <b>예상 해소</b> = 입고 예정 수량을 날짜순으로 더해서 미송을 다 채우는 날 (물류 출고 하루 이틀은 별도)`;
 }
-document.addEventListener('click',e=>{const s=e.target.closest('[data-st]');if(s){statK=statK===s.dataset.st?null:s.dataset.st;build();return;}const g=e.target.closest('[data-go]');if(g){openK=g.dataset.go;build();const r=document.querySelector(`tr[data-k="${openK}"]`);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});return;}const b=e.target.closest('[data-b]');if(b){brand=b.dataset.b;build();return;}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-st]');if(s){statK=statK===s.dataset.st?null:s.dataset.st;build();return;}const g=e.target.closest('[data-go]');if(g){openK=g.dataset.go;build();const r=document.querySelector(`tr[data-k="${openK}"]`);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});return;}const bb=e.target.closest('[data-brand]');if(bb){B=bb.dataset.brand;try{localStorage.setItem('po_brand',B)}catch(_){}openK=null;statK=null;build();return;}
   const tr=e.target.closest('tr.p');if(tr&&!e.target.closest('a')){openK=openK===tr.dataset.k?null:tr.dataset.k;build();}});
 function detA(it){
-  const cards=CH.map(([k,l])=>{const e=it.ch[k]||{s:'na'};if(e.s==='na')return '';
+  const cards=CHX.map(([k,l])=>{const e=it.ch[k]||{s:'na'};if(e.s==='na')return '';
     const lk=e.i?`<a href="${LINK[k].replace('{}',encodeURIComponent(e.i))}" target="_blank" rel="noopener">상품 페이지</a>`:'';
     return `<div class="dc"><h4><span>${l} ${cellA(e,k)}</span>${lk}</h4><p>${esc(e.t||(e.s==='unk'?'발송일 확인 못 함':''))}</p></div>`;}).join('');
   const st=it.opts.length?`<div class="sbox"><h4>재고 · 미송 · 입고 ${STK?`<span class="inl"><i>(재고 ${esc(STK.asof)})</i></span>`:''}</h4><ul>`+it.opts.map(o=>{const c=cover(o);return `<li><b>${esc(o.c)} ${esc(o.s)}</b> — 재고 ${o.st} · 송장 ${o.sj} · ${o.av<0?`<b style="color:var(--accent-ink)">미송 ${-o.av}</b>`:`가용 ${o.av}`}${(o.in||[]).length?` · 입고 ${(o.in||[]).map(i=>`${i.q}장 ${i.eta?md(i.eta):'미정'}${i.rd?'('+esc(i.rd)+')':''}`).join(', ')}`:''}${o.av<0?` → 해소 ${esc(c.txt)}`:''}</li>`;}).join('')+'</ul></div>':(STK?'<div class="sbox"><h4>재고 · 미송 · 입고</h4><ul><li>재고 파일에서 이 상품을 못 찾음 (재고 파일 이후 등록된 상품일 수 있음)</li></ul></div>':'');
-  return `<tr class="det"><td colspan="${CH.length+3}"><div class="dg">${cards}</div>${st}</td></tr>`;
+  return `<tr class="det"><td colspan="${CHX.length+3+(B==='레세터'?1:0)}"><div class="dg">${cards}</div>${st}</td></tr>`;
 }
 load();
 </script>
