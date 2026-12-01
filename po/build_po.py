@@ -31,7 +31,7 @@ single=lambda col: bool(col) and not re.search(r'colou?r|col\b|\d',col,re.I)
 # 예약 걸린 상품 모으기
 hits={}   # 상품명 -> ch -> [(id,d,t,col)]
 WEAK=set()   # 롯데온 '주문제작'만 걸려 있고 태그·날짜 없는 것: 그것만으로는 예약 상품으로 안 셈
-for c in ['wconcept','29cm','musinsa','lotteon','ssf','own']:
+for c in ['wconcept','29cm','musinsa','lotteon','ssf','own','queenit']:
     v=R.get(c)
     if not v: continue
     for h in v.get('hits',[]):
@@ -65,7 +65,9 @@ for nm,chs in hits.items():
             t=' / '.join(((col+': ') if multi and single(col) else '')+t for (_,_,t,col) in hs)
             it['ch'][c]={'s':'rv','d':hs[0][1],'t':t[:260],'i':hs[0][0]}
             continue
-        if c=='queenit': it['ch'][c]={'s':'unk','i':mine[0]}; continue
+        if c=='queenit':
+            ck=[p for p in mine if p in ((R.get('queenit') or {}).get('checked') or [])]
+            it['ch'][c]={'s':'gen','t':'출고일 표시 없음(일반)','i':ck[0]} if ck else {'s':'unk','i':mine[0]}; continue
         if c=='zigzag':
             z=[ZZ[p] for p in mine if p in ZZ]
             if not z: it['ch'][c]={'s':'unk','i':mine[0]}; continue
@@ -84,7 +86,9 @@ for nm,chs in hits.items():
 items.sort(key=lambda it:min([e.get('d') or '9999' for e in it['ch'].values() if e.get('s')=='rv'] or ['9999']))
 def sc(c):
     v=R.get(c)
-    if c=='queenit': return '상세에 발송일이 안 보여 확인 못 함'
+    if c=='queenit':
+        q=R.get('queenit')
+        return f"예약 관련 상품만 상세 확인 ({len(q.get('checked') or [])}개 · 상세 '출고일' 표시)" if q else '상세 확인 못 함'
     if c=='zigzag':
         return (f"전 상품 상세 {(R.get('zigzag') or {}).get('scanned')}개 (옵션 일부 발송일 포함)" if (R.get('zigzag') or {}).get('scanned') else f"예약 걸린 상품만 상세 확인 ({len(ZZ)}개)") if ZZ else '확인 못 함'
     if not v: return '이번엔 확인 못 함 (스캔 실패)'
