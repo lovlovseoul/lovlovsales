@@ -31,11 +31,13 @@ for ko,p in P.items():
         if a: x['st'],x['sj'],x['w']=a['st'],a['sj'],a['w']; seen.add(k)
         else: x['st'],x['sj'],x['w']=0,0,0
         x['av']=max(x['st'],0)-x['sj']
+        x.pop('cut',None)   # 새 스냅샷 → 이전 '이후 판매 차감' 초기화 (adj_stock.py 다시 돌릴 것)
 for k,a in agg.items():
     if k in seen: continue
     if a['st']>0 or a['sj']>0:
         P[k[0]]['o'].append({'c':a['c'],'s':a['s'],'st':a['st'],'av':max(a['st'],0)-a['sj'],'sj':a['sj'],'w':a['w'],'sh':0}); new_opt.append((k[0],a['c'],a['s'],a['st'],a['sj']))
 J['asof']=ASOF
+for k in ('cutQty','cutFrom','cutTo'): J.pop(k,None)
 json.dump(J,open(OUT,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('new options',new_opt)
 print('unmapped with stock',len(unk))
