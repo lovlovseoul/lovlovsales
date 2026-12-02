@@ -72,8 +72,9 @@ for nm,chs in hits.items():
             z=[ZZ[p] for p in mine if p in ZZ]
             if not z: it['ch'][c]={'s':'unk','i':mine[0]}; continue
             zd=sorted([x for x in z if x.get('d')],key=lambda x:x['d'])
-            if zd and (datetime.date.fromisoformat(zd[-1]['d'])-TODAY).days>5:
-                x=zd[-1]; it['ch'][c]={'s':'rv','d':x['d'],'t':x.get('txt',''),'i':str(x['id'])}
+            zo=[x for x in zd if '일부 옵션' in (x.get('txt') or '') and (datetime.date.fromisoformat(x['d'])-TODAY).days>3]  # 12/2: 옵션 일부만 예약(레그워머 BEIGE 12/7)은 5일 이내여도 예약으로
+            if zo or (zd and (datetime.date.fromisoformat(zd[-1]['d'])-TODAY).days>5):
+                x=(zo or zd)[-1]; it['ch'][c]={'s':'rv','d':x['d'],'t':x.get('txt',''),'i':str(x['id'])}
             else:
                 x=(zd or z)[0]; it['ch'][c]={'s':'gen' if zd else 'unk','t':(x.get('txt') or '')+(' (기본 리드타임)' if zd else ''),'i':str(x['id'])}
             continue
