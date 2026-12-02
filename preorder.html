@@ -196,7 +196,7 @@ function build(){
   document.getElementById('aTitle').textContent=LES?'레세터 무신사 예약 발송일':'채널별 예약 발송일';
   const stale=STK?daysAgo(STK.asof):null;
   const fr=[LES?`<span>무신사 발송일 ${esc((PRE.les||{}).asof||'-')}</span>`:`<span>채널 발송일 ${esc(PRE.asof||'-')}</span>`];
-  fr.push(STK?`<span class="${stale>=1?'old':''}">재고(이지어드민) ${esc(STK.asof)}${stale>=1?` · ${stale}일 전`:''}</span>`:'<span class="old">재고 파일 없음</span>');
+  fr.push(STK?`<span class="${stale>=1?'old':''}">재고(이지어드민) ${esc(STK.asof)}${STK.cutQty!=null?` − 이후 ${+String(STK.cutTo).slice(5,7)}/${+String(STK.cutTo).slice(8,10)} 판매 차감`:''}${stale>=1?` · ${stale}일 전`:''}</span>`:'<span class="old">재고 파일 없음</span>');
   if(STK&&STK.inbAsof)fr.push(`<span class="${daysAgo(STK.inbAsof)>=3?'old':''}">입고 일정 ${esc(STK.inbAsof)}</span>`);
   document.getElementById('fresh').innerHTML=fr.join('');
 
