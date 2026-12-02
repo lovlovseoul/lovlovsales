@@ -72,6 +72,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
    <button class="mi" data-go="products"><i>⊞</i>상품 등록 현황</button>
    <button class="mi" data-go="preorder"><i>◷</i>예약발송 현황</button>
   </div>
+  <div class="sec"><h3>도구</h3>
+   <button class="mi" data-go="calc"><i>±</i>레세터 가격 계산기</button>
+  </div>
   <div class="sec"><h3>업무 매뉴얼</h3>
    <button class="mi" data-go="manual/toc"><i>☰</i>전체 목차</button>
    <button class="mi" data-go="manual/flow"><i>◎</i>공통</button>
@@ -127,6 +130,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
       <button data-go="manual/storage"><span>6.4</span>보관 · 재고 관리</button></div>
     </div></div>
     <div class="grid">
+     <button class="tile" data-go="calc"><span class="k">도구</span><b>레세터 가격 계산기</b><p>사입가로 장당 원가 · 원가 배수 · 특가 최저선, 할인 시 몇 장 더 팔아야 하는지</p></button>
      <div class="tile soon"><span class="k">준비 중</span><b>재고 · 입출고</b><p>이지어드민 재고와 입출고 시트 연동</p></div>
      <div class="tile soon"><span class="k">준비 중</span><b>CS · 프로모션 일정</b><p>CS 처리 기록, 프로모션 일정 직접 입력</p></div>
      <div class="tile soon"><span class="k">준비 중</span><b>광고 · 생산 결제 · 일정</b><p>온사이트 · 메타 광고 성과, 생산 결제, 미팅 일정</p></div>
@@ -136,8 +140,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
  </div>
 </div>
 <script>
-const PAGES={sales:'sales.html',returns:'returns.html',ranking:'ranking.html',products:'products.html',preorder:'preorder.html',manual:'manual.html'};
-const NAMES={home:'홈',sales:'판매',returns:'반품',ranking:'랭킹 · 검색어',products:'상품 등록 현황',preorder:'예약발송 현황',manual:'업무 매뉴얼'};
+const PAGES={sales:'sales.html',returns:'returns.html',ranking:'ranking.html',products:'products.html',preorder:'preorder.html',calc:'https://statuesque-lily-46a102.netlify.app/',manual:'manual.html'};
+const NAMES={home:'홈',sales:'판매',returns:'반품',ranking:'랭킹 · 검색어',products:'상품 등록 현황',preorder:'예약발송 현황',calc:'레세터 가격 계산기',manual:'업무 매뉴얼'};
 const frames=document.getElementById('frames'),home=document.getElementById('home'),loaded={};
 function show(route){
   let [t,sub]=(route||'home').split('/');
