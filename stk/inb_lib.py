@@ -107,7 +107,9 @@ def compute(P, today, sheet_rsv=None, po_items=None):
         e = [i['eta'] for i in x.get('in', []) if i['eta'] and not i['stale']]; return min(e) if e else None
     AL = []
     for ko, p in P.items():
+        stp = p.get('stop')   # 판매중단·추가 리오더 없음 (국주 지정) — 재고로 못 보내는 미송(av<0)만 남기고 알림 제외
         for x in p['o']:
+            if stp and x['av'] >= 0 and (not stp.get('c') or A(x['c']) in [A(c) for c in stp['c']]): continue
             rate = (p['v7'] or p['v28']) * x['sh']; cv = x['av'] / rate if rate > 0 else None
             if x['sj'] <= 0 and x['av'] < 0: continue
             if x['av'] < 0 and rate > 0: lvl = 3
