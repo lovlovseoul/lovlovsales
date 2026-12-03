@@ -28,6 +28,12 @@ EVENTS = [('29CM', '2026-11-09', '2026-11-19'),          # 이구위크 (11/16~1
           ('자사몰', '2026-12-09', '2026-12-14'),           # 캡슐 선오픈 (11월 결산 보고서 12월 계획)
           ('W컨셉', '2026-12-14', '2026-12-21'),           # 캡슐 발매 기획전
           ('지그재그', '2026-12-24', '2026-12-31')]        # 단독전 + 선물 연합전 (12/3 변경)
+# + 프로모션 캘린더(design/promo_data.json)의 로브로브 행사도 자동으로 (레세터는 채널 이름이 '무신사'로 겹쳐서 제외)
+try:
+    import os as _os
+    for _p in json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'design', 'promo_data.json'), encoding='utf-8'))['P']:
+        if _p.get('br') == '로브로브' and (_p['ch'], _p['a'], _p['b']) not in EVENTS: EVENTS.append((_p['ch'], _p['a'], _p['b']))
+except Exception as _e: print('promo_data 못 읽음:', _e)
 # ※ 레세터 무신사 연말 결산 빅세일 12/7~17은 넣지 않음 — '무신사' 채널 이름이 로브로브와 같아서 로브로브 무신사 평시 속도까지 빠짐
 def drange(a, b):
     a, b = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
