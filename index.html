@@ -511,6 +511,43 @@ u.exu,.cal .ev u{text-decoration:none;font-size:9.5px;font-weight:600;background
 .noti .it.ex{opacity:.72}
 @media(max-width:1100px){.brief{grid-template-columns:repeat(3,minmax(0,1fr))}.phm{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.brief{grid-template-columns:repeat(2,minmax(0,1fr))}.brief .bc.k{grid-column:1/-1}.kw4{grid-template-columns:repeat(2,minmax(0,1fr))}.pk4{grid-template-columns:repeat(2,minmax(0,1fr))}.prw{grid-template-columns:10px minmax(0,1fr)}.prw .g{grid-column:2;text-align:left}.ctabs{margin-left:0;order:3;width:100%}.g16 .gr,.g16 .ax{grid-template-columns:74px minmax(0,1fr)}.g16 .gl{font-size:11px}}
+/* ---- v17 ---- */
+.news .ch{margin-bottom:10px}.news .nx{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--card-2);font-size:12px}
+.news .nl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.news .ni{text-align:left;background:var(--card-2);border-radius:14px;padding:10px 12px;cursor:pointer}
+.news .ni:hover{background:#fff;box-shadow:0 0 0 1px var(--line-2)}
+.news .ni b{display:block;font-size:12.5px;font-weight:600}.news .ni span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.4}
+.prw .t>span.prep{display:block;white-space:normal;overflow:visible;font-size:11px;font-weight:600;color:#8A5A12;margin-top:3px;white-space:normal}.prw .t>span.prep.no{color:var(--dn)}.prw .t>span.prep.ok{color:var(--up);font-weight:500}
+.prepb+.prepb{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.prepb .ph2{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.prepb .ph2 i{width:8px;height:8px;border-radius:50%}.prepb .ph2 b{font-weight:600;font-size:13.5px}.prepb .ph2 span{font-size:12px}
+.prept td{vertical-align:top}
+.agenda{display:none}.agenda .ev u{text-decoration:none;font-size:10px;font-weight:600;background:#FCEFD2;color:#7A5200;border-radius:4px;padding:0 5px;margin-right:6px}
+.agenda .ad{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.agenda .ad.past{opacity:.45}.agenda .ad.today .adn b{background:#111;color:#fff}
+.agenda .adn{text-align:center}.agenda .adn b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:500}.agenda .adn span{display:block;font-size:10.5px;color:var(--ink3)}
+.agenda .ade{display:flex;flex-direction:column;gap:5px;min-width:0}
+.agenda .ev{font-size:12.5px;padding:6px 10px;border-radius:10px;border-left:3px solid;background:rgba(255,255,255,.75);white-space:normal}
+.agenda.h-ban .ev[data-c=ban],.agenda.h-promo .ev[data-c=promo],.agenda.h-shoot .ev[data-c=shoot],.agenda.h-meet .ev[data-c=meet],.agenda.h-leave .ev[data-c=leave],.agenda.h-in .ev[data-c=in],.agenda.h-launch .ev[data-c=launch]{display:none}
+@media(max-width:1100px){.news .nl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .qa{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;padding:2px 4px}.qa::-webkit-scrollbar{display:none}.qa .btn{flex:0 0 auto}
+ .news .nl{display:flex;overflow-x:auto;scrollbar-width:none}.news .nl::-webkit-scrollbar{display:none}.news .ni{flex:0 0 72%}
+ .cal{display:none}.agenda{display:block}
+ #calLeg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#calLeg .chip{flex:0 0 auto}
+ .ptbl,.ptbl tbody{display:block}.ptbl tr:first-child{display:none}
+ .ptbl tr{display:flex;flex-wrap:wrap;gap:4px 14px;position:relative;padding:12px 0;border-bottom:1px solid var(--line)}
+ .ptbl td{display:block;padding:0!important;border:0!important;text-align:left!important;font-size:12.5px}
+ .ptbl td:nth-child(1){flex-basis:100%;font-weight:600}.ptbl td:nth-child(8){position:absolute;right:0;top:11px}
+ .ptbl td:nth-child(2),.ptbl td:nth-child(3),.ptbl td:nth-child(4){flex-basis:100%}
+ .ptbl td:nth-child(4):before{content:"메인 ";color:var(--ink3)}
+ .ptbl td:nth-child(5):before{content:"목표 ";color:var(--ink3)}.ptbl td:nth-child(6):before{content:"실적 ";color:var(--ink3)}.ptbl td:nth-child(7):before{content:"달성 ";color:var(--ink3)}
+ .ptbl td:nth-child(6) .sm,.ptbl td:nth-child(7) .pbar{display:inline-block!important;margin:0 0 0 4px!important}
+ .prept,.prept tbody{display:block}.prept tr:first-child{display:none}
+ .prept tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ .prept td{padding:0!important;border:0!important;text-align:left!important;font-size:12px}
+ .prept td:nth-child(1),.prept td:nth-child(7){grid-column:1/-1}
+ .prept td:nth-child(2):before{content:"가용 ";color:var(--ink3)}.prept td:nth-child(3):before{content:"미송 ";color:var(--ink3)}.prept td:nth-child(4):before{content:"품절 ";color:var(--ink3)}.prept td:nth-child(5):before{content:"하루 ";color:var(--ink3)}.prept td:nth-child(6):before{content:"입고 ";color:var(--ink3)}
+}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -553,7 +590,7 @@ u.exu,.cal .ev u{text-decoration:none;font-size:9.5px;font-weight:600;background
  </main>
 </div>
 <div class="cmdk" id="cmdk" hidden><div class="cbox" role="dialog" aria-label="빠른 이동"><input id="cq" placeholder="어디로 갈까요? (예: 결재, 반품, 연차, 경쟁사)" autocomplete="off"><div class="cres" id="cres"></div><div class="cfoot"><span>↑↓ 이동</span><span>Enter 열기</span><span>Esc 닫기</span></div></div></div>
-<nav class="tabbar" aria-label="모바일 메뉴"><button data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>홈</button><button data-go="notice"><svg class="i" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6"/></svg>공지</button><button class="fab" data-quick="1" aria-label="새로 만들기"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-noti="1"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>알림<span class="cnt" id="tbCnt" hidden></span></button><button id="tbMenu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button></nav>
+<nav class="tabbar" aria-label="모바일 메뉴"><button data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>홈</button><button data-go="sales"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>판매</button><button class="fab" data-quick="1" aria-label="새로 만들기"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-noti="1"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>알림<span class="cnt" id="tbCnt" hidden></span></button><button id="tbMenu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button></nav>
 <script>
 (function(){
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
@@ -589,7 +626,7 @@ var ICO={
 var ic=function(k){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(ICO[k]||'')+'</svg>'};
 // ---------- 정보구조 (공간 → 메뉴). live = 지금 쓰는 화면 / mock = 시안(예시 데이터) / soon = 자리만
 var IA=[
- {id:'home',name:'홈',icon:'home',groups:[{t:'',items:[{id:'home',name:'오늘',icon:'home',st:'mock'}]}]},
+ {id:'home',name:'홈',icon:'home',groups:[{t:'',items:[{id:'home',name:'오늘',icon:'home'}]}]},
  {id:'work',name:'소통·업무',icon:'work',groups:[
   {t:'전사 게시판',items:[{id:'notice',name:'공지',icon:'notice',st:'mock',nw:1},{id:'share',name:'주간 업무',icon:'work',st:'mock',nw:1},{id:'files',name:'자료실',icon:'refs',st:'mock'},{id:'rules',name:'규정·양식',icon:'manual',st:'mock'},{id:'meeting',name:'회의록',icon:'calendar',st:'mock',nw:1},{id:'free',name:'라운지',icon:'cs',st:'mock'}]},
   {t:'팀 게시판',items:[{id:'t_md',name:'MD팀',icon:'sales',st:'mock',nw:1},{id:'t_design',name:'디자인팀',icon:'season',st:'mock'},{id:'t_logi',name:'물류팀',icon:'inout',st:'mock',nw:1},{id:'t_fin',name:'경영지원 요청',icon:'pay',st:'mock'}]},
@@ -654,8 +691,9 @@ function spark(vals,w,h,col){var mx=Math.max.apply(null,vals.concat([1])),n=vals
 var DATA={};
 function grab(h,key){var m=h.search(new RegExp('const\\s+'+key+'\\s*=\\s*\\{'));if(m<0)return null;var k=h.indexOf('{',m),dep=0;for(var p=k;p<h.length;p++){var c=h[p];if(c==='{')dep++;else if(c==='}'){dep--;if(!dep)return JSON.parse(h.slice(k,p+1))}}return null}
 var LOAD=Promise.all([
- fetch('sales.html?v='+Date.now()).then(function(r){return r.text()}).then(function(h){DATA.L=grab(h,'DM')}).catch(function(){}),
- fetch('lessetter.html?v='+Date.now()).then(function(r){return r.text()}).then(function(h){DATA.S=grab(h,'DM')}).catch(function(){}),
+ fetch('home.json?v='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!j.L)throw 0;DATA.L=j.L;DATA.S=j.S;DATA.home=j}).catch(function(){return Promise.all([
+  fetch('sales.html?v='+Date.now()).then(function(r){return r.text()}).then(function(h){DATA.L=grab(h,'DM')}).catch(function(){}),
+  fetch('lessetter.html?v='+Date.now()).then(function(r){return r.text()}).then(function(h){DATA.S=grab(h,'DM')}).catch(function(){})])}),
  fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){DATA.stock=j}).catch(function(){}),
  fetch('rank_index.json?v='+Date.now()).then(function(r){return r.json()}).then(function(ix){var d=ix.dates[ix.dates.length-1];DATA.rkDate=d;return fetch('rankday_'+d+'.json').then(function(r){return r.json()}).then(function(j){DATA.rank=j})}).catch(function(){}),
  fetch('kw_index.json?v='+Date.now()).then(function(r){return r.json()}).then(function(ix){var d=ix.dates[ix.dates.length-1];return fetch('kwday_'+d+'.json').then(function(r){return r.json()}).then(function(j){DATA.kw=j})}).catch(function(){})
@@ -670,7 +708,7 @@ function monthStat(DM){if(!DM)return null;var ks=Object.keys(DM).sort(),M=DM[ks[
  return {amt:c.periodAmt,qty:c.periodQty,last:last,lastAmt:(c.dayTotals[last]||{}).amt||0,pa:pa,pFull:P?P.combined.periodAmt:0,nd:nd,dim:dim,ser:ser.slice(-30),mix:mix,mon:m}}
 // 프로모션 (12/3 기준 계획 — 나중엔 '프로모션 관리'에 직접 입력)
 // 프로모션 = design/promo_data.json (11월 결산 보고서 12월 계획 + 지그재그)
-var PROMO=[{"id":"mjj","br":"로브로브","ch":"무신사","t":"무진장 겨울 블프","a":"2026-11-22","ta":"19:00","b":"2026-12-03","tb":"23:59","sub":[["2026-12-02T00:00","2026-12-03T23:59","파이널 특가"]]},{"id":"lotte","br":"로브로브","ch":"롯데온","t":"서브브랜드데이급 행사","a":"2026-12-01","ta":"00:00","b":"2026-12-01","tb":"23:59","note":"보고서 집계: 로브로브 ₩38.7M(롯데온 ₩18.8M) + 레세터 ₩2.8M"},{"id":"wbd","br":"로브로브","ch":"W컨셉","t":"24H 브랜드데이 + 앵콜","a":"2026-12-04","ta":"10:00","b":"2026-12-07","tb":"10:00","goal":130000000,"main":"스너그 퍼 자켓 · 하프 무스탕 · 애튜가 · 플러쉬 퍼","sub":[["2026-12-04T10:00","2026-12-05T10:00","24H 브랜드데이"]]},{"id":"29sw","br":"로브로브","ch":"29CM","t":"단독전 (스테이웜)","a":"2026-12-07","ta":"10:00","b":"2026-12-14","tb":"10:00","goal":45000000,"main":"플러쉬 퍼 하프 코트 · 스너그 퍼 자켓 · 밀키 퍼 자켓","note":"전사 기획전 '스테이웜'"},{"id":"own","br":"로브로브","ch":"자사몰","t":"캡슐 선오픈","a":"2026-12-09","ta":"","b":"2026-12-14","tb":"","tbd":1,"note":"W컨셉 캡슐 발매 기획전보다 먼저 오픈 · 종료일 미정"},{"id":"wcap","br":"로브로브","ch":"W컨셉","t":"캡슐 발매 기획전","a":"2026-12-14","ta":"10:00","b":"2026-12-21","tb":"10:00","tbd":1},{"id":"29cl","br":"로브로브","ch":"29CM","t":"단독전 (클리어런스)","a":"2026-12-21","ta":"10:00","b":"2026-12-28","tb":"10:00","tbd":1,"main":"클리어런스 제품 + 미정","note":"전사 기획전 '클리어런스'"},{"id":"zz","br":"로브로브","ch":"지그재그","t":"단독전 + 선물 연합전","a":"2026-12-24","ta":"","b":"2026-12-31","tb":"","tbd":1,"note":"원데이 특가 12/29–31 중 하루 · 상품 구성은 29CM 클리어런스와 별도"},{"id":"les","br":"레세터","ch":"무신사","t":"연말 결산 빅세일","a":"2026-12-07","ta":"10:30","b":"2026-12-17","tb":"11:00","goal":30000000,"main":"특가 15개 상품 (최대 50%) · 재고 소진 3종","sub":[["2026-12-07T11:00","2026-12-11T11:00","96시간 특가"],["2026-12-16T11:00","2026-12-17T11:00","파이널 하루특가"]],"note":"일반세일 20–30% · 특가 33–50% · 첫날 목표 ₩800만, 이후 일평균 ₩200–300만"}];
+var PROMO=[{"id":"mjj","br":"로브로브","ch":"무신사","t":"무진장 겨울 블프","a":"2026-11-22","ta":"19:00","b":"2026-12-03","tb":"23:59","sub":[["2026-12-02T00:00","2026-12-03T23:59","파이널 특가"]]},{"id":"lotte","br":"로브로브","ch":"롯데온","t":"서브브랜드데이급 행사","a":"2026-12-01","ta":"00:00","b":"2026-12-01","tb":"23:59","note":"보고서 집계: 로브로브 ₩38.7M(롯데온 ₩18.8M) + 레세터 ₩2.8M"},{"id":"wbd","br":"로브로브","ch":"W컨셉","t":"24H 브랜드데이 + 앵콜","a":"2026-12-04","ta":"10:00","b":"2026-12-07","tb":"10:00","goal":130000000,"main":"스너그 퍼 자켓 · 하프 무스탕 · 애튜가 · 플러쉬 퍼","sub":[["2026-12-04T10:00","2026-12-05T10:00","24H 브랜드데이"]],"items":["스너그 하이넥 퍼 자켓","마이 시어링 무스탕","마이 애티튜드 니트 가디건","플러쉬 퍼 하프 코트"]},{"id":"29sw","br":"로브로브","ch":"29CM","t":"단독전 (스테이웜)","a":"2026-12-07","ta":"10:00","b":"2026-12-14","tb":"10:00","goal":45000000,"main":"플러쉬 퍼 하프 코트 · 스너그 퍼 자켓 · 밀키 퍼 자켓","note":"전사 기획전 '스테이웜'","items":["플러쉬 퍼 하프 코트","스너그 하이넥 퍼 자켓","밀키 블룸 퍼 자켓"]},{"id":"own","br":"로브로브","ch":"자사몰","t":"캡슐 선오픈","a":"2026-12-09","ta":"","b":"2026-12-14","tb":"","tbd":1,"note":"W컨셉 캡슐 발매 기획전보다 먼저 오픈 · 종료일 미정"},{"id":"wcap","br":"로브로브","ch":"W컨셉","t":"캡슐 발매 기획전","a":"2026-12-14","ta":"10:00","b":"2026-12-21","tb":"10:00","tbd":1},{"id":"29cl","br":"로브로브","ch":"29CM","t":"단독전 (클리어런스)","a":"2026-12-21","ta":"10:00","b":"2026-12-28","tb":"10:00","tbd":1,"main":"클리어런스 제품 + 미정","note":"전사 기획전 '클리어런스'"},{"id":"zz","br":"로브로브","ch":"지그재그","t":"단독전 + 선물 연합전","a":"2026-12-24","ta":"","b":"2026-12-31","tb":"","tbd":1,"note":"원데이 특가 12/29–31 중 하루 · 상품 구성은 29CM 클리어런스와 별도"},{"id":"les","br":"레세터","ch":"무신사","t":"연말 결산 빅세일","a":"2026-12-07","ta":"10:30","b":"2026-12-17","tb":"11:00","goal":30000000,"main":"특가 15개 상품 (최대 50%) · 재고 소진 3종","sub":[["2026-12-07T11:00","2026-12-11T11:00","96시간 특가"],["2026-12-16T11:00","2026-12-17T11:00","파이널 하루특가"]],"note":"일반세일 20–30% · 특가 33–50% · 첫날 목표 ₩800만, 이후 일평균 ₩200–300만"}];
 var ISO=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var TODAY=ISO(NOW);
 // 예시 일정
@@ -691,7 +729,7 @@ var R={},A={};
 R.home=function(){var h=NOW.getHours(),hi=h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'오늘도 수고 많았어요';
  return '<div class="hello">'+hi+' · PILLOWBOOK</div><div class="ph hero" style="margin-bottom:0"><div><h1>'+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 <span class="muted" style="font-weight:200">'+WD[NOW.getDay()]+'요일</span></h1></div><div class="act hwx" id="hWx" aria-label="서울 날씨"></div></div>'
  +'<div class="qa"><button class="btn pri" data-quick="1">'+ic('plus')+'새로 만들기</button><button class="btn" data-go="approval">'+ic('approval')+'결재 올리기</button><button class="btn" data-go="leave">'+ic('leave')+'휴가 신청</button><button class="btn" data-go="calendar">'+ic('calendar')+'일정 추가</button><button class="btn" data-go="comp">'+ic('comp')+'경쟁사 기록</button><button class="btn" data-go="mref">'+ic('refs')+'레퍼런스 추가</button></div>'
- +'<div class="grid">'
+ +'<div class="grid">'+newsCard()
  +'<div class="c s12" id="hBrief"><div class="ch"><h2>어제 하루</h2><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div><div class="sm muted">불러오는 중…</div></div>'
  +'<div class="c dk s7" id="hSales"><div class="ch"><h2>이번 달 매출</h2><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div><div class="sm" style="color:rgba(255,255,255,.4)">불러오는 중…</div></div>'
  +'<div class="c s5" id="hStock"><div class="ch"><h2>재고 알림</h2><a class="more" href="#sales">자세히 '+ic('arrow')+'</a></div><div class="sm muted">불러오는 중…</div></div>'
@@ -1065,7 +1103,7 @@ function promoCard(){var tm=addD(TODAY,1),w7=addD(TODAY,7),m0=TODAY.slice(0,8)+'
   var when=kind==='run'?(p.b===TODAY?'<em class="hot">오늘'+hm(p.tb)+' 종료</em>':'<b>D-'+dleft(p.b)+'</b> · '+md(p.b)+hm(p.tb)+' 종료'):kind==='done'?md(p.b)+hm(p.tb)+' 종료':kind==='today'?'<em class="hot">오늘'+hm(p.ta)+' 시작</em>':kind==='tmr'?'<b>내일</b>'+hm(p.ta)+' 시작':'<b>D-'+dleft(p.a)+'</b> · '+md(p.a)+' ('+wdOf(p.a)+')'+hm(p.ta)+' 시작';
   var gs=g?'<div class="gl2"><span>목표 <b>'+fm(g)+'</b></span>'+(r?'<span>실적 <b>'+fm(r.amt)+'</b> · '+Math.round(pc)+'%'+(r.full?'':' <i>('+md(r.thru)+'까지)</i>')+'</span></div><span class="pbar"><i style="width:'+Math.min(100,pc).toFixed(1)+'%;background:'+pcol(p)+'"></i></span>':(kind==='run'?'<span class="muted">실적은 판매 업데이트 후</span>':'')+'</div>')
    :(r&&(kind==='run'||kind==='done')?'<div class="gl2"><span>실적 <b>'+fm(r.amt)+'</b>'+(r.full?'':' <i>('+md(r.thru)+'까지)</i>')+'</span><span class="muted">목표 없음</span></div>':'<div class="gl2"><span class="muted">목표 '+(p.tbd?'<span class="tbd">미정</span>':'—')+'</span></div>');
-  return '<div class="prw" data-go="promo"><i class="dt" style="background:'+pcol(p)+'"></i><div class="t"><b>'+pname(p)+(p.tbd?' <span class="tbd">TBD</span>':'')+'</b><span>'+when+(p.main?' · '+p.main:'')+'</span></div><div class="g">'+gs+'</div></div>'};
+  return '<div class="prw" data-go="promo" data-pid="'+p.id+'"><i class="dt" style="background:'+pcol(p)+'"></i><div class="t"><b>'+pname(p)+(p.tbd?' <span class="tbd">TBD</span>':'')+'</b><span>'+when+(p.main?' · '+p.main:'')+'</span></div><div class="g">'+gs+'</div></div>'};
  var sec=function(t,arr,kind){return arr.length?'<div class="psec"><div class="pst">'+t+' <span>'+arr.length+'</span></div>'+arr.map(function(p){return row(p,kind)}).join('')+'</div>':''};
  var L=sec('진행 중',run,'run')+sec('오늘 시작',td,'today')+sec('내일 시작',tr,'tmr')+sec('7일 안 시작',sn,'soon')+sec('어제·오늘 끝남',en,'done');
  return '<div class="ch"><h2>프로모션</h2><span class="pill">'+md(TODAY)+' ('+WD[NOW.getDay()]+') 기준</span><a class="more" href="#promo">프로모션 캘린더 '+ic('arrow')+'</a></div>'
@@ -1121,7 +1159,7 @@ R.promo=function(){var run=PROMO.filter(function(p){return pstat(p)==='run'}),w7
  +'<div class="pk4">'+kp('진행 중',run.length+'<small>개</small>',run.map(pname).join(' · ')||'없음',1)+kp('7일 안 시작',sn.length+'<small>개</small>',sn.map(function(p){return md(p.a)+' '+p.ch}).join(' · ')||'없음')+kp('확정 목표 (진행·예정)',fm(gl.reduce(function(a,p){return a+p.goal},0)),gl.map(function(p){return p.ch+' '+fm(p.goal)}).join(' · '))+kp('기간·목표 미정',tb.length+'<small>개</small>','정해지면 promo_data에 채움')+'</div>'
  +'<div class="c" style="margin-bottom:16px"><div class="ch"><h2>타임라인</h2><span class="pill">11/20 – 12/31</span><span class="sm muted" style="margin-left:8px">흰 줄 = 특가 구간 · 빗금 = 미정 · 누르면 아래 목록</span></div>'+gantt('2026-11-20','2026-12-31')+'</div>'
  +'<div class="c"><div class="ch"><h2>행사 목록</h2><span class="pill">11월 결산 보고서 12월 계획 기준</span></div><div class="tblw"><table class="ptbl"><tr><th>브랜드 · 채널</th><th>행사</th><th>기간</th><th>메인 상품</th><th class="r">목표</th><th class="r">실적 (자동)</th><th class="r">달성</th><th>상태</th></tr>'
- +rows.map(function(p){var st=pstat(p),sp=st==='run'?['진행 중','run']:st==='wait'?['D-'+dleft(p.a),'wait']:['종료','ok'];
+ +rows.map(function(p){var st=pstat(p),sp=st==='run'?['진행 중','run']:st==='wait'?[dleft(p.a)===0?'오늘 '+(p.ta||'')+' 시작':'D-'+dleft(p.a),'wait']:['종료','ok'];
    return '<tr id="pr_'+p.id+'"><td><span class="chd"><i style="background:'+pcol(p)+'"></i>'+(p.br==='레세터'?'레세터 · ':'')+p.ch+'</span></td><td><b style="font-weight:500">'+p.t+'</b>'+(p.tbd?' <span class="tbd">TBD</span>':'')+(p.note?'<div class="sm muted" style="margin-top:2px">'+p.note+'</div>':'')+((p.sub||[]).length?'<div class="sm" style="margin-top:2px">'+p.sub.map(function(q){return q[2]+' '+md(q[0])+' '+q[0].slice(11)+'–'+md(q[1])+' '+q[1].slice(11)}).join(' · ')+'</div>':'')+'</td><td class="sm" style="white-space:nowrap">'+ptime(p)+'</td><td class="sm">'+(p.main||'<span class="muted">미정</span>')+'</td><td class="r">'+(p.goal?fm(p.goal):'<span class="muted">'+(p.tbd?'미정':'—')+'</span>')+'</td><td class="r" data-res="'+p.id+'"><span class="muted">'+(st==='wait'?'—':'…')+'</span></td><td class="r" data-ach="'+p.id+'"><span class="muted">—</span></td><td><span class="pill '+sp[1]+'">'+sp[0]+'</span></td></tr>'}).join('')
  +'</table></div><div class="sm muted" style="margin-top:12px;line-height:1.7">실적 = 판매 대시보드의 그 채널 일별 실결제 합(로브로브 행사는 로브로브 판매, 레세터 행사는 레세터 판매). 일 단위라 시작·종료 시각 앞뒤 몇 시간이 섞이고, 오전에 끝나는 행사는 마지막 날을 빼고 더해요. 판매 업데이트가 끝난 날까지만 반영.<br>할인율·쿠폰 분담·재고 준비 칸은 로그인·DB 연결 뒤 직접 입력하게 만들 예정 — 지금은 결산 보고서 계획을 그대로 옮긴 것.</div></div>'};
 A.promo=function(){LOAD.then(function(){PROMO.forEach(function(p){var r=pres(p),c=document.querySelector('[data-res="'+p.id+'"]'),a=document.querySelector('[data-ach="'+p.id+'"]');if(!c)return;
@@ -1183,6 +1221,48 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
   +'<div class="sm muted" style="padding:12px 20px;border-top:1px solid var(--line)">위쪽은 대시보드 데이터로 자동 생성(행사 시작·종료, 출고 위험, 예발일 없는 미송, 입고, 랭킹 TOP10, 판매 업데이트). 열면 읽음 처리 — 이 브라우저 기준.</div>';
  requestAnimationFrame(function(){n.classList.add('on')});n.querySelector('.x').onclick=function(){n.classList.remove('on')};n.onclick=function(e){if(e.target.closest('[data-go]'))n.classList.remove('on')};
  NOTI16.forEach(function(x){NSEEN[x.k]=1});try{localStorage.setItem('pbSeen',JSON.stringify(NSEEN))}catch(e){}setBadge()}
+
+// ================= v17 =================
+// ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
+var NEWSV='1204b';
+function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
+ var it=[['promo','프로모션 캘린더','세일즈 맨 위로. 기간·목표·실적(자동)·메인 상품 재고 준비까지 한 화면'],['calendar','캘린더·일정','프로모션은 시작일만(▶). 범주 눌러서 끄고 켜기 · 폰에선 목록으로'],['home','알림','행사 시작·출고 위험·입고·랭킹 TOP10 같은 실제 알림. 열면 읽음'],['seasonref','시즌 레퍼런스','검색·정렬·가격대 + ★담기 → 메모·목록 복사'],['weather','날씨 보드','매출 겹쳐보기를 W컨셉·로브로브 전체·레세터 중에 골라서']];
+ return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
+  +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
+document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
+
+// ---------- 행사 준비: 메인 상품 재고 (stock.json)
+function prepRows(p){var st=DATA.stock;if(!st||!st.P||!p.items)return [];
+ return p.items.map(function(nm){var P=st.P[nm];if(!P)return {nm:nm,miss:1,lv:'wait',why:'재고 시트에 이름 없음'};var o=P.o||[],av=0,sj=0,sq=0,so=0,inq=0,nx=null;
+  o.forEach(function(x){av+=x.av||0;sj+=x.sj||0;sq+=x.st||0;if((x.av||0)<=0)so++;(x.in||[]).forEach(function(i){if(!i.eta||i.stale||i.eta<TODAY)return;if(i.eta<=p.b)inq+=i.q||0;if(!nx||i.eta<nx)nx=i.eta})});
+  var v=P.v7||0,lv,why;
+  if(av+inq<=0&&sj>0){lv='no';why='미송 '+sj+' · 행사 끝까지 입고 없음'}
+  else if(av<=0){lv='wait';why='미송 '+sj+(nx?' · '+md(nx)+' 입고 예정':'')}
+  else if(so>0){lv='wait';why='품절 옵션 '+so+'/'+o.length}
+  else if(v&&av<v*3){lv='wait';why='가용 '+av+' — 평소 판매 3일치 미만'}
+  else{lv='ok';why='여유'}
+  return {nm:nm,av:av,sj:sj,st:sq,so:so,n:o.length,inq:inq,nx:nx,v:v,lv:lv,why:why}})}
+function prepSoon(p){var s=pstat(p);return p.items&&s!=='done'&&p.a<=addD(TODAY,7)}
+function prepHTML(){var ps=PROMO.filter(prepSoon);if(!ps.length)return '';if(!DATA.stock)return '<div class="c" id="pPrep"><div class="sm muted">재고 불러오는 중…</div></div>';
+ return '<div class="c" id="pPrep" style="margin-bottom:16px"><div class="ch"><h2>행사 준비 · 메인 상품</h2><span class="pill">재고 '+md(DATA.stock.asof)+(DATA.stock.salesTo?' · '+md(DATA.stock.salesTo)+' 판매 차감':'')+'</span></div><div class="sm muted" style="margin:-4px 0 12px">진행 중이거나 7일 안에 시작하는 행사의 메인 상품. 가용 = 재고 − 미송, 입고 = 행사 끝나는 날까지 입출고 시트 입고 예정.</div>'
+  +ps.map(function(p){var R=prepRows(p);return '<div class="prepb"><div class="ph2"><i style="background:'+pcol(p)+'"></i><b>'+pname(p)+'</b><span class="muted">'+(pstat(p)==='run'?'진행 중 · '+md(p.b)+' 종료':(dleft(p.a)===0?'오늘':'D-'+dleft(p.a)+' · '+md(p.a))+(p.ta?' '+p.ta:'')+' 시작')+'</span></div>'
+   +'<div class="tblw"><table class="prept"><tr><th>상품</th><th class="r">가용</th><th class="r">미송</th><th class="r">품절 옵션</th><th class="r">최근 하루 판매</th><th class="r">행사 중 입고</th><th>상태</th></tr>'
+   +R.map(function(r){return '<tr><td><b style="font-weight:500">'+r.nm+'</b></td>'+(r.miss?'<td colspan="5" class="muted">재고 시트에 이 이름 없음 — promo_data items 확인</td>':'<td class="r">'+r.av.toLocaleString()+'</td><td class="r">'+(r.sj?'<b style="color:var(--dn);font-weight:600">'+r.sj+'</b>':'—')+'</td><td class="r">'+(r.so?r.so+'/'+r.n:'—')+'</td><td class="r">'+(r.v?r.v.toFixed(1)+'장':'—')+'</td><td class="r">'+(r.inq?r.inq.toLocaleString()+'장':'—')+(r.nx?'<div class="sm muted">다음 '+md(r.nx)+'</div>':'')+'</td>')+'<td><span class="pill '+(r.lv==='ok'?'ok':r.lv==='no'?'no':'wait')+'">'+(r.lv==='ok'?'여유':r.lv==='no'?'부족':'확인')+'</span>'+(r.lv==='ok'?'':'<div class="sm muted" style="margin-top:2px">'+r.why+'</div>')+'</td></tr>'}).join('')+'</table></div></div>'}).join('')+'</div>'}
+var _rp16=R.promo;R.promo=function(){return _rp16().replace('<div class="c" style="margin-bottom:16px"><div class="ch"><h2>타임라인</h2>','<div id="pPrepW"></div><div class="c" style="margin-bottom:16px"><div class="ch"><h2>타임라인</h2>')};R.promo_c=R.promo;
+var _ap16=A.promo;A.promo=function(){_ap16();LOAD.then(function(){var w=$('#pPrepW');if(w)w.innerHTML=prepHTML()})};A.promo_c=A.promo;
+
+// ---------- 홈: 프로모션 행에 재고 경고 + 바뀐 것 카드
+function homePrep(){document.querySelectorAll('#hPromo .prw[data-pid]').forEach(function(el){var p=PROMO.filter(function(x){return x.id===el.dataset.pid})[0];if(!p||!prepSoon(p))return;var bad=prepRows(p).filter(function(r){return r.lv!=='ok'});var t=el.querySelector('.t');if(!t||t.querySelector('.prep'))return;
+ t.insertAdjacentHTML('beforeend',bad.length?'<span class="prep'+(bad.some(function(r){return r.lv==='no'})?' no':'')+'">재고 확인 '+bad.length+' · '+bad.slice(0,2).map(function(r){return r.nm.replace(/^마이 /,'')+' '+r.why}).join(' / ')+(bad.length>2?' 외':'')+'</span>':'<span class="prep ok">메인 상품 재고 여유</span>')})}
+var _ah17=A.home;A.home=function(){_ah17();LOAD.then(homePrep)};
+
+// ---------- 캘린더: 폰에선 목록
+function buildAgenda(){var g=$('#calG');if(!g)return;var a=$('#calA');if(!a){g.insertAdjacentHTML('afterend','<div class="agenda" id="calA"></div>');a=$('#calA')}
+ a.className='agenda '+g.className.split(' ').filter(function(c){return c.indexOf('h-')===0}).join(' ');
+ var rows=[];g.querySelectorAll('.cd[data-d]').forEach(function(c){var ev=c.querySelectorAll('.ev');if(!ev.length)return;var d=c.dataset.d;rows.push('<div class="ad'+(d<TODAY?' past':'')+(d===TODAY?' today':'')+'"><div class="adn"><b>'+(+d.slice(8))+'</b><span>'+wdOf(d)+'</span></div><div class="ade">'+[].map.call(ev,function(e){return e.outerHTML}).join('')+'</div></div>')});
+ a.innerHTML=rows.join('')||'<div class="sm muted">일정 없음</div>';
+ var t=a.querySelector('.ad.today')||a.querySelector('.ad:not(.past)');if(t&&window.innerWidth<=760){a.dataset.ready=1}}
+var _ac16=A.calendar;A.calendar=function(){_ac16();buildAgenda();var lg=$('#calLeg');if(lg)lg.addEventListener('click',function(){setTimeout(buildAgenda,0)});LOAD.then(function(){setTimeout(buildAgenda,0)})};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();

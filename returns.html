@@ -576,4 +576,16 @@ if(typeof topBars==='function'){topBars=function(top,barcol){var rows=top.slice(
 if(typeof render==='function'&&typeof v4Kpis==='function')render();
 })();
 </script>
+<style id="mfix">
+@media(max-width:760px){
+ .card:has(svg.v7-daily),.card:has(.pstrip){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ svg.v7-daily,.pstrip svg{min-width:720px}
+ .card:has(table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .card table{min-width:520px}
+ .tabs,.platTabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+ .tabs .tab{flex:0 0 auto}
+ .mscroll-hint{display:block}
+}
+.mscroll-hint{display:none;font-size:11px;color:var(--text-3,#9C9C98);margin:2px 0 6px}
+</style>
 </body></html>

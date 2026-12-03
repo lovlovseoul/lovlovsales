@@ -756,8 +756,31 @@ function strip(isC){if(!PR||typeof curMonth==='undefined')return '';var y=+curMo
   var tw=lab.length*10.5+12;sv+=tw<=w?'<text x="'+(x0+7)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="#fff">'+lab+'</text>':'<text x="'+(x1+5)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="'+c+'">'+lab+'</text>';
   sv+='</g>'});
  return '<div class="pstrip"><div class="cap"><span>행사 기간 (프로모션 캘린더)</span><span>흰 줄 = 특가 구간 · 흐린 막대 = 미정</span></div>'+sv+'</svg></div>'}
-var _dc=dailyChart;dailyChart=function(isC,src){var h=_dc.apply(this,arguments);return (typeof h==='string'&&/v7-daily/.test(h))?h+strip(isC):h};   // 달력형(v7) 차트일 때만 — x축이 맞아야 함
+// 달력형(v7) 차트: 그 달 날짜 축 / 예전 차트(레세터): 데이터 있는 날만 균등 배치 → 그 축에 맞춰 그림
+function stripB(){if(!PR||typeof D==='undefined'||!D.days||!D.days.length)return '';var ds=D.days,n=ds.length,P0=function(d){return new Date(d+'T00:00:00')},a0=P0(ds[0]),a1=new Date(P0(ds[n-1]).getTime()+864e5);
+ var ps=PR.filter(function(p){if(p.br!==BR)return false;var s=new Date(p.a+'T'+(p.ta||'00:00')+':00'),e=new Date(p.b+'T'+(p.tb||'23:59')+':00');return e>a0&&s<a1});if(!ps.length)return '';
+ var W=1080,PL=54,PR_=16,bw=(W-PL-PR_)/n,LH=19,lanes=[];ps.forEach(function(p){if(lanes.indexOf(p.t)<0)lanes.push(p.t)});var H=lanes.length*LH+4;
+ var X=function(dt){var k=0;for(;k<n;k++){var d0=P0(ds[k]);if(dt<new Date(d0.getTime()+864e5))return PL+bw*(k+Math.max(0,Math.min(1,(dt-d0)/864e5)))}return W-PR_};
+ var sv='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="행사 기간">';lanes.forEach(function(l,i){sv+='<rect x="'+PL+'" y="'+(i*LH+2)+'" width="'+(W-PL-PR_)+'" height="'+(LH-4)+'" rx="5" fill="rgba(17,17,17,.035)"/>'});
+ ps.forEach(function(p){var li=lanes.indexOf(p.t),x0=X(new Date(p.a+'T'+(p.ta||'00:00')+':00')),x1=X(new Date(p.b+'T'+(p.tb||'23:59')+':00')),w=Math.max(x1-x0,4),yy=li*LH+2,c=BR==='레세터'?'#B45309':(COL[p.ch]||'#888');
+  var lab=p.t+(p.goal?' · 목표 '+Math.round(p.goal/1e4).toLocaleString()+'만':'');sv+='<g><title>'+p.ch+' '+p.t+' · '+p.a.slice(5).replace('-','/')+' – '+p.b.slice(5).replace('-','/')+'</title><rect x="'+x0+'" y="'+yy+'" width="'+w+'" height="'+(LH-4)+'" rx="5" fill="'+c+'" opacity=".9"/>';
+  (p.sub||[]).forEach(function(q){var s0=X(new Date(q[0]+':00')),s1=X(new Date(q[1]+':00'));sv+='<rect x="'+s0+'" y="'+(yy+LH-8)+'" width="'+Math.max(s1-s0,3)+'" height="3" rx="1.5" fill="#fff" opacity=".9"/>'});
+  var tw=lab.length*10.5+12;sv+=tw<=w?'<text x="'+(x0+7)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="#fff">'+lab+'</text>':'<text x="'+Math.min(x1+5,W-PR_-tw)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="'+c+'">'+lab+'</text>';sv+='</g>'});
+ return '<div class="pstrip"><div class="cap"><span>행사 기간 (프로모션 캘린더)</span><span>흰 줄 = 특가 구간 · 날짜 축은 위 차트와 같음</span></div>'+sv+'</svg></div>'}
+var _dc=dailyChart;dailyChart=function(isC,src){var h=_dc.apply(this,arguments);if(typeof h!=='string')return h;return /v7-daily/.test(h)?h+strip(isC):h+stripB()};   // 달력형(v7) 차트일 때만 — x축이 맞아야 함
 fetch('promo.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){PR=j.P||[];if(typeof render==='function')render()}).catch(function(){});
 })();
 </script>
+<style id="mfix">
+@media(max-width:760px){
+ .card:has(svg.v7-daily),.card:has(.pstrip){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ svg.v7-daily,.pstrip svg{min-width:720px}
+ .card:has(table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .card table{min-width:520px}
+ .tabs,.platTabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+ .tabs .tab{flex:0 0 auto}
+ .mscroll-hint{display:block}
+}
+.mscroll-hint{display:none;font-size:11px;color:var(--text-3,#9C9C98);margin:2px 0 6px}
+</style>
 </body></html>
