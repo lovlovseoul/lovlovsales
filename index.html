@@ -570,7 +570,7 @@ var PCH={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':
 var AVC=['#111','#3A3A38','#5E5E5B','#77756F','#8E8E8A','#A6A6A2'];
 var av=function(t,i){return '<span class="av" style="background:'+AVC[i%AVC.length]+'">'+t+'</span>'};
 function ph(o){return '<div class="ph"><div><div class="crumb">'+o.crumb+'</div><h1>'+o.title+'</h1>'+(o.desc?'<p>'+o.desc+'</p>':'')+'</div><div class="act">'+(o.act||'')+'</div></div>'+(o.mock?'<div class="mock-note">'+ic('approval')+'<span><b>시안 · 예시 데이터</b> — '+o.mock+'</span></div>':'')}
-var OWN={inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 재무',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 재무',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영지원'};
+var OWN={inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 경영지원',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 경영지원',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영지원'};
 var TC={'MD팀':'var(--t-md)','디자인팀':'var(--t-ds)','물류팀':'var(--t-lg)','경영지원':'var(--t-fn)','재무':'var(--t-fn)'};
 function tdot(x){return x.replace(/MD팀|디자인팀|물류팀|경영지원|재무/g,function(m){return '<i class="td" style="background:'+TC[m]+'"></i>'+m})}
 function crumbOf(id){var s=IA.filter(function(x){return x.id===SPACE_OF[id]})[0];return s.name+' <span>›</span> '+ITEM[id].name+(OWN[id]?' <span class="pill" style="margin-left:6px;font-weight:500">담당 '+tdot(OWN[id])+'</span>':'')}
@@ -604,9 +604,18 @@ var PROMO=[
 var ISO=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var TODAY=ISO(NOW);
 // 예시 일정
-var EVX=[{d:0,t:'주간 MD 회의 10:30',c:'meet'},{d:1,t:'W컨셉 브랜드데이 오픈',c:'promo'},{d:1,t:'24FW 룩북 촬영',c:'shoot'},{d:2,t:'디자이너 A 연차',c:'leave'},{d:4,t:'코지 팬츠 2차 입고',c:'in'},{d:5,t:'29CM 기획전 시작',c:'promo'},{d:6,t:'SS 1차 샘플 품평',c:'launch'}];
+var EVX_OLD=[{d:0,t:'주간 MD 회의 10:30',c:'meet'},{d:1,t:'W컨셉 브랜드데이 오픈',c:'promo'},{d:1,t:'24FW 룩북 촬영',c:'shoot'},{d:2,t:'디자이너 A 연차',c:'leave'},{d:4,t:'코지 팬츠 2차 입고',c:'in'},{d:5,t:'29CM 기획전 시작',c:'promo'},{d:6,t:'SS 1차 샘플 품평',c:'launch'}];
 var CATC={ban:'#A3402B',promo:'var(--cat-promo)',shoot:'var(--cat-shoot)',meet:'var(--cat-meet)',leave:'var(--cat-leave)',in:'var(--cat-in)',launch:'var(--cat-launch)'};
 var CATN={ban:'취·반 처리 금지',promo:'프로모션',shoot:'촬영',meet:'미팅',leave:'휴가',in:'입고',launch:'품평·런칭'};
+
+// v15: 홈 '이번 주' = 실데이터 (행사 계획 + 처리 금지일 + 입고 예정)
+var REALEV=[{a:'2026-12-04',t:'W컨셉 취·반 처리 금지',c:'ban'}];
+function WEEKEV(iso){var ev=REALEV.filter(function(e){return e.a===iso}).map(function(e){return {t:e.t,c:e.c}});
+ var st=DATA.stock;if(st&&st.P){var q=0,ps={};Object.keys(st.P).forEach(function(nm){(st.P[nm].o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.eta===iso){q+=x.q||0;ps[nm]=1}})})});
+  var k=Object.keys(ps);if(k.length)ev.push({t:'입고 '+k.length+'상품 · '+q.toLocaleString()+'장',tt:'입고 예정: '+k.join(', '),c:'in',go:'inbound'})}
+ return ev}
+function weekHTML(){return [0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=WEEKEV(iso);PROMO.forEach(function(p){if(iso>=p.a&&iso<=p.b&&!ev.some(function(e){return e.c==='promo'&&e.t.indexOf(p.ch)>=0}))ev.push({t:(p.t.indexOf(p.ch)>=0?p.t:p.ch+' '+p.t),c:'promo'})});
+  return '<div class="d'+(i===0?' today':'')+'"><div class="n"><b>'+d.getDate()+'</b>'+WD[d.getDay()]+'</div>'+ev.slice(0,4).map(function(e){return '<div class="ev"'+(e.go?' data-go="'+e.go+'"':'')+' style="border-left-color:'+CATC[e.c]+(e.go?';cursor:pointer':'')+'" title="'+(e.tt||e.t)+'">'+e.t+'</div>'}).join('')+'</div>'}).join('')}
 // ---------- 화면
 var R={},A={};
 R.home=function(){var h=NOW.getHours(),hi=h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'오늘도 수고 많았어요';
@@ -622,9 +631,8 @@ R.home=function(){var h=NOW.getHours(),hi=h<11?'좋은 아침이에요':h<17?'�
  +[['주간 업무','[MD] 12월 1주차 업무 공유',1],['물류팀','12/2 반품 일괄 처리 완료',1],['회의록','12/1 주간 MD 회의',0]].map(function(x){return '<div class="row" data-go="'+({'주간 업무':'share','물류팀':'t_logi','회의록':'meeting'})[x[0]]+'" style="cursor:pointer"><div class="t"><b>'+(x[2]?'<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;background:#D63B2F;color:#fff;font-size:9px;margin-right:6px;vertical-align:1px">N</span>':'')+x[1]+'</b><span>'+x[0]+'</span></div></div>'}).join('')+'</div></div>'
  +'<div class="c s4" id="hRank"><div class="ch"><h2>오늘 검색어</h2><a class="more" href="#ranking">랭킹 '+ic('arrow')+'</a></div><div class="sm muted">불러오는 중…</div></div>'
  +'<div class="c s12"><div class="ch"><h2>오늘 운영</h2><span class="pill ex">예시 흐름</span><a class="more" href="#chtask">채널 작업 요청 '+ic('arrow')+'</a></div><div class="ops"><div class="st d"><div class="l">물류 · 출고</div><b>완료 16:40</b></div><div class="st c"><div class="l">물류 · 교·반품</div><b>처리 중 · 17시 예정</b></div><div class="st"><div class="l">재고 업데이트</div><b>교반품 끝나면 알림</b></div><div class="st"><div class="l">채널 작업 요청</div><b>2건 진행 중 · 마감 16:00</b></div></div></div>'
- +'<div class="c s12"><div class="ch"><h2>이번 주</h2><div class="legend" style="margin-left:12px">'+Object.keys(CATN).map(function(k){return '<span class="pill" style="background:transparent;padding:0;font-weight:500"><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:'+CATC[k]+'"></i>'+CATN[k]+'</span>'}).join('')+'</div><span class="pill ex" style="margin-left:8px">일정은 예시</span><a class="more" href="#calendar">캘린더 '+ic('arrow')+'</a></div><div class="wk">'
- +[0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=EVX.filter(function(e){return e.d===i});PROMO.forEach(function(p){if(iso>=p.a&&iso<=p.b&&!ev.some(function(e){return e.t.indexOf(p.ch)>=0}))ev.push({t:(p.t.indexOf(p.ch)>=0?p.t:p.ch+' '+p.t),c:'promo'})});
-  return '<div class="d'+(i===0?' today':'')+'"><div class="n"><b>'+d.getDate()+'</b>'+WD[d.getDay()]+'</div>'+ev.slice(0,4).map(function(e){return '<div class="ev" style="border-left-color:'+CATC[e.c]+'" title="'+e.t+'">'+e.t+'</div>'}).join('')+'</div>'}).join('')+'</div></div>'
+ +'<div class="c s12"><div class="ch"><h2>이번 주</h2><div class="legend" style="margin-left:12px">'+['ban','promo','in'].map(function(k){return '<span class="pill" style="background:transparent;padding:0;font-weight:500"><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:'+CATC[k]+'"></i>'+CATN[k]+'</span>'}).join('')+'</div><span class="pill" style="margin-left:8px">행사 계획 · 입고 예정(입출고 시트)</span><a class="more" href="#calendar">캘린더 '+ic('arrow')+'</a></div><div class="wk" id="hWk">'
+ +weekHTML()+'</div></div>'
  +'<div class="c s6"><div class="ch"><h2>12월 프로모션</h2><span class="pill">12/3 기준 계획</span><a class="more" href="#promo">프로모션 관리 '+ic('arrow')+'</a></div>'+gantt('2026-12-01','2026-12-31')+'</div>'
  +'<div class="c s6" id="hOwn"><div class="ch"><h2>랭킹 속 로브로브</h2><a class="more" href="#ranking">랭킹 '+ic('arrow')+'</a></div><div class="sm muted">불러오는 중…</div></div>'
  +'<div class="c s12" id="hComp"><div class="ch"><h2>경쟁 브랜드 신상 — 오늘 랭킹</h2><a class="more" href="#comp">경쟁사 제품 '+ic('arrow')+'</a></div><div class="sm muted">불러오는 중…</div></div>'
@@ -641,7 +649,7 @@ A.home=function(){LOAD.then(function(){
   el.innerHTML='<div class="ch"><h2>이번 달 매출</h2><span class="pill dk" style="background:rgba(255,255,255,.1);font-weight:500">'+md(L.last)+' 마감</span><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div>'
   +'<div class="kpi2">'+row('LOVLOV',L)+(S?row('LESSETTER',S):'')+'</div>'
   +'<div class="mix">'+L.mix.map(function(x){return '<i style="width:'+(x[1]/L.amt*100)+'%;background:'+(PCH[x[0]]||'#888')+(x[0]==='무신사'?';box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)':'')+'" title="'+x[0]+' '+(x[1]/L.amt*100).toFixed(1)+'%"></i>'}).join('')+'</div>'
-  +'<div class="sm" style="color:rgba(255,255,255,.5);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">'+L.mix.slice(0,5).map(function(x){return '<span>'+x[0]+' <b style="color:#fff;font-weight:500">'+Math.round(x[1]/L.amt*100)+'%</b></span>'}).join('')+'<span style="margin-left:auto">로브로브 '+L.mon+'월 진행 '+Math.round(r*100)+'% (전월 전체 대비) · 날짜 '+Math.round(pace*100)+'%</span></div>'
+  +'<div class="sm" style="color:rgba(255,255,255,.5);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">'+L.mix.slice(0,5).map(function(x){return '<span>'+x[0]+' <b style="color:#fff;font-weight:500">'+Math.round(x[1]/L.amt*100)+'%</b></span>'}).join('')+'<span style="margin-left:auto">로브로브 '+L.mon+'월 매출 = '+(L.mon===1?12:L.mon-1)+'월 전체의 <b style="color:#fff;font-weight:500">'+Math.round(r*100)+'%</b> · '+L.mon+'월 '+(+L.last.slice(8))+'/'+L.dim+'일 지남</span></div>'
   +'<div class="spark">'+spark(L.ser,600,120,'#fff')+'</div><div class="sm" style="display:flex;justify-content:space-between;color:rgba(255,255,255,.35);margin-top:2px"><span>최근 30일 · 로브로브</span><span>'+md(L.last)+'</span></div>'}
  var st=DATA.stock,es=$('#hStock');
  if(es&&st){var A_=st.alerts||[],cnt=function(b,f){return A_.filter(function(a){return a.b===b&&f(a)}).length};
@@ -662,11 +670,12 @@ A.home=function(){LOAD.then(function(){
 var IMG={ms_:'https://image.msscdn.net/images/goods_img/',wc_:'https://product-image.wconcept.co.kr/productimg/image/','29_':'https://img.29cm.co.kr/'};
 var URL_={ms_:'https://www.musinsa.com/products/',wc_:'https://www.wconcept.co.kr/Product/','29_':'https://www.29cm.co.kr/products/'};
 var PLN={ms_:'무신사',wc_:'W컨셉','29_':'29CM'};
+var NOTCL=/슬리퍼|볼캡|비니|버킷햇|모자|머플러|목도리|장갑|양말|삭스|키링|파우치|가방|백팩|토트백|숄더백|크로스백|스니커즈|부츠(?!컷)|로퍼|샌들|슈즈|운동화|헤어|귀걸이|목걸이|반지|선글라스|산리오|헬로키티|캡\b/i;
 var NOTDES=/어그|UGG|크록스|나이키|아디다스|뉴발란스|유니클로|자라|ZARA|H&M|무신사 스탠다드|스파오|탑텐|폴로|라코스테|노스페이스|디스커버리|구찌|프라다|미우미우/i;
 function compItems(n,pl){var rk=DATA.rank;if(!rk)return [];var P=rk.P,Lr=rk.L,out=[],seen={};
  var keys=Object.keys(Lr).filter(function(k){var s=k.split('|');return (s[1]==='신상'||s.length===2||(s[0]!=='무신사'&&s[1]==='전체'))&&(s[2]==='전체'||s.length<3)&&(!pl||s[0]===pl)});
  if(!keys.length)keys=Object.keys(Lr).filter(function(k){return !pl||k.indexOf(pl)===0});
- for(var r=1;r<=100&&out.length<n;r++){keys.forEach(function(k){if(out.length>=n)return;var e=Lr[k].filter(function(x){return x[1]===r})[0];if(!e||seen[e[0]])return;var p=P[e[0]];if(!p||/로브로브|레세터/i.test(p[0])||NOTDES.test(p[0]))return;seen[e[0]]=1;out.push({id:e[0],p:p,r:r,k:k})})}
+ for(var r=1;r<=100&&out.length<n;r++){keys.forEach(function(k){if(out.length>=n)return;var e=Lr[k].filter(function(x){return x[1]===r})[0];if(!e||seen[e[0]])return;var p=P[e[0]];if(!p||/로브로브|레세터/i.test(p[0])||NOTDES.test(p[0])||NOTCL.test(p[0])||NOTCL.test(p[1]))return;seen[e[0]]=1;out.push({id:e[0],p:p,r:r,k:k})})}
  return out}
 function prodCard(x){var pre=x.id.slice(0,3),p=x.p;return '<a class="prod" href="'+(URL_[pre]||'#')+x.id.slice(3)+'" target="_blank" rel="noopener"><div class="im" style="background-image:url(\''+(p[5]?IMG[pre]+p[5]:'')+'\')"><span class="rkb">'+x.r+'위</span><span class="pl">'+PLN[pre]+'</span></div><div class="b">'+p[0]+'</div><div class="n">'+p[1]+'</div><div class="pr">'+(p[4]?'<em>'+p[4]+'%</em>':'')+won(p[2])+(p[3]>p[2]?'<s>'+won(p[3])+'</s>':'')+'</div></a>'}
 
@@ -772,10 +781,10 @@ function ibRender(){var D=IBD,W=$('#ibWrap');if(!W)return;
  var R1=R0.filter(function(r){return IBS.f==='all'?r.g!=='past':IBS.f==='wk'?r.wk:IBS.f==='risk'?r.lv>=2:IBS.f==='none'?r.g==='none':IBS.f==='past'?r.g==='past':true});
  var cnt=function(f){return R0.filter(f).length},sumq=function(L){return L.reduce(function(a,r){return a+r.q},0)};
  var wkR=R0.filter(function(r){return r.wk});
- var T=[['all','다가오는 입고',cnt(function(r){return r.g!=='past'})],['wk','이번 주',wkR.length],['risk','출고 위험',cnt(function(r){return r.lv>=2})],['none','날짜 미정',cnt(function(r){return r.g==='none'})],['past','지난 날짜',cnt(function(r){return r.g==='past'})]];
+ var T=[['all','다가오는 입고',cnt(function(r){return r.g!=='past'})],['wk','7일 안',wkR.length],['risk','출고 위험',cnt(function(r){return r.lv>=2})],['none','날짜 미정',cnt(function(r){return r.g==='none'})],['past','지난 날짜',cnt(function(r){return r.g==='past'})]];
  var B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']];
  var h='<div class="ib-bar"><div class="tabs" id="ibB">'+B.map(function(x){return '<button class="'+(IBS.b===x[0]?'on':'')+'" data-b="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="tabs" id="ibT">'+T.map(function(t){return '<button class="'+(IBS.f===t[0]?'on':'')+'" data-f="'+t[0]+'">'+t[1]+'<span class="n">'+t[2]+'</span></button>'}).join('')+'</div></div>'
- +'<div class="ib-sum"><div><span>이번 주 입고</span><b>'+sumq(wkR).toLocaleString()+'<small>장</small></b><em>'+wkR.length+'건</em></div><div><span>날짜 미정</span><b>'+sumq(R0.filter(function(r){return r.g==='none'})).toLocaleString()+'<small>장</small></b><em>'+cnt(function(r){return r.g==='none'})+'건</em></div><div class="w"><span>출고 위험</span><b>'+(function(){var u={};R0.forEach(function(r){if(r.lv>=2)u[r.b+r.p+r.c+r.s]=1});return Object.keys(u).length})()+'<small>옵션</small></b><em>입고 '+cnt(function(r){return r.lv>=2})+'건에 걸림 · 입고가 예발보다 늦거나 당일·예발 없음</em></div><div><span>지난 날짜</span><b>'+cnt(function(r){return r.g==='past'})+'<small>건</small></b><em>입고됐는데 시트에 남은 건지 확인</em></div></div>';
+ +'<div class="ib-sum"><div><span>7일 안 입고</span><b>'+sumq(wkR).toLocaleString()+'<small>장</small></b><em>'+wkR.length+'건</em></div><div><span>날짜 미정</span><b>'+sumq(R0.filter(function(r){return r.g==='none'})).toLocaleString()+'<small>장</small></b><em>'+cnt(function(r){return r.g==='none'})+'건</em></div><div class="w"><span>출고 위험</span><b>'+(function(){var u={};R0.forEach(function(r){if(r.lv>=2)u[r.b+r.p+r.c+r.s]=1});return Object.keys(u).length})()+'<small>옵션</small></b><em>입고 '+cnt(function(r){return r.lv>=2})+'건에 걸림 · 입고가 예발보다 늦거나 당일·예발 없음</em></div><div><span>지난 날짜</span><b>'+cnt(function(r){return r.g==='past'})+'<small>건</small></b><em>입고됐는데 시트에 남은 건지 확인</em></div></div>';
  var G={},order=[];R1.forEach(function(r){var k=r.g==='none'?'미정':r.d;if(!G[k]){G[k]=[];order.push(k)}G[k].push(r)});
  if(!order.length)h+='<div class="c">'+empty('inout','해당하는 입고 일정이 없어요','입출고 시트에 입고 예정일이 들어오면 여기 날짜순으로 쌓여요.')+'</div>';
  order.forEach(function(k){var L=G[k],dd=k==='미정'?null:new Date(k+'T00:00:00'),dn=dd?Math.round((dd-new Date(D.today+'T00:00:00'))/864e5):null,prods={};L.forEach(function(r){prods[r.p]=1});
@@ -868,7 +877,7 @@ function homeWx(){var el=$('#hWx');if(!el)return;var all='<button class="wxall" 
    return '<div class="wx'+(i===ti?' on':'')+'" data-go="weather" title="날씨 보드 열기"><div class="l">'+lab+'<span>'+md2(d.time[i])+'</span></div><div class="m"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+WXI[c]+'</svg><b>'+Math.round(mn)+'°<i>/</i>'+Math.round(mx)+'°</b></div><div class="s">'+WXN[c]+' · '+pr+(drop?'<em>↓ 기온 급락</em>':'')+'</div></div>'};
   el.innerHTML=cell(ti-1,'어제')+cell(ti,'오늘')+cell(ti+1,'내일')+all})
  .catch(function(){el.innerHTML=all})}
-var _ahome=A.home;A.home=function(){if(_ahome)_ahome();homeWx()};
+var _ahome=A.home;A.home=function(){if(_ahome)_ahome();homeWx();LOAD.then(function(){var w=$('#hWk');if(w)w.innerHTML=weekHTML()})};
 
 // 전자결재
 R.approval=function(){var docs=[

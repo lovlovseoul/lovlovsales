@@ -669,7 +669,7 @@ if(typeof v4Kpis==='function'&&typeof DM!=='undefined'){var _k=v4Kpis;v4Kpis=fun
  var ks=Object.keys(DM).sort(),pi=ks.indexOf(curMonth)-1;if(pi<0)return h;var P=DM[ks[pi]],PS=isC?P.combined:(P.byPlat||{})[cur];var pt=PS&&PS.periodAmt;if(!pt)return h;
  var y=+curMonth.slice(0,4),m=+curMonth.slice(5,7),dim=new Date(y,m,0).getDate(),last=D.days[D.days.length-1],el=+last.slice(8),pace=el/dim,r=src.periodAmt/pt;
  var R=40,C=2*Math.PI*R,a=Math.min(r,1),pa=pace*2*Math.PI,tx=48+R*Math.cos(pa),ty=48+R*Math.sin(pa),tx2=48+(R+8)*Math.cos(pa),ty2=48+(R+8)*Math.sin(pa);
- var ring='<div class="v7-ring" title="전월('+(+ks[pi].slice(5))+'월) 전체 실결제 '+won(pt)+' 대비 · 흰 눈금 = 이번 달 경과일('+el+'/'+dim+'일)"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*a)+' '+C+'"/><line x1="'+tx+'" y1="'+ty+'" x2="'+tx2+'" y2="'+ty2+'" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/></svg><div class="t"><div>'+Math.round(r*100)+'%<small>전월 대비</small></div></div><div class="c">'+(+ks[pi].slice(5))+'월 전체 매출의<br>'+el+'/'+dim+'일 경과 ('+Math.round(pace*100)+'%)</div></div>';
+ var ring='<div class="v7-ring" title="전월('+(+ks[pi].slice(5))+'월) 전체 실결제 '+won(pt)+' 대비 · 흰 눈금 = 이번 달 경과일('+el+'/'+dim+'일)"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*a)+' '+C+'"/><line x1="'+tx+'" y1="'+ty+'" x2="'+tx2+'" y2="'+ty2+'" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/></svg><div class="t"><div>'+Math.round(r*100)+'%<small>'+(+ks[pi].slice(5))+'월 전체 대비</small></div></div><div class="c">'+(+ks[pi].slice(5))+'월 한 달 매출의 '+Math.round(r*100)+'%<br>'+(+curMonth.slice(5))+'월은 '+el+'/'+dim+'일 지남</div></div>';
  return h.replace('<div class="v4-main">','<div class="v4-main">'+ring)};}
 // 일별 차트: 그달 전체 달력
 if(typeof dailyChart==='function'&&typeof PCH!=='undefined'&&dailyChart.length===2){dailyChart=function(isC,src){
@@ -712,15 +712,18 @@ if(typeof render==='function'&&typeof v4Kpis==='function')render();
 .dsum>div.k{background:#111;color:#fff}
 .dsum span{display:block;font-size:11px;color:var(--text-3,#9C9C98)}.dsum .k span{color:rgba(255,255,255,.55)}
 .dsum b{font-size:17px;font-weight:500;letter-spacing:-.02em}.dsum b small{font-size:11px;font-weight:400;margin-left:1px;opacity:.6}
-.dsum em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}.dsum em.up{color:#8FD3A8}.dsum em.dn{color:#F3A493}
+.dsum .cmp{display:flex;gap:8px;margin-top:1px}.dsum em{font-style:normal;font-size:10.5px;font-weight:600}.dsum em.up{color:#8FD3A8}.dsum em.dn{color:#F3A493}
 .dsum .cx b{color:var(--dn,#A3402B)}
 </style>
 <script id="daysum">
 (function(){
 function dsum(src,day){var T=(src&&src.dayTotals)||{},t=T[day];if(!t)return '';var ds=D.days,i=ds.indexOf(day),pv=i>0?T[ds[i-1]]:null,c=(src.dayCancel||{})[day];
  var dl=pv&&pv.amt?(t.amt-pv.amt)/pv.amt*100:null,o=t.orders||0,q=t.qty||0;
+ var w7=(function(){var d=new Date(day+'T00:00:00');d.setDate(d.getDate()-7);var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var M=(typeof DM!=='undefined')?DM[k.slice(0,7)]:null;if(!M)return null;var S=(typeof cur==='undefined'||cur==='전체통합'||!M.byPlat)?M.combined:M.byPlat[cur];var x=S&&S.dayTotals&&S.dayTotals[k];return x&&x.amt?x.amt:null})();
+ var dw=w7?(t.amt-w7)/w7*100:null;
+ var em=function(v,l){return v===null?'':'<em class="'+(v>=0?'up':'dn')+'">'+l+' '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(0)+'%</em>'};
  var lab=(typeof dlab==='function'?dlab(day):day);
- return '<div class="dsum" aria-label="'+lab+' 합계"><div class="k"><span>'+lab+' 실결제</span><b>'+won(t.amt)+'</b>'+(dl!==null?'<em class="'+(dl>=0?'up':'dn')+'">'+(dl>=0?'▲':'▼')+Math.abs(dl).toFixed(0)+'% 전일</em>':'')+'</div>'
+ return '<div class="dsum" aria-label="'+lab+' 합계"><div class="k"><span>'+lab+' 실결제</span><b>'+won(t.amt)+'</b><div class="cmp">'+em(dl,'전일')+em(dw,'지난주 같은 요일')+'</div></div>'
   +'<div><span>주문</span><b>'+o.toLocaleString()+'<small>건</small></b></div><div><span>판매 수량</span><b>'+q.toLocaleString()+'<small>장</small></b></div>'
   +'<div><span>객단가</span><b>'+won(Math.round(t.amt/Math.max(o,1)))+'</b></div>'+(c&&c[0]?'<div class="cx"><span>취소·환불</span><b>'+c[0]+'<small>건</small></b></div>':'')+'</div>'}
 if(typeof renderDayTop==='function'){var _r=renderDayTop;renderDayTop=function(){_r();var el=document.getElementById('dayTopTable');if(!el)return;var isC=cur=='전체통합',src=isC?D.combined:D.byPlat[cur];el.insertAdjacentHTML('afterbegin',dsum(src,curDay))};renderDayTop();}

@@ -242,7 +242,7 @@ function render(){
   const tt=zz?ZZ.time:(D.T?D.T[ST.plat]:null);
   const per=zz?`${ZZ.date}${tt?' '+tt+' 기준':''} 스냅샷`:`${ST.dateUsed}${tt?' '+tt+' 기준':''} ${PER_NAME[ST.mode]}`;
   const nOwn=rows.filter(r=>isOwn(r.p)).length;
-  $('take').innerHTML=`<b>${esc(per)}</b> · <b>${esc(label)}</b> ${ST.des?'디자이너 브랜드':'플랫폼 순위'} TOP100 · 여성 · 로브로브·레세터 <b>${nOwn}</b>개`;
+  $('take').innerHTML=`<b>${esc(per)}</b> · <b>${esc(label)}</b> ${ST.des?'디자이너 브랜드':'플랫폼 순위'} TOP100 · 여성 · 이 목록 안 로브로브·레세터 <b>${nOwn}</b>개`;
   $('note').textContent=zz?`지그재그는 11/6${ZZ.time?' '+ZZ.time:''}에 크롬으로 한 번 받아 둔 스냅샷이에요 (스토어타입 브랜드패션 + 인기순, SPA·스포츠 제외). 날짜·기간을 바꿔도 이 스냅샷이 보여요.`
     :ST.mode!=='day'?`${ST.plat} 여성 · 플랫폼이 공개하는 ${PER_NAME[ST.mode]} 랭킹 그대로 (집계 기간은 플랫폼 기준) · 매일 밤 수집 · 변동은 전 기록일 ${PER_NAME[ST.mode]} 순위 대비`
     :ST.plat==='무신사'?'무신사 여성 · 일간 랭킹 (신상·전체·급상승) · 하루 중 계속 바뀌어서 오전·밤 두 번 수집 (밤 값이 그날 최종, 11/7까지는 오전 값)':`${ST.plat} 여성 · 일간 베스트 · 하루 중 계속 바뀌어서 오전·밤 두 번 수집 (밤 값이 그날 최종)`;
