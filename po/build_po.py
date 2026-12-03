@@ -52,6 +52,10 @@ if len(sys.argv)>6:
     wc+=[str(x[0]) for x in ((R.get('wconcept_list') or {}).get('new') or [])]
     json.dump({'zz':zz,'wc':sorted(set(wc))},open(sys.argv[6],'w'),ensure_ascii=False); print('지그재그 후보',len(zz),zz,'| W컨셉 추가 확인',len(set(wc))); sys.exit()
 ZZ={str(x['id']):x for x in ((R.get('zigzag') or {}).get('checked') or [])}
+# 12/3: 지그재그 '기본' 발송일(재고 없는 옵션의 기본 리드타임, 가장 흔한 날짜)과 같은 '일부 옵션' 날짜·기간(~)은 예약 아님
+from collections import Counter
+_zc=Counter(x['d'] for x in ZZ.values() if x.get('d') and '일부 옵션' not in (x.get('txt') or ''))
+ZDEF=max(_zc,key=_zc.get) if _zc else ''
 items=[]
 for nm,chs in hits.items():
     cols=sorted({col for c in chs.values() for (_,_,_,col) in c if single(col)})
@@ -72,7 +76,7 @@ for nm,chs in hits.items():
             z=[ZZ[p] for p in mine if p in ZZ]
             if not z: it['ch'][c]={'s':'unk','i':mine[0]}; continue
             zd=sorted([x for x in z if x.get('d')],key=lambda x:x['d'])
-            zo=[x for x in zd if '일부 옵션' in (x.get('txt') or '') and (datetime.date.fromisoformat(x['d'])-TODAY).days>3]  # 12/2: 옵션 일부만 예약(레그워머 BEIGE 12/7)은 5일 이내여도 예약으로
+            zo=[x for x in zd if '일부 옵션' in (x.get('txt') or '') and '~' not in (x.get('txt') or '') and x['d']!=ZDEF and (datetime.date.fromisoformat(x['d'])-TODAY).days>3]  # 12/2: 옵션 일부만 예약(레그워머 BEIGE 12/7)은 5일 이내여도 예약으로
             if zo or (zd and (datetime.date.fromisoformat(zd[-1]['d'])-TODAY).days>5):
                 x=(zo or zd)[-1]; it['ch'][c]={'s':'rv','d':x['d'],'t':x.get('txt',''),'i':str(x['id'])}
             else:
