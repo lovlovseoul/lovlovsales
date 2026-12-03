@@ -133,6 +133,7 @@ html body thead th,html body th{position:relative}
   <input type="search" id="q" placeholder="브랜드·상품명 검색 (이 플랫폼 모든 카테고리)" aria-label="브랜드·상품명 검색">
   <label><input type="checkbox" id="own"> 로브로브·레세터만</label>
   <label><input type="checkbox" id="des"> 디자이너 브랜드만 (SPA·스포츠·명품 제외)</label>
+  <span id="ninc"></span>
 </div>
 <p class="note" id="note"></p>
 <section class="card" id="searchCard" hidden>
@@ -154,6 +155,20 @@ html body thead th,html body th{position:relative}
   <section class="card"><h3>브랜드 점유</h3><div class="cs">지금 보는 TOP100 안의 브랜드별 상품 수 · 상위 12개</div><div class="bars" id="brands"></div></section>
 </div>
 </div>
+<script id="ncatjs">
+// 의류 아닌 것 분류 (12/4 국주: 경쟁·랭킹 '전체'는 의류만 기본, 나머지는 체크하면 같이)
+var NCAT=[['home','홈웨어·잠옷',/파자마|잠옷|홈웨어|라운지\s?웨어|수면|나이트\s?웨어|슬립\s?웨어|pajama|loungewear|sleepwear/i],
+ ['shoe','신발',/슬리퍼|스니커즈|부츠(?!컷)|로퍼|샌들|슈즈|운동화|어그|UGG|메리제인|sneakers|boots|loafer|slipper/i],
+ ['acc','가방·잡화',/가방|백팩|토트백|숄더백|크로스백|파우치|키링|모자|볼캡|비니|버킷햇|머플러|목도리|장갑|양말|삭스|헤어|귀걸이|목걸이|반지|선글라스|레그워머|넥워머|벨트|산리오|헬로키티|\bbag\b|beanie|muffler|socks/i],
+ ['kids','키즈·베이비',/키즈|베이비|아동|유아|주니어|토들러|\bkids\b|\bbaby\b/i],
+ ['inner','속옷',/브라렛|노와이어|팬티|속옷|언더웨어|란제리|보정|브라\s|bra\b/i]];
+function ncat(brand,name){var t=(brand||'')+' '+(name||'');for(var i=0;i<NCAT.length;i++)if(NCAT[i][2].test(t))return NCAT[i][0];return null}
+var NINC={};try{NINC=JSON.parse(localStorage.getItem('rkInc')||'{}')}catch(e){}
+function ninKeep(brand,name){var c=ncat(brand,name);return !c||!!NINC[c]}
+function ninSave(){try{localStorage.setItem('rkInc',JSON.stringify(NINC))}catch(e){}}
+function ninHTML(cnt){return '<span class="ninc"><b>의류 기준</b><span class="nl">같이 보기</span>'+NCAT.map(function(c){return '<label><input type="checkbox" data-ninc="'+c[0]+'"'+(NINC[c[0]]?' checked':'')+'> '+c[1]+(cnt&&cnt[c[0]]?' <i>'+cnt[c[0]]+'</i>':'')+'</label>'}).join('')+'</span>'}
+</script>
+<style id="ncat-css">.ninc{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--text-2)}.ninc>b{font-weight:600;color:var(--text-1);background:rgba(17,17,17,.06);border-radius:999px;padding:3px 10px}.ninc .nl{color:var(--text-3)}.ninc label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}.ninc i{font-style:normal;color:var(--text-3);font-size:11px}</style>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id);
@@ -195,12 +210,14 @@ const lists=()=>{const all={...(D?D.L:{})};if(ZZ)for(const k in ZZ.L)all[k]=ZZ.L
 const parse=k=>{const [pl,sec,cat,sub]=k.split('|');return{pl,sec,cat,sub}};
 function struct(){const S={};for(const k of Object.keys(lists())){const o=parse(k);((S[o.pl]??={})[o.sec]??={});(S[o.pl][o.sec][o.cat]??=[]).push(o.sub)}return S}
 const isPeriod=()=>false;   // 예전 누적 점수 방식은 안 씀 (주간·월간도 플랫폼 순위 그대로)
+let NHID={};
 function entries(key){
   const raw=lists()[key]||[];const zz=key.startsWith('지그재그');
   let rows=raw.map(e=>{const p=prod(e[0]);if(!p)return null;
     if(isPeriod()&&!zz)return{pid:e[0],p,rank:0,pts:e[1],days:e[2],best:e[3],avg:e[4],ranks:e[5]};
     return{pid:e[0],p,rank:e[1],orank:e[1],prev:e[2]??null}}).filter(Boolean);
   if(isPeriod()&&!zz)rows.forEach((r,i)=>r.rank=i+1);
+  NHID={};rows=rows.filter(r=>{const c=ncat(r.p[0],r.p[1]);if(c&&!NINC[c]){NHID[c]=(NHID[c]||0)+1;return false}return true});
   if(ST.des){rows=rows.filter(r=>r.p[7]);rows.forEach((r,i)=>{r.prank=r.rank;r.rank=i+1})}
   return rows.slice(0,100);
 }
@@ -241,8 +258,8 @@ function render(){
   const label=`${ST.plat}${ST.plat==='무신사'?' '+ST.sec:''} · ${ST.cat}${ST.sub!=='전체'?' > '+ST.sub:''}`;
   const tt=zz?ZZ.time:(D.T?D.T[ST.plat]:null);
   const per=zz?`${ZZ.date}${tt?' '+tt+' 기준':''} 스냅샷`:`${ST.dateUsed}${tt?' '+tt+' 기준':''} ${PER_NAME[ST.mode]}`;
-  const nOwn=rows.filter(r=>isOwn(r.p)).length;
-  $('take').innerHTML=`<b>${esc(per)}</b> · <b>${esc(label)}</b> ${ST.des?'디자이너 브랜드':'플랫폼 순위'} TOP100 · 여성 · 이 목록 안 로브로브·레세터 <b>${nOwn}</b>개`;
+  const nOwn=rows.filter(r=>isOwn(r.p)).length;$('ninc').innerHTML=ninHTML(NHID);
+  $('take').innerHTML=`<b>${esc(per)}</b> · <b>${esc(label)}</b> ${ST.des?'디자이너 브랜드':'플랫폼 순위'} TOP100 · 여성 · <b>의류 기준</b> (번호는 플랫폼 원래 순위) · 이 목록 안 로브로브·레세터 <b>${nOwn}</b>개`;
   $('note').textContent=zz?`지그재그는 11/6${ZZ.time?' '+ZZ.time:''}에 크롬으로 한 번 받아 둔 스냅샷이에요 (스토어타입 브랜드패션 + 인기순, SPA·스포츠 제외). 날짜·기간을 바꿔도 이 스냅샷이 보여요.`
     :ST.mode!=='day'?`${ST.plat} 여성 · 플랫폼이 공개하는 ${PER_NAME[ST.mode]} 랭킹 그대로 (집계 기간은 플랫폼 기준) · 매일 밤 수집 · 변동은 전 기록일 ${PER_NAME[ST.mode]} 순위 대비`
     :ST.plat==='무신사'?'무신사 여성 · 일간 랭킹 (신상·전체·급상승) · 하루 중 계속 바뀌어서 오전·밤 두 번 수집 (밤 값이 그날 최종, 11/7까지는 오전 값)':`${ST.plat} 여성 · 일간 베스트 · 하루 중 계속 바뀌어서 오전·밤 두 번 수집 (밤 값이 그날 최종)`;
@@ -308,8 +325,43 @@ $('subs').onclick=e=>{const b=e.target.closest('[data-u]');if(b){ST.sub=b.datase
 $('sorts').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ST.sort=b.dataset.s;render()}};
 $('own').onchange=e=>{ST.own=e.target.checked;render()};
 $('des').onchange=e=>{ST.des=e.target.checked;render()};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ninc;if(k){NINC[k]=e.target.checked;ninSave();render()}});
 let t;$('q').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{ST.q=e.target.value;search()},250)};
 load();
 })();
 </script>
+<style id="mfix">
+@media(max-width:760px){
+ .card:has(svg.v7-daily),.card:has(.pstrip){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ svg.v7-daily,.pstrip svg{min-width:720px}
+ .card:has(table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .card table{min-width:520px}
+ .tabs,.platTabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+ .tabs .tab{flex:0 0 auto}
+ .mscroll-hint{display:block}
+ .filters{transition:padding .2s}
+ body.mscr .filters .months{display:none!important}
+ body.mscr .filters{padding:4px 6px!important;top:6px!important}
+}
+.ps-kpis .up{color:var(--up)}.ps-kpis .dn{color:var(--dn,var(--down))}
+.mscroll-hint{display:none;font-size:11px;color:var(--text-3,#9C9C98);margin:2px 0 6px}
+</style>
+<style id="dark-data">
+html.dark{--card:rgba(30,30,30,.82);--card-2:rgba(255,255,255,.06);--surface-1:rgba(30,30,30,.82);--surface-2:rgba(255,255,255,.06);--panel:rgba(30,30,30,.7);--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.15);--line2:rgba(255,255,255,.15);--text-1:#ECECEA;--text-2:#B2B2AD;--text-3:#7D7D78;--ink:#ECECEA;--ink2:#B2B2AD;--ink3:#7D7D78;--sub:#8E8E8A;--accent:#ECECEA;--accent-soft:rgba(255,255,255,.08);--accent-tint:rgba(255,255,255,.08);--accent-ink:#ECECEA;--pill:rgba(255,255,255,.06);--pillon:#ECECEA;--up:#7CC59A;--down:#F09A85;--dn:#F09A85;--good-tint:rgba(124,197,154,.16);--warn-tint:rgba(224,169,59,.16);color-scheme:dark}
+html.dark body{color:#ECECEA!important;background:linear-gradient(160deg,#171717 0%,#0E0E0E 55%,#141414 100%) fixed!important}
+html.dark body::after{opacity:.12}
+html.dark .card,html.dark .box,html.dark .tblwrap,html.dark .tw,html.dark .sbox,html.dark .stats>*,html.dark .tbl,html.dark .wrap>.top,html.dark .bar,html.dark .kpi,html.dark .chip,html.dark .tab,html.dark .mtab,html.dark .nb,html.dark select,html.dark input{background:rgba(30,30,30,.82)!important;border-color:rgba(255,255,255,.07)!important;color:#ECECEA;box-shadow:none!important}
+html.dark .tab.on,html.dark .mtab.on,html.dark .chip.on,html.dark .seg .on,html.dark .vtab.on,html.dark .nb.on,html.dark .brandsw a.on,html.dark .brandrow a.on,html.dark .view a.on{background:#ECECEA!important;color:#111!important}
+html.dark h1,html.dark h2,html.dark h3,html.dark b,html.dark strong,html.dark td,html.dark th{color:inherit}
+html.dark table th{color:#7D7D78!important}html.dark td,html.dark th{border-color:rgba(255,255,255,.08)!important}
+html.dark svg text{fill:#9C9C98}
+html.dark .dsum>div{background:rgba(255,255,255,.06)}html.dark .dsum>div.k{background:#000}
+html.dark .v7-search,html.dark .brandrow,html.dark .brandsw,html.dark .v7-date,html.dark .ps,html.dark .stk-bar,html.dark .filters,html.dark .months,html.dark .v4-side,html.dark .v4-ref,html.dark .seg,html.dark .scope,html.dark .secs,html.dark .view,html.dark .daychip{background:rgba(30,30,30,.82)!important;border-color:rgba(255,255,255,.07)!important;color:#ECECEA!important;box-shadow:none!important}
+html.dark .secs button,html.dark .seg button:not(.on),html.dark .daychip:not(.on){background:rgba(255,255,255,.06)!important;color:#ECECEA!important}
+html.dark .daychip.on,html.dark .seg button.on{background:#ECECEA!important;color:#111!important}
+html.dark span.no{background:#ECECEA!important;color:#111!important}
+html.dark .v7-search input{background:transparent!important}
+html.dark .stk-pill{filter:brightness(.85)}
+</style>
+<script id="dark-js">(function(){var y0=0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(innerWidth<=760){document.body.classList.toggle('mscr',y>260&&y>y0-4)}y0=y},{passive:true});})();(function(){var a=function(){try{document.documentElement.classList.toggle('dark',localStorage.getItem('pbDark')==='1')}catch(e){}};a();window.addEventListener('storage',function(e){if(e.key==='pbDark')a()})})();</script>
 </body></html>
