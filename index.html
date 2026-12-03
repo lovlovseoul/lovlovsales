@@ -768,6 +768,24 @@ html[data-th="a"]:not(.dark) .frames::before{background:radial-gradient(560px 40
 html[data-th="b"]:not(.dark) .frames::before{background:radial-gradient(560px 400px at 90% 4%,rgba(214,224,238,.9),transparent 70%),radial-gradient(500px 460px at 4% 42%,rgba(200,212,228,.85),transparent 70%),radial-gradient(600px 440px at 72% 96%,rgba(150,170,200,.3),transparent 70%)!important}
 html[data-th="c"]:not(.dark) .frames::before{background:radial-gradient(560px 400px at 90% 4%,rgba(238,216,218,.9),transparent 70%),radial-gradient(500px 460px at 4% 42%,rgba(226,210,212,.8),transparent 70%),radial-gradient(600px 440px at 72% 96%,rgba(200,140,156,.3),transparent 70%)!important}
 .mix i[title^="무신사"]{background:#A1A1AA!important;box-shadow:none!important}
+/* ---- v23 ---- */
+.sk20{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px}
+.sk20 i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(17,17,17,.06) 0%,rgba(17,17,17,.11) 40%,rgba(17,17,17,.06) 80%);background-size:300% 100%;animation:sk20 1.3s ease-in-out infinite}
+.sk20 i:first-child{height:26px;border-radius:8px}
+.sk20.dk i,html.dark .sk20 i{background:linear-gradient(90deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.06) 80%);background-size:300% 100%}
+@keyframes sk20{0%{background-position:100% 0}100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.sk20 i{animation:none}}
+.hview{display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);margin-left:auto}
+.hview+.hedb{margin-left:6px}
+.hview .hvl{font-size:11px;color:var(--ink3);padding:0 6px 0 8px;white-space:nowrap}
+.hview button{font-size:11.5px;font-weight:500;color:var(--ink2);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.hview button.on{background:#111;color:#fff}
+.hview .hvr{font-size:11px;color:#9A3412;font-weight:600}
+html.dark .hview{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}html.dark .hview button.on{background:#ECECEA;color:#111}html.dark .hview .hvr{color:#F0A867}
+html[data-th]:not(.dark) .hview button.on{background:var(--acc)}
+#hPromo .psec .prw.pfold{display:none}#hPromo .psec.pall .prw.pfold{display:grid}
+.pmore{font-size:11.5px;font-weight:500;color:var(--ink2);padding:6px 10px;margin:2px 0 6px 12px;border-radius:999px;background:var(--card-2)}
+@media(max-width:760px){.hello{flex-wrap:wrap}.hview{order:5;margin-left:0;flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.hview button{padding:5px 12px}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1848,6 +1866,33 @@ var TH=lsGet('pbTheme','');function thApply(){if(TH)document.documentElement.set
 function thRow(){var d=$('#darkRow');if(!d||$('#thRow'))return;d.insertAdjacentHTML('afterend','<div id="thRow" class="throw"><span class="tl">테마 <u class="exu">시안</u></span>'+THS.map(function(t){return '<button type="button" data-th="'+t[0]+'" class="'+(TH===t[0]?'on':'')+'" title="'+t[1]+' — '+t[3]+'" aria-label="'+t[1]+'"><i style="background:'+t[2]+'"></i></button>'}).join('')+'<span class="tn">'+((THS.filter(function(t){return t[0]===TH})[0]||THS[0])[1])+'</span></div>')}
 document.addEventListener('click',function(e){var b=e.target.closest('#thRow [data-th]');if(!b)return;TH=b.dataset.th;lsSet('pbTheme',TH);thApply();var r=$('#thRow');if(r){r.querySelectorAll('[data-th]').forEach(function(x){x.classList.toggle('on',x.dataset.th===TH)});r.querySelector('.tn').textContent=(THS.filter(function(t){return t[0]===TH})[0]||THS[0])[1]}});
 (function(){var t=setInterval(function(){if($('#darkRow')){thRow();clearInterval(t)}},200)})();
+
+// ================= v23 (12/4 국주) — 로딩 틀 · 숫자 표기 규칙 · 홈 보기(팀별) =================
+// ---------- ① 로딩 중 회색 틀 (데이터 오기 전 '불러오는 중…' 대신)
+function skelHTML(n,dk){var w=[72,94,58,86,40];var h='';for(var i=0;i<(n||3);i++)h+='<i style="width:'+w[i%w.length]+'%"></i>';return '<div class="sk20'+(dk?' dk':'')+'" aria-label="불러오는 중">'+h+'</div>'}
+var SKN={hBrief:4,hSales:5,hStock:4,hRank:3,hOwn:3,hComp:4};
+function skelFill(){Object.keys(SKN).forEach(function(id){var c=document.getElementById(id);if(!c)return;[].forEach.call(c.children,function(x){if(x.classList.contains('sm')&&/불러오는 중/.test(x.textContent))x.outerHTML=skelHTML(SKN[id],id==='hSales')})})}
+
+// ---------- ③ 숫자 표기 규칙 (국주 12/4 "니가 맞다고 보는 걸로")
+//  카드·요약(목표·실적·채널·하루) = 만·억 / 표 안 결제 금액 = ₩ 원 단위 / 상품 가격 = 원 단위 / 화면 주인공 큰 숫자 = 원 단위 전체
+//  억은 소수 둘째 자리까지, 끝 0은 뺌 (1.30억 → 1.3억)
+fm=function(v){if(v==null||isNaN(v))return '—';var a=Math.abs(v),s=v<0?'−':'';return s+(a>=1e8?(+(a/1e8).toFixed(2))+'억':a>=1e4?Math.round(a/1e4).toLocaleString()+'만':Math.round(a).toLocaleString())};
+var _ap23=A.promo;A.promo=function(){_ap23();LOAD.then(function(){setTimeout(function(){PROMO.forEach(function(p){var r=pres(p),c=document.querySelector('[data-res="'+p.id+'"]');if(!c||!r)return;c.innerHTML='<span title="'+won(r.amt)+'">'+fm(r.amt)+'</span>'+(r.full?'':'<div class="sm muted">'+md(r.thru)+'까지</div>')})},0)})};
+
+// ---------- ④ 홈 보기: 전체 / MD / 디자인 / 물류 + 예시 카드는 아래로 + 프로모션 줄 접기
+var HV={all:{n:'전체',o:['hNews','hBrief','hSales','hStock','hPromo','t:이번 주','hRank','hOwn','hComp','t:결재 대기','t:새 소식','t:오늘 운영'],h:[]},
+ md:{n:'MD',o:['hNews','hBrief','hSales','hStock','hPromo','t:이번 주','hOwn','hRank','hComp'],h:['t:결재 대기','t:새 소식','t:오늘 운영']},
+ ds:{n:'디자인',o:['hNews','t:이번 주','hComp','hOwn','hRank','hBrief','hPromo'],h:['hSales','hStock','t:결재 대기','t:새 소식','t:오늘 운영']},
+ lg:{n:'물류',o:['hNews','t:이번 주','hStock','t:오늘 운영','hPromo','hBrief'],h:['hSales','hRank','hOwn','hComp','t:결재 대기','t:새 소식']}};
+var _hap23=hApply;hApply=function(){var pv=HV[HLAY.p||'all']||HV.all,o0=HLAY.o,h0=HLAY.h;if(!o0)HLAY.o=pv.o;if(!h0)HLAY.h=pv.h.slice();_hap23();if(!o0)delete HLAY.o;if(!h0)delete HLAY.h;hvBar()};
+function hvBar(){var hl=$('#page .hello');if(!hl)return;var b=hl.querySelector('.hview');var cur_=HLAY.p||'all',cust=!!(HLAY.o||HLAY.h);
+ var h='<span class="hvl">홈 보기</span>'+Object.keys(HV).map(function(k){return '<button type="button" data-hv="'+k+'" class="'+(k===cur_?'on':'')+'">'+HV[k].n+'</button>'}).join('')+(cust?'<button type="button" class="hvr" data-hv="'+cur_+'" title="직접 바꾼 순서·숨김을 이 보기 기본값으로">되돌리기</button>':'');
+ if(b)b.innerHTML=h;else{var e=hl.querySelector('[data-hedit]');var html='<div class="hview">'+h+'</div>';if(e)e.insertAdjacentHTML('beforebegin',html);else hl.insertAdjacentHTML('beforeend',html)}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-hv]');if(!b)return;HLAY={p:b.dataset.hv};try{localStorage.setItem('pbHome',JSON.stringify(HLAY))}catch(er){}hApply()});
+function promoFold(){var ph=document.querySelector('#hPromo .phm');if(!ph)return;ph.querySelectorAll('.psec').forEach(function(s){var rows=s.querySelectorAll(':scope>.prw');if(rows.length<=3||s.querySelector('.pmore'))return;
+ for(var i=2;i<rows.length;i++)rows[i].classList.add('pfold');s.insertAdjacentHTML('beforeend','<button type="button" class="pmore">'+(rows.length-2)+'개 더 보기</button>')})}
+document.addEventListener('click',function(e){var b=e.target.closest('#hPromo .pmore');if(!b)return;var s=b.closest('.psec');var on=s.classList.toggle('pall');b.textContent=on?'접기':s.querySelectorAll('.pfold').length+'개 더 보기'});
+var _ah23=A.home;A.home=function(){_ah23();skelFill();promoFold();hvBar();LOAD.then(function(){setTimeout(function(){promoFold()},0)})};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
