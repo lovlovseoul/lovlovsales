@@ -506,6 +506,30 @@ if(typeof topBars==='function'){topBars=function(top,barcol){var rows=top.slice(
 if(typeof render==='function'&&typeof v4Kpis==='function')render();
 })();
 </script>
+<script id="ret30">
+const RSD={"무신사":{"2026-10-01":82720,"2026-10-02":39630,"2026-10-03":65430,"2026-10-04":109120,"2026-10-05":240690,"2026-10-06":366670,"2026-10-07":890870,"2026-10-08":270060,"2026-10-09":37550,"2026-10-10":113170,"2026-10-11":307050,"2026-10-12":271360,"2026-10-13":178770,"2026-10-14":219270,"2026-10-15":108200,"2026-10-16":234370,"2026-10-17":66480,"2026-10-18":543170,"2026-10-19":563560,"2026-10-20":877740,"2026-10-21":552240,"2026-10-22":564990,"2026-10-23":370370,"2026-10-24":399380,"2026-10-25":412510,"2026-10-26":859470,"2026-10-27":884460,"2026-10-28":459540,"2026-10-29":633240,"2026-10-30":630140,"2026-10-31":254880,"2026-11-01":566700,"2026-11-02":690350,"2026-11-03":478720,"2026-11-04":756230,"2026-11-05":801950,"2026-11-06":606010,"2026-11-07":733610,"2026-11-08":1181560,"2026-11-09":957440,"2026-11-10":1578620,"2026-11-11":1086260,"2026-11-12":811370,"2026-11-13":816600,"2026-11-14":1104560,"2026-11-15":775680,"2026-11-16":1144470,"2026-11-17":922170,"2026-11-18":900220,"2026-11-19":1542780,"2026-11-20":1055580,"2026-11-21":394200,"2026-11-23":8269590,"2026-11-24":2670320,"2026-11-25":3199430,"2026-11-26":4291980,"2026-11-27":3721630,"2026-11-28":3060640,"2026-11-22":4785250,"2026-11-29":5934950,"2026-11-30":3144190,"2026-12-01":2765940,"2026-12-02":16809880,"2026-12-03":952750}};
+function r30add(d,k){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function r30(ch){const chs=ch==='통합'?CH_ORDER.filter(c=>RD[c]&&RSD[c]):[ch];let end=null;
+ chs.forEach(c=>{const ds=((RD[c]||{}).all||{}).days||[];const l=ds[ds.length-1];if(l&&(!end||l>end))end=l});if(!end)return null;
+ const a=r30add(end,-29);let ret=0,sal=0;
+ chs.forEach(c=>{const P=(RD[c]||{}).all&&RD[c].all.period;if(!P)return;const k=(P.estAmt&&P.amt)?P.estAmt/P.amt:1;for(const d in (P.dayTotals||{}))if(d>=a&&d<=end)ret+=P.dayTotals[d].amt*k;const S=RSD[c]||{};for(const d in S)if(d>=a&&d<=end)sal+=S[d]});
+ return {ret:Math.round(ret),sal,a,end}}
+function r30md(d){return (+d.slice(5,7))+'/'+(+d.slice(8))}
+function r30partial(){if(curMonth==='전체')return 0;const SA=((RD[curChan]||{}).salesAmt||{})[curMonth];if(!SA||!SA.cover)return 0;const n=Math.round((new Date(SA.cover[1])-new Date(SA.cover[0]))/864e5)+1;return n<20?n:0}
+(function(){
+ if(typeof renderKPI!=='function')return;
+ const _k=renderKPI;renderKPI=function(S,C){_k(S,C);if(scope!=='전체'||S.estAmt==null)return;const r=r30(curChan);const el=document.querySelectorAll('#kpis .kpi .sub2')[1];if(!el||!r||!r.sal)return;
+  const p=r.ret/r.sal*100,n=r30partial(),col=p>=20?'#d0524a':(p>=12?'#d98b3a':'inherit');
+  const t='<b style="color:'+col+'">최근 30일 '+p.toFixed(1)+'%</b> = 반품 '+won(r.ret)+' ÷ 매출 '+won(r.sal)+' ('+r30md(r.a)+'–'+r30md(r.end)+')';
+  const sl=salesOf(curChan);el.innerHTML=n?t+'<br><span style="opacity:.75">이번 달 기준 '+(sl?(S.estAmt/sl*100).toFixed(1)+'%':'-')+'는 매출이 '+n+'일치('+won(sl)+')뿐이라 크게 나옴 — 지난달 주문분 반품이 섞임</span>':el.innerHTML+'<br>'+t};
+ if(typeof pctTxt!=='function'||typeof chanCard!=='function'){if(typeof render==='function')render();return}
+ const _pc=pctTxt,_cc=chanCard;let cc=null;
+ chanCard=function(S){cc={i:0,chs:CH_ORDER.filter(c=>RD[c])};let h=_cc(S);cc=null;h=h.replace('<th>매출 대비</th>','<th>매출 대비</th><th title="최근 30일 반품(실결제 환산) ÷ 최근 30일 매출">최근 30일</th>');
+  if(r30partial())h=h.replace('<b>매출 대비</b> = ','<b>매출 대비</b>(월초라 과하게 나옴 — 최근 30일 열을 볼 것) = ');return h};
+ pctTxt=function(e,sl){let t=_pc(e,sl);if(cc){const c=cc.chs[cc.i++],r=c?r30(c):null;t+='</td><td>'+(r&&r.sal?_pc(r.ret,r.sal):'-')}return t};
+ if(typeof render==='function')render();
+})();
+</script>
 <style id="mfix">
 @media(max-width:760px){
  .card:has(svg.v7-daily),.card:has(.pstrip){overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -539,5 +563,5 @@ html.dark span.no{background:#ECECEA!important;color:#111!important}
 html.dark .v7-search input{background:transparent!important}
 html.dark .stk-pill{filter:brightness(.85)}
 </style>
-<script id="dark-js">(function(){var y0=0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(innerWidth<=760){document.body.classList.toggle('mscr',y>260&&y>y0-4)}y0=y},{passive:true});})();(function(){var a=function(){try{document.documentElement.classList.toggle('dark',localStorage.getItem('pbDark')==='1')}catch(e){}};a();window.addEventListener('storage',function(e){if(e.key==='pbDark')a()})})();</script>
+<script id="dark-js">(function(){var y0=0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(innerWidth<=760){document.body.classList.toggle('mscr',y>260&&y>y0-4)}y0=y},{passive:true});})();(function(){var a=function(){var on=false;try{on=localStorage.getItem('pbDark')==='1';document.documentElement.classList.toggle('dark',on)}catch(e){}try{var M=[typeof PCH==='object'?PCH:null,typeof CH_COL==='object'?CH_COL:null];var ch=false;window.__pm=window.__pm||[];M.forEach(function(o,i){if(!o||!o['무신사'])return;if(!window.__pm[i])window.__pm[i]=o['무신사'];var v=on?'#A1A1AA':window.__pm[i];if(o['무신사']!==v){o['무신사']=v;ch=true}});if(ch&&typeof render==='function')render()}catch(e){}};a();window.addEventListener('storage',function(e){if(e.key==='pbDark')a()})})();</script>
 </body></html>
