@@ -636,7 +636,7 @@ function gantt(a,b){var A0=new Date(a),B0=new Date(b),span=(B0-A0)/864e5+1,chs=[
  +'<div class="ax"><div></div><div><span>'+md(a)+'</span><span>'+md(ISO(new Date(A0.getTime()+span/2*864e5)))+'</span><span>'+md(b)+'</span></div></div></div>'}
 A.home=function(){LOAD.then(function(){
  var L=monthStat(DATA.L),S=monthStat(DATA.S),el=$('#hSales');
- if(el&&L){var row=function(nm,X,col){var dp=X.pa?(X.amt-X.pa)/X.pa*100:null;return '<div><div class="lab"><b>'+nm+'</b>'+X.mon+'월 1–'+(+X.last.slice(8))+'일</div><div class="v"><small>₩</small>'+Math.round(X.amt).toLocaleString()+'</div><div class="d">'+(dp!=null?'<span class="dl '+(dp>=0?'up':'dn')+'">'+(dp>=0?'▲':'▼')+' '+Math.abs(dp).toFixed(1)+'%</span> 전월 같은 기간 · ':'')+''+md(X.last)+' '+fm(X.lastAmt)+'</div></div>'};
+ if(el&&L){var row=function(nm,X,col){var dp=X.pa?(X.amt-X.pa)/X.pa*100:null;return '<div><div class="lab"><b>'+nm+'</b>'+X.mon+'월 1–'+(+X.last.slice(8))+'일</div><div class="v"><small>₩</small>'+Math.round(X.amt).toLocaleString()+'</div><div class="d">'+(dp!=null?'<span class="dl '+(dp>=0?'up':'dn')+'">'+(dp>=0?'▲':'▼')+' '+Math.abs(dp).toFixed(1)+'%</span> '+(function(){var pm=X.mon===1?12:X.mon-1,ld=+X.last.slice(8);return pm+'/1'+(ld>1?'–'+ld:'')+' 대비 ('+fm(X.pa)+')'})():'')+'</div><div class="d" style="margin-top:3px">'+md(X.last)+' 하루 <b style="color:#fff;font-weight:500">'+fm(X.lastAmt)+'</b></div></div>'};
   var pace=L.nd/L.dim,r=L.pFull?L.amt/L.pFull:0;
   el.innerHTML='<div class="ch"><h2>이번 달 매출</h2><span class="pill dk" style="background:rgba(255,255,255,.1);font-weight:500">'+md(L.last)+' 마감</span><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div>'
   +'<div class="kpi2">'+row('LOVLOV',L)+(S?row('LESSETTER',S):'')+'</div>'
