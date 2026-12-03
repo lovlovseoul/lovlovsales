@@ -40,8 +40,15 @@ for c in ['wconcept','29cm','musinsa','lotteon','ssf','own','queenit']:
         nm,col=IM[c].get(pid,('(알 수 없는 상품 '+pid+')',''))
         hits.setdefault(nm,{}).setdefault(c,[]).append((pid,d[:10] if d and d!='null' else '',t,col))
 # 지그재그 전 상품 스캔(zz_scan.js) 결과에서 발송예정일이 오늘+5일 넘는 상품은 다른 채널 예약이 없어도 목록에 올림 (11/27)
+# 12/3 국주: 지그재그는 일반배송도 7영업일까지 허용 → 지그재그에만 긴 발송일이 잡힌 상품은 7영업일 넘을 때만 올림
+def bizdays(d):
+    n=0;x=TODAY
+    while x<d:
+        x+=datetime.timedelta(days=1)
+        if x.weekday()<5: n+=1
+    return n
 for x in ((R.get('zigzag') or {}).get('checked') or []):
-    if x.get('d') and (datetime.date.fromisoformat(x['d'])-TODAY).days>5 and str(x['id']) in IM['zigzag']:
+    if x.get('d') and bizdays(datetime.date.fromisoformat(x['d']))>7 and str(x['id']) in IM['zigzag']:
         hits.setdefault(IM['zigzag'][str(x['id'])][0],{})
 # 1단계: 지그재그 후보
 if len(sys.argv)>6:
