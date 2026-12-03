@@ -421,6 +421,22 @@ table.dense td.pn span{display:block}
 .ib-chs{display:flex;flex-wrap:wrap;gap:6px}
 .ib-ch{font-size:11.5px;color:var(--ink3);background:rgba(17,17,17,.04);border-radius:999px;padding:2px 9px}.ib-ch b{font-weight:600;color:var(--ink2)}.ib-ch.rv b{color:#2A4C8C}
 @media(max-width:760px){.ib-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- v14 홈 날씨 ---- */
+.ph.hero{align-items:flex-end}
+.hwx{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;justify-content:flex-end}
+.hwx .wx{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:10px 14px;min-width:138px;box-shadow:var(--hi),0 10px 24px -18px rgba(17,17,17,.35);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);cursor:pointer}
+.hwx .wx:hover{background:rgba(255,255,255,.8)}
+.hwx .wx.on{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 50%),rgba(14,14,14,.92);color:#fff;border-color:rgba(255,255,255,.08)}
+.hwx .l{font-size:11px;color:var(--ink3);font-weight:600}.hwx .l span{font-weight:400;margin-left:6px}
+.hwx .wx.on .l{color:rgba(255,255,255,.75)}.hwx .wx.on .l span{color:rgba(255,255,255,.45)}
+.hwx .m{display:flex;align-items:center;gap:8px;margin-top:4px}.hwx .m svg.i{width:22px;height:22px}
+.hwx .m b{font-size:21px;font-weight:300;letter-spacing:-.03em}.hwx .m b i{font-style:normal;opacity:.35;margin:0 2px}
+.hwx .s{font-size:11px;color:var(--ink2);margin-top:2px;white-space:nowrap}.hwx .wx.on .s{color:rgba(255,255,255,.65)}
+.hwx .s em{display:block;font-style:normal;color:#2563EB;font-weight:600;margin-top:1px}.hwx .wx.on .s em{color:#9DBAF7}
+.wxall{align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink2);padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);box-shadow:var(--hi)}
+.wxall svg.i{width:14px;height:14px}.wxall:hover{color:var(--ink);background:#fff}
+@media(max-width:760px){.hwx{width:100%;margin-top:14px;justify-content:flex-start}.hwx .wx{flex:1 1 0;min-width:0;padding:9px 10px}.hwx .m b{font-size:16px}.hwx .m svg.i{width:18px;height:18px}.hwx .s{white-space:normal}.wxall{margin-left:auto}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -594,7 +610,7 @@ var CATN={ban:'취·반 처리 금지',promo:'프로모션',shoot:'촬영',meet:
 // ---------- 화면
 var R={},A={};
 R.home=function(){var h=NOW.getHours(),hi=h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'오늘도 수고 많았어요';
- return '<div class="hello">'+hi+' · PILLOWBOOK</div><div class="ph hero" style="margin-bottom:0"><div><h1>'+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 <span class="muted" style="font-weight:200">'+WD[NOW.getDay()]+'요일</span></h1></div></div>'
+ return '<div class="hello">'+hi+' · PILLOWBOOK</div><div class="ph hero" style="margin-bottom:0"><div><h1>'+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 <span class="muted" style="font-weight:200">'+WD[NOW.getDay()]+'요일</span></h1></div><div class="act hwx" id="hWx" aria-label="서울 날씨"></div></div>'
  +'<div class="qa"><button class="btn pri" data-quick="1">'+ic('plus')+'새로 만들기</button><button class="btn" data-go="approval">'+ic('approval')+'결재 올리기</button><button class="btn" data-go="leave">'+ic('leave')+'휴가 신청</button><button class="btn" data-go="calendar">'+ic('calendar')+'일정 추가</button><button class="btn" data-go="comp">'+ic('comp')+'경쟁사 기록</button><button class="btn" data-go="mref">'+ic('refs')+'레퍼런스 추가</button></div>'
  +'<div class="grid">'
  +'<div class="c dk s7" id="hSales"><div class="ch"><h2>이번 달 매출</h2><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div><div class="sm" style="color:rgba(255,255,255,.4)">불러오는 중…</div></div>'
@@ -832,6 +848,27 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
  n.innerHTML='<div class="hd">'+ic('bell')+'<b>알림</b><span class="pill">'+NOTI.filter(function(x){return x[3]}).length+' 안 읽음</span><button class="x" style="margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card-2)" aria-label="닫기">✕</button></div><div class="ls">'+NOTI.map(function(x){return '<button class="it'+(x[3]?' un':'')+'" data-go="'+x[4]+'"><span class="ic">'+ic(x[0])+'</span><span><b>'+x[1]+'</b><span>'+x[2]+'</span></span></button>'}).join('')+'</div><div class="sm muted" style="padding:12px 20px;border-top:1px solid var(--line)">예시 알림 · 실제 알림(멘션·결재·채널 작업·필독·물류 마감)은 로그인 단계에서. 폰 푸시·메일로도 받을 수 있어요.</div>';
  requestAnimationFrame(function(){n.classList.add('on')});n.querySelector('.x').onclick=function(){n.classList.remove('on')};n.onclick=function(e){if(e.target.closest('[data-go]'))n.classList.remove('on')}}
 document.addEventListener('click',function(e){if(e.target.closest('#nbtn,[data-noti]'))openNoti()});
+
+
+// ---------- v14: 홈 날씨 (어제·오늘·내일)
+var WXN={sun:'맑음',psun:'구름 조금',cloud:'흐림',fog:'안개',rain:'비',snow:'눈',storm:'뇌우'};
+var WXI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ psun:'<path d="M8 2.5v1.5M3.2 4.7l1.1 1.1M1.8 9.5h1.5M12.8 4.7l-1.1 1.1"/><path d="M5 12a3.6 3.6 0 0 1 6.3-3.6"/><path d="M8.5 20h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.4 1A3 3 0 0 0 8.5 20z"/>',
+ cloud:'<path d="M7 19h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 12.5 3.3 3.3 0 0 0 7 19z"/>',
+ fog:'<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>',
+ rain:'<path d="M7 15h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 8.5 3.3 3.3 0 0 0 7 15z"/><path d="M8.5 18l-1 3M12.5 18l-1 3M16.5 18l-1 3"/>',
+ snow:'<path d="M7 14h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 7.5 3.3 3.3 0 0 0 7 14z"/><path d="M8 18h.01M12 19.5h.01M16 18h.01M10 22h.01M14 22h.01"/>',
+ storm:'<path d="M7 14h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 7.5 3.3 3.3 0 0 0 7 14z"/><path d="M12.5 15l-2.5 4h4l-2.5 4"/>'};
+function wxc(c){return c==null?'cloud':c<=1?'sun':c<=3?'psun':c<=48?'fog':(c<=67||(c>=80&&c<=82))?'rain':(c<=77||c===85||c===86)?'snow':c>=95?'storm':'cloud'}
+function homeWx(){var el=$('#hWx');if(!el)return;var all='<button class="wxall" data-go="weather">전체 '+ic('arrow')+'</button>';
+ fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5714&longitude=126.9658&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&past_days=2&forecast_days=2&timezone=Asia%2FSeoul')
+ .then(function(r){return r.json()}).then(function(J){var d=J.daily,ti=d.time.indexOf(ymd(new Date()));if(ti<1){el.innerHTML=all;return}
+  var cell=function(i,lab){if(i>=d.time.length)return '';var c=wxc(d.weather_code[i]),mn=d.temperature_2m_min[i],mx=d.temperature_2m_max[i],pmn=i>0?d.temperature_2m_min[i-1]:null,drop=pmn!=null&&mn!=null&&mn<=pmn-3;
+   var pr=i<ti?((d.precipitation_sum[i]||0)>0?'강수 '+(+d.precipitation_sum[i]).toFixed(1)+'mm':'강수 없음'):'강수 '+(d.precipitation_probability_max[i]||0)+'%';
+   return '<div class="wx'+(i===ti?' on':'')+'" data-go="weather" title="날씨 보드 열기"><div class="l">'+lab+'<span>'+md2(d.time[i])+'</span></div><div class="m"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+WXI[c]+'</svg><b>'+Math.round(mn)+'°<i>/</i>'+Math.round(mx)+'°</b></div><div class="s">'+WXN[c]+' · '+pr+(drop?'<em>↓ 기온 급락</em>':'')+'</div></div>'};
+  el.innerHTML=cell(ti-1,'어제')+cell(ti,'오늘')+cell(ti+1,'내일')+all})
+ .catch(function(){el.innerHTML=all})}
+var _ahome=A.home;A.home=function(){if(_ahome)_ahome();homeWx()};
 
 // 전자결재
 R.approval=function(){var docs=[

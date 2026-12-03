@@ -706,4 +706,25 @@ if(typeof topBars==='function'){topBars=function(top,barcol){var rows=top.slice(
 if(typeof render==='function'&&typeof v4Kpis==='function')render();
 })();
 </script>
+<style id="daysum-css">
+.dsum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.dsum>div{background:rgba(17,17,17,.035);border-radius:14px;padding:8px 13px;min-width:96px}
+.dsum>div.k{background:#111;color:#fff}
+.dsum span{display:block;font-size:11px;color:var(--text-3,#9C9C98)}.dsum .k span{color:rgba(255,255,255,.55)}
+.dsum b{font-size:17px;font-weight:500;letter-spacing:-.02em}.dsum b small{font-size:11px;font-weight:400;margin-left:1px;opacity:.6}
+.dsum em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}.dsum em.up{color:#8FD3A8}.dsum em.dn{color:#F3A493}
+.dsum .cx b{color:var(--dn,#A3402B)}
+</style>
+<script id="daysum">
+(function(){
+function dsum(src,day){var T=(src&&src.dayTotals)||{},t=T[day];if(!t)return '';var ds=D.days,i=ds.indexOf(day),pv=i>0?T[ds[i-1]]:null,c=(src.dayCancel||{})[day];
+ var dl=pv&&pv.amt?(t.amt-pv.amt)/pv.amt*100:null,o=t.orders||0,q=t.qty||0;
+ var lab=(typeof dlab==='function'?dlab(day):day);
+ return '<div class="dsum" aria-label="'+lab+' 합계"><div class="k"><span>'+lab+' 실결제</span><b>'+won(t.amt)+'</b>'+(dl!==null?'<em class="'+(dl>=0?'up':'dn')+'">'+(dl>=0?'▲':'▼')+Math.abs(dl).toFixed(0)+'% 전일</em>':'')+'</div>'
+  +'<div><span>주문</span><b>'+o.toLocaleString()+'<small>건</small></b></div><div><span>판매 수량</span><b>'+q.toLocaleString()+'<small>장</small></b></div>'
+  +'<div><span>객단가</span><b>'+won(Math.round(t.amt/Math.max(o,1)))+'</b></div>'+(c&&c[0]?'<div class="cx"><span>취소·환불</span><b>'+c[0]+'<small>건</small></b></div>':'')+'</div>'}
+if(typeof renderDayTop==='function'){var _r=renderDayTop;renderDayTop=function(){_r();var el=document.getElementById('dayTopTable');if(!el)return;var isC=cur=='전체통합',src=isC?D.combined:D.byPlat[cur];el.insertAdjacentHTML('afterbegin',dsum(src,curDay))};renderDayTop();}
+else if(typeof dayTopTable==='function'&&typeof curSrc==='function'){var _t=dayTopTable;dayTopTable=function(){return dsum(curSrc(),curDay)+_t()};var el=document.getElementById('dayTopTable');if(el)el.innerHTML=dayTopTable();}
+})();
+</script>
 </body></html>
