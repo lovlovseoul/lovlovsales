@@ -57,7 +57,36 @@ td .n.t3{background:var(--accent-soft);color:var(--accent)}
 .tw{overflow-x:auto}
 .foot{color:var(--text-3);font-size:11.5px;line-height:1.6;margin-top:6px}
 @media(max-width:820px){body{padding:18px 14px 56px}}
-</style></head>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="skin12">
+html body{background:radial-gradient(900px 640px at 84% -8%,rgba(255,255,255,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(206,198,188,.55),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(170,177,186,.5),transparent 70%),radial-gradient(520px 420px at 28% 18%,rgba(238,232,228,.7),transparent 70%),linear-gradient(160deg,#EFEEEC 0%,#DCDBD8 55%,#E8E7E4 100%) fixed;background-attachment:fixed;min-height:100vh}
+html body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.32;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+:root{--surface-0:transparent;--surface-1:rgba(255,255,255,.72);--surface-2:rgba(17,17,17,.035);--bg:transparent;--card:rgba(255,255,255,.72);--card-2:rgba(17,17,17,.035);--panel:rgba(255,255,255,.62);
+ --line:rgba(17,17,17,.075);--line-2:rgba(17,17,17,.13);--line2:rgba(17,17,17,.13);
+ --text-1:#111;--text-2:#5E5E5B;--text-3:#9C9C98;--ink:#111;--ink2:#5E5E5B;--ink3:#9C9C98;--sub:#8E8E8A;
+ --accent:#111;--accent-soft:rgba(17,17,17,.06);--accent-tint:rgba(17,17,17,.06);--accent-ink:#111;--pill:rgba(255,255,255,.6);--pillon:#111;
+ --up:#2F6B4A;--down:#A3402B;--good:#2F6B4A;--good-tint:#E7EFEA;--warn:#8A5A12;--warn-tint:#F3EADF;--own:#C08A2E;
+ --font:Inter,"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html body{font-family:var(--font)!important;color:#111;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;font-feature-settings:"tnum","ss01"}
+html body h1{font-weight:200!important;letter-spacing:-.04em!important;line-height:1.1!important;font-size:clamp(28px,3.4vw,40px)!important}
+html body h1 b,html body h1 strong{font-weight:600}
+html body h2{letter-spacing:-.02em}
+/* 카드 = 유리 */
+html body .card,html body .box,html body .tblwrap,html body .tw,html body .sbox,html body .stats>*,html body .tbl{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 1px rgba(17,17,17,.03),0 22px 46px -30px rgba(17,17,17,.3);backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7)}
+html body .card .tw,html body .card .tblwrap,html body .card .box,html body .card .tbl{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+/* 선택 알약 */
+html body .chip,html body .seg button,html body .seg a,html body .vtab,html body .nb,html body .months button,html body .scope button{border-radius:999px}
+html body .chip.on,html body .seg .on,html body .seg button.on,html body .vtab.on,html body .nb.on,html body .months .on,html body .scope .on{background:#111!important;color:#fff!important;border-color:#111!important}
+html body .seg,html body .months,html body .scope{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.8);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+/* 입력 */
+html body input[type=search],html body input[type=text],html body select{border-radius:999px;background:rgba(255,255,255,.65);border:1px solid rgba(17,17,17,.1)}
+html body input[type=search]:focus,html body input[type=text]:focus{outline:none;border-color:#111;background:#fff}
+/* 표 */
+html body th{font-weight:500;color:#9C9C98;letter-spacing:0;background:transparent}
+html body tr:hover td{background:rgba(255,255,255,.5)}
+html body thead th,html body th{position:relative}
+</style>
+</head>
 <body><div class="wrap">
 <nav class="view"><a href="ranking.html">상품 랭킹</a><a href="keywords.html" class="on">검색어</a><a href="own.html">로브로브·레세터</a></nav>
 <header><h1>플랫폼별 인기 검색어</h1><div class="sub" id="take">불러오는 중…</div></header>
