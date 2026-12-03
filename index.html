@@ -399,6 +399,28 @@ tr.clk:hover td.go svg.i{opacity:1;transform:translateX(2px)}
  .flag{display:none}
  .qs .g button{padding:12px 2px 10px;font-size:11.5px}.qs .g small{display:none}
 }
+
+/* ---- v13 입고 보드 ---- */
+.ib-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ib-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ib-sum>div{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.75);border-radius:18px;padding:14px 16px;box-shadow:var(--hi);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.ib-sum span{display:block;font-size:11.5px;color:var(--ink3)}
+.ib-sum b{display:block;font-size:26px;font-weight:300;letter-spacing:-.035em;margin-top:4px}.ib-sum b small{font-size:12px;color:var(--ink3);margin-left:2px}
+.ib-sum em{font-style:normal;font-size:11px;color:var(--ink3)}
+.ib-sum .w b{color:var(--dn)}
+.ib-day{margin-bottom:14px;padding-top:16px}
+.ib-day.today{box-shadow:inset 0 0 0 1.5px #111,var(--sh2)}
+.ib-dh{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.ib-dh .dt b{font-size:28px;font-weight:300;letter-spacing:-.04em}.ib-dh .dt span{font-size:13px;color:var(--ink3);margin-left:6px}
+.ib-dh .dm{font-size:12px;color:var(--ink2)}.ib-dh .dm b{color:var(--ink);font-weight:600}
+table.dense td.pn span{display:block}
+.ib-day table{table-layout:fixed;min-width:860px}
+.ib-day th:nth-child(1){width:72px}.ib-day th:nth-child(3){width:70px}.ib-day th:nth-child(4){width:130px}.ib-day th:nth-child(5){width:64px}.ib-day th:nth-child(6){width:84px}.ib-day th:nth-child(7){width:300px}
+.ib-day td{overflow:hidden;text-overflow:ellipsis}
+.ib-day td .flg{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.ib-chs{display:flex;flex-wrap:wrap;gap:6px}
+.ib-ch{font-size:11.5px;color:var(--ink3);background:rgba(17,17,17,.04);border-radius:999px;padding:2px 9px}.ib-ch b{font-weight:600;color:var(--ink2)}.ib-ch.rv b{color:#2A4C8C}
+@media(max-width:760px){.ib-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -490,7 +512,7 @@ var IA=[
  {id:'ops',name:'상품·운영',icon:'ops',groups:[
   {t:'기획·생산',items:[{id:'season',name:'시즌 기획',icon:'season',st:'soon'},{id:'seasonref',name:'시즌 레퍼런스 보드',icon:'refs',src:'ref_summer.html'},{id:'prod',name:'생산 관리',icon:'ops',st:'soon'},{id:'payment',name:'생산 결제',icon:'pay',st:'soon'}]},
   {t:'온라인 상품',items:[{id:'chtask',name:'채널 작업 요청',icon:'check',st:'mock',bd:2},{id:'pinfo',name:'상품 정보 카드',icon:'info',st:'mock'},{id:'products',name:'상품 등록 현황',icon:'products',src:'products.html'},{id:'preorder',name:'예약발송 현황',icon:'preorder',src:'preorder.html'}]},
-  {t:'물류·CS',items:[{id:'inbound',name:'입고·예발 보드',icon:'inout',st:'mock'},{id:'inout',name:'재고·실사',icon:'products',st:'soon'},{id:'cs',name:'CS·고객문의',icon:'cs',st:'soon'},{id:'qc',name:'외주 검품 (혜림사)',icon:'approval',st:'soon'}]},
+  {t:'물류·CS',items:[{id:'inbound',name:'입고·예발 보드',icon:'inout'},{id:'inout',name:'재고·실사',icon:'products',st:'soon'},{id:'cs',name:'CS·고객문의',icon:'cs',st:'soon'},{id:'qc',name:'외주 검품 (혜림사)',icon:'approval',st:'soon'}]},
   {t:'프로모션',items:[{id:'promo',name:'프로모션 관리',icon:'promo',st:'mock'}]}]},
  {id:'mkt',name:'마케팅·리서치',icon:'mkt',groups:[
   {t:'레퍼런스',items:[{id:'mref',name:'마케팅 레퍼런스',icon:'refs',st:'mock'}]},
@@ -700,35 +722,63 @@ function bindF(tabs,tbl,em){$$(tabs+' [data-f]').forEach(function(b){b.onclick=f
 function openDetail(o){var dr=$('#drawer');if(!dr){dr=document.createElement('aside');dr.id='drawer';dr.className='drawer';document.body.appendChild(dr)}
  dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><span class="pill '+(o.pc||'dk')+'">'+o.tag+'</span><h2 style="font-size:20px;font-weight:600;letter-spacing:-.02em;margin:10px 40px 6px 0;line-height:1.35">'+o.title+'</h2><div class="sm muted">'+o.meta+'</div></div><div class="bd">'
  +(o.steps||'')+'<dl class="dtl">'+o.fields.map(function(f){return '<dt>'+f[0]+'</dt><dd>'+f[1]+'</dd>'}).join('')+'</dl>'
- +'<div class="tl-h">변경 이력</div><div class="tl">'+o.log.map(function(l){return '<div class="tli'+(l[2]==='자동'?' sys':'')+'"><i></i><b>'+l[1]+'</b><span>'+l[0]+' · '+l[2]+'</span></div>'}).join('')+'</div>'
+ +'<div class="tl-h">'+(o.logT||'변경 이력')+'</div><div class="tl">'+o.log.map(function(l){return '<div class="tli'+(l[2]==='자동'?' sys':'')+'"><i></i><b>'+l[1]+'</b><span>'+l[0]+' · '+l[2]+'</span></div>'}).join('')+'</div>'
  +'<div class="cmtin">'+av('나',0)+'<span class="in">댓글 남기기 · @이름으로 담당자 부르기</span></div></div>';
  requestAnimationFrame(function(){dr.classList.add('on')});dr.querySelector('.x').onclick=function(){dr.classList.remove('on')}}
-// 입고·예발 보드
-var IB_ST=['발주','생산','출고','입항·검품','입고'];
-// [브랜드, 상품, 수량, 수량 메모, 경로, 단계, 입고 예정, 예발일, 채널 예발(MD A/B/C), 메모, 필터, 이력]
-var IB=[['로브로브','밀키 블룸 퍼 자켓 (기오더)','—','','중국 공장 → 빅딜 → 성북동',2,'12/9','12/9',[1,1,0],'예발 12/11→12/9','wk chg',[['12/3 15:05','MD A · MD B 채널 예발일 12/9 반영','MD A'],['12/3 14:21','예발일 바뀜 → 채널 작업 요청 자동 생성','자동'],['12/3 14:20','입고 예정 12/11 → 12/9','물류 C'],['11/28','입고 예정 등록','물류 C']]],
- ['로브로브','글로시 벨벳 스커트 4차','150','M100 · L50 — 20장 탕 차이 보류','국내 공장',1,'12/10','12/10',[1,1,1],'','wk'],
- ['로브로브','롱 레이스 벨벳 스커트 · 부클 헤어 와이드 팬츠','신상','','국내 공장',1,'~12/11','—',[2,2,2],'','wk'],
- ['로브로브','오웬 울 하프 코트 4차 (파샬)','약 50','','원단 합포 → 공장 12/8–9 → 입고',1,'12/14','—',[2,2,2],'',''],
- ['로브로브','스컬프트 드레이핑 니트','150','오트밀','국내 공장',1,'12/14','—',[2,2,2],'',''],
- ['로브로브','밀키 블룸 퍼 자켓 리오더','200','','중국 공장',0,'12/18','—',[2,2,2],'',''],
- ['로브로브','모엘 하이넥 롱 코트 추가','—','','발주 예정',0,'미정','12/18',[1,1,1],'입고일 미정','risk',[['12/3','발주 일정 미정 — 예발 12/18 지키기 어려움','MD 팀장'],['12/1','고객 1차 안내 12/31 예정','MD B'],['11/29','예발 12/18로 오픈','MD B']]],
- ['레세터','비건 스웨이드 퍼 후드집업 · 롱 파일 퍼 자켓','리오더 전량','','빅딜 → 혜림사 검품',3,'~12/10','12/10',[1,2,2],'예발 빠듯','wk risk',[['12/3','빅딜 대기 — 예발 12/10 빠듯','물류 C'],['12/1','혜림사 검품 일정 확정','물류 C'],['11/26','입고 예정 등록','MD 팀장']]],
- ['레세터','볼륨 퍼 후드 크롭 패딩 (신상)','—','','12/3 입항 → 혜림사',3,'12/12','12/12',[1,2,2],'',''],
- ['레세터','리오더 묶음','850','','중국 공장',0,'12/17–18','—',[2,2,2],'','']];
-function stp(k){return '<div class="stp">'+IB_ST.map(function(x,i){return '<i class="'+(i<k?'d':i===k?'cu':'')+'" title="'+x+'"></i>'}).join('')+'</div>'}
-R.inbound=function(){var T=[['all','전체'],['wk','이번 주'],['risk','지연 위험'],['chg','예발 변경 필요'],['done','입고 완료']];
- var n=function(f){return IB.filter(function(r){return f==='all'||(' '+r[10]+' ').indexOf(' '+f+' ')>=0}).length};
- return ph({crumb:crumbOf('inbound'),title:'입고·예발 보드',desc:'입고 예정과 예발 설정·변경을 한 표로. 물류팀 입출고 시트와 연결하고, 입고일이 바뀌면 "예발 변경 필요"가 자동으로 떠요. 행을 누르면 진행 단계와 변경 이력이 열려요.',act:'<div class="tabs" id="ibT">'+T.map(function(t,i){return '<button class="'+(i?'':'on')+'" data-f="'+t[0]+'">'+t[1]+'<span class="n">'+n(t[0])+'</span></button>'}).join('')+'</div><button class="btn pri">'+ic('plus')+'입고 예정 등록</button>',mock:'12/3 기준 예시 표. 실제는 입출고 시트에서 자동으로 읽어요.'})
- +'<div class="c"><div class="tblw"><table class="dense" id="ibTbl"><tr><th>브랜드</th><th>상품</th><th>수량</th><th>경로</th><th style="min-width:120px">진행</th><th>입고 예정</th><th>예발일</th><th>채널 예발</th><th>메모</th></tr>'
- +IB.map(function(r,k){return '<tr class="clk" data-i="'+k+'" data-f="'+r[10]+'"><td class="sm muted nw">'+r[0]+'</td><td class="pn"><b title="'+r[1]+'">'+r[1]+'</b></td><td class="nw">'+r[2]+'</td><td class="rt">'+r[4]+'</td><td>'+stp(r[5])+'<div class="sm muted" style="margin-top:4px">'+IB_ST[r[5]]+'</div></td><td class="nw"><b style="font-weight:500">'+r[6]+'</b></td><td class="nw">'+r[7]+'</td><td class="nw"><span style="display:inline-flex;gap:4px">'+r[8].map(chk).join('')+'</span></td><td class="nw">'+(r[9]?'<span class="flg'+((' '+r[10]+' ').indexOf(' risk ')>=0?'':' w')+'">'+r[9]+'</span>':'')+'</td></tr>'}).join('')+'</table></div>'
- +empty('inout','이번 주 입고 완료된 건이 아직 없어요','물류팀이 입고 처리하면 여기로 옮겨지고, 예발 고객 발송 준비가 같이 떠요.','','ibE')
- +'<div class="sm muted" style="margin-top:12px">채널 예발 3칸 = '+GRP.map(function(g){return g[0]+' ('+g[1]+')'}).join(' / ')+' · ✓ 완료 · … 진행 중 · — 해당 없음/아직</div></div>'};
-function ibDetail(k){var r=IB[k];return {tag:r[0]+' · 입고',title:r[1],meta:'담당 '+tdot('물류팀')+' · 예발 '+tdot('MD팀'),
- steps:'<div class="stpL">'+IB_ST.map(function(x,i){return '<div class="'+(i<r[5]?'d':i===r[5]?'cu':'')+'">'+x+'</div>'}).join('')+'</div>',
- fields:[['수량',r[2]+(r[3]?' <span class="muted">· '+r[3]+'</span>':'')],['경로',r[4]],['입고 예정','<b>'+r[6]+'</b>'],['예발일',r[7]],['채널 예발',GRP.map(function(g,i){return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px">'+g[0]+' '+chk(r[8][i])+'</span>'}).join('')],['메모',r[9]||'—']],
- log:r[11]||[['12/2','입고 예정 등록','물류 C']]}}
-A.inbound=function(){bindF('#ibT','#ibTbl','#ibE');$$('#ibTbl tr[data-i]').forEach(function(r){r.onclick=function(){openDetail(ibDetail(+r.dataset.i))}})};
+// 입고·예발 보드 (v13 실데이터 · 입고일 기준) — stock.json + preorder.json
+var IBD=null,IBS={b:'all',f:'all'};
+var CHN={wconcept:'W컨셉','29cm':'29CM',musinsa:'무신사',zigzag:'지그재그',lotteon:'롯데온',ssf:'SSF',queenit:'퀸잇',own:'자사몰'};
+var CHS={rv:'예약',gen:'일반',none:'표기 없음',unk:'확인 못 함',na:'미등록'};
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function md2(x){return x?(+x.slice(5,7))+'/'+(+x.slice(8,10)):'미정'}
+function ibBuild(J,PO){var today=ymd(new Date()),wk=ymd(new Date(Date.now()+7*864e5)),AL={},PM={},LM={},rows=[];
+ (J.alerts||[]).forEach(function(x){AL[x.b+'|'+x.p+'|'+x.c+'|'+x.s]=x});
+ (PO.items||[]).forEach(function(it){var m=PM[it.name]||(PM[it.name]={ch:{},opt:[]});if(it.opt)m.opt.push(it.opt);for(var k in it.ch){var c=it.ch[k];if(!m.ch[k]||c.s==='rv')m.ch[k]=c}});
+ ((PO.les||{}).list||[]).forEach(function(it){LM[it.name+'|'+it.color]=it});
+ Object.keys(J.P||{}).forEach(function(nm){var P=J.P[nm];(P.o||[]).forEach(function(o){(o.in||[]).forEach(function(i){
+  var al=AL[P.b+'|'+nm+'|'+o.c+'|'+o.s]||null,pre='',chs=null;
+  if(P.b==='레세터'){var l=LM[nm+'|'+o.c];pre=l?(l.s==='rv'&&l.d?l.d:(CHS[l.s]||'')):''}
+  else{var m=PM[nm];if(m){chs=m.ch;var ds=Object.keys(m.ch).map(function(k){return m.ch[k].s==='rv'?m.ch[k].d:null}).filter(Boolean).sort();pre=ds.length?ds[0]:''}}
+  if(!pre&&al&&al.rsv)pre=al.rsv;
+  var g=!i.eta?'none':(i.eta<today?'past':'d');
+  var lv=al&&al.risk&&al.risk[0]==='위험'?2:(al&&al.risk&&al.risk[0]==='주의'?1:0);
+  if(g==='past')lv=Math.max(lv,1);
+  var why=g==='past'?'입고일 지남 — 시트 확인':(al&&al.risk&&al.risk[1]?al.risk[1]:'');
+  if(!why&&i.eta&&/^\d{4}-/.test(pre)&&i.eta>pre&&o.sj>0){why='입고 '+md2(i.eta)+' · 예발 '+md2(pre)+' (입고가 더 늦음)';lv=2}
+  rows.push({d:i.eta,g:g,b:P.b,p:nm,en:P.en||'',c:o.c,s:o.s,q:i.q||0,f:i.f||'',rd:i.rd||'',raw:i.raw||'',st:o.st,av:o.av,sj:o.sj,pre:pre,chs:chs,lv:lv,why:why,wk:g==='d'&&i.eta<=wk,all:o.in})})})});
+ rows.sort(function(x,y){return (x.d||'9').localeCompare(y.d||'9')||x.b.localeCompare(y.b)||x.p.localeCompare(y.p)||x.c.localeCompare(y.c)});
+ return {rows:rows,asof:J.asof,inb:J.inbAsof,po:PO.asof,today:today}}
+function ibLoad(cb){if(IBD)return cb(IBD);Promise.all([fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}),fetch('preorder.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return {}})]).then(function(a){IBD=ibBuild(a[0],a[1]);cb(IBD)}).catch(function(e){cb(null,e)})}
+R.inbound=function(){return ph({crumb:crumbOf('inbound'),title:'입고·예발 보드',desc:'입출고 시트의 입고 예정을 날짜순으로. 그날 들어오는 수량, 그 옵션의 미송, 채널 예발일, 출고 위험을 한 줄에. 상품 기준으로 보려면 예약발송 현황. 행을 누르면 그 옵션의 입고 일정 전체가 열려요.',act:'<button class="btn" data-go="preorder">'+ic('preorder')+'상품별 보기 (예약발송 현황)</button>'})
+ +'<div id="ibAsof" class="mock-note" style="border-style:solid">'+ic('inout')+'<span>불러오는 중…</span></div><div id="ibWrap"><div class="c"><div class="skel" style="min-height:220px">입고 일정 불러오는 중…</div></div></div>'};
+function ibRender(){var D=IBD,W=$('#ibWrap');if(!W)return;
+ var R0=D.rows.filter(function(r){return IBS.b==='all'||r.b===IBS.b});
+ var R1=R0.filter(function(r){return IBS.f==='all'?r.g!=='past':IBS.f==='wk'?r.wk:IBS.f==='risk'?r.lv>=2:IBS.f==='none'?r.g==='none':IBS.f==='past'?r.g==='past':true});
+ var cnt=function(f){return R0.filter(f).length},sumq=function(L){return L.reduce(function(a,r){return a+r.q},0)};
+ var wkR=R0.filter(function(r){return r.wk});
+ var T=[['all','다가오는 입고',cnt(function(r){return r.g!=='past'})],['wk','이번 주',wkR.length],['risk','출고 위험',cnt(function(r){return r.lv>=2})],['none','날짜 미정',cnt(function(r){return r.g==='none'})],['past','지난 날짜',cnt(function(r){return r.g==='past'})]];
+ var B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']];
+ var h='<div class="ib-bar"><div class="tabs" id="ibB">'+B.map(function(x){return '<button class="'+(IBS.b===x[0]?'on':'')+'" data-b="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="tabs" id="ibT">'+T.map(function(t){return '<button class="'+(IBS.f===t[0]?'on':'')+'" data-f="'+t[0]+'">'+t[1]+'<span class="n">'+t[2]+'</span></button>'}).join('')+'</div></div>'
+ +'<div class="ib-sum"><div><span>이번 주 입고</span><b>'+sumq(wkR).toLocaleString()+'<small>장</small></b><em>'+wkR.length+'건</em></div><div><span>날짜 미정</span><b>'+sumq(R0.filter(function(r){return r.g==='none'})).toLocaleString()+'<small>장</small></b><em>'+cnt(function(r){return r.g==='none'})+'건</em></div><div class="w"><span>출고 위험</span><b>'+(function(){var u={};R0.forEach(function(r){if(r.lv>=2)u[r.b+r.p+r.c+r.s]=1});return Object.keys(u).length})()+'<small>옵션</small></b><em>입고 '+cnt(function(r){return r.lv>=2})+'건에 걸림 · 입고가 예발보다 늦거나 당일·예발 없음</em></div><div><span>지난 날짜</span><b>'+cnt(function(r){return r.g==='past'})+'<small>건</small></b><em>입고됐는데 시트에 남은 건지 확인</em></div></div>';
+ var G={},order=[];R1.forEach(function(r){var k=r.g==='none'?'미정':r.d;if(!G[k]){G[k]=[];order.push(k)}G[k].push(r)});
+ if(!order.length)h+='<div class="c">'+empty('inout','해당하는 입고 일정이 없어요','입출고 시트에 입고 예정일이 들어오면 여기 날짜순으로 쌓여요.')+'</div>';
+ order.forEach(function(k){var L=G[k],dd=k==='미정'?null:new Date(k+'T00:00:00'),dn=dd?Math.round((dd-new Date(D.today+'T00:00:00'))/864e5):null,prods={};L.forEach(function(r){prods[r.p]=1});
+  h+='<div class="c ib-day'+(dn===0?' today':'')+'"><div class="ib-dh"><div class="dt">'+(dd?'<b>'+(dd.getMonth()+1)+'/'+dd.getDate()+'</b><span>'+WD[dd.getDay()]+'</span>':'<b>미정</b>')+'</div><div class="dm">'+(dn===null?'입고일 미정':dn===0?'오늘':dn>0?'D-'+dn:(-dn)+'일 지남')+' · '+Object.keys(prods).length+'상품 · <b>'+sumq(L).toLocaleString()+'장</b></div></div>'
+  +'<div class="tblw"><table class="dense"><tr><th>브랜드</th><th>상품 · 옵션</th><th class="r">입고</th><th>차수 · 공장</th><th class="r">미송</th><th>예발</th><th>확인</th></tr>'
+  +L.map(function(r){var i=D.rows.indexOf(r);return '<tr class="clk" data-ib="'+i+'"><td class="sm muted nw">'+r.b+'</td><td class="pn"><b title="'+r.p+'">'+r.p+'</b><span class="sm muted">'+r.c+(r.s&&r.s!=='FREE'?' · '+r.s:'')+'</span></td><td class="r nw"><b style="font-weight:600">'+r.q.toLocaleString()+'</b></td><td class="sm nw muted">'+[r.rd,r.f].filter(Boolean).join(' · ')+'</td><td class="r nw'+(r.sj>0?'':' muted')+'">'+(r.sj>0?r.sj.toLocaleString():'—')+'</td><td class="nw">'+(/^\d{4}-/.test(r.pre)?'<span class="pill run">'+md2(r.pre)+'</span>':(r.pre?'<span class="sm muted">'+r.pre+'</span>':'<span class="sm muted">—</span>'))+'</td><td>'+(r.why?'<span class="flg'+(r.lv>=2?'':' w')+'">'+r.why+'</span>':'')+'</td></tr>'}).join('')+'</table></div></div>'});
+ W.innerHTML=h;
+ $$('#ibB [data-b]').forEach(function(x){x.onclick=function(){IBS.b=x.dataset.b;ibRender()}});
+ $$('#ibT [data-f]').forEach(function(x){x.onclick=function(){IBS.f=x.dataset.f;ibRender()}});
+ $$('#ibWrap tr[data-ib]').forEach(function(tr){tr.onclick=function(){openDetail(ibDetail(D.rows[+tr.dataset.ib]))}})}
+function ibDetail(r){var ch='';
+ if(r.chs){ch=Object.keys(CHN).map(function(k){var c=r.chs[k];var v=!c?'—':c.s==='rv'?md2(c.d):(CHS[c.s]||c.s);return '<span class="ib-ch'+(c&&c.s==='rv'?' rv':'')+'">'+CHN[k]+' <b>'+v+'</b></span>'}).join('')}
+ else ch=r.pre?(/^\d{4}-/.test(r.pre)?'무신사 '+md2(r.pre):r.pre):'—';
+ return {tag:r.b+' · 입고 '+md2(r.d),title:r.p,meta:r.c+(r.s?' · '+r.s:'')+(r.en?' · '+r.en:''),
+  fields:[['이번 입고','<b>'+r.q.toLocaleString()+'장</b>'+(r.rd||r.f?' <span class="muted">· '+[r.rd,r.f].filter(Boolean).join(' · ')+'</span>':'')+(r.raw&&r.raw!==r.d?' <span class="muted">(시트: '+r.raw+')</span>':'')],['현재 재고',r.st+'장 · 가용 '+r.av+(r.sj>0?' · <b style="color:var(--dn)">미송 '+r.sj+'</b>':'')],['채널 예발','<div class="ib-chs">'+ch+'</div>'],['확인',r.why||'—']],
+  logT:'이 옵션 입고 일정 (입출고 시트)',log:(r.all||[]).map(function(i){return [i.eta?md2(i.eta):'날짜 미정',(i.q||0)+'장'+(i.rd?' · '+i.rd:'')+(i.f?' · '+i.f:''),i.stale?'지난 날짜':'입출고 시트']})}}
+A.inbound=function(){ibLoad(function(D,e){var a=$('#ibAsof');if(!D){if(a)a.innerHTML=ic('inout')+'<span>데이터를 못 불러왔어요 ('+(e&&e.message||'')+')</span>';return}
+ if(a)a.innerHTML=ic('inout')+'<span><b>기준</b> — 입고 일정 '+(D.inb||'')+' (입출고 시트) · 재고·미송 '+(D.asof||'')+' (이지어드민) · 채널 예발 '+(D.po||'')+'. 진행 단계(생산·출고·입항)는 시트에 칸이 없어서 안 보여요.</span>';
+ ibRender()})};
 // 채널 작업 요청
 var CT=[['예발','밀키 블룸 퍼 자켓 → 12/9','MD 팀장','12/3 오늘',[1,1,0]],
  ['예발','레세터 비건 스웨이드 후드집업 → 12/10 유지','MD A','12/3',[1,2,2]],

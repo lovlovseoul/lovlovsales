@@ -265,7 +265,7 @@ html header{margin-top:30px!important;padding-right:470px!important}
 @media(max-width:820px){.v7-search input{width:120px}.v7-search kbd{display:none}.v4-main{display:flex;flex-direction:column}.v7-ring{position:relative;right:auto;top:auto;order:9;flex-direction:row;gap:14px;margin:16px 0 0;align-self:flex-start}.v7-ring svg{width:64px;height:64px}.v7-ring .t{width:64px;height:64px;font-size:14px}.v7-ring .t small{display:none}.v7-ring .c{text-align:left}.v7-search{flex:1 1 100%}.v7-search input{width:100%}}
 .v6-flag{display:none}.v7-flag{position:fixed;right:16px;bottom:16px;background:rgba(17,17,17,.9);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.1em;padding:7px 13px;border-radius:999px;z-index:50}
 </style>
-<style id="lvfix">@media(max-width:760px){.card:has(table){overflow-x:auto}}.grid>*{min-width:0}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)!important}}html .wrap>.top>*{min-width:0;max-width:100%}.v6-sub{overflow:hidden;text-overflow:ellipsis}@media(max-width:820px){html .wrap>.top{align-items:stretch}html .wrap>.top>.brandsw{align-self:flex-end}}</style>
+<style id="lvfix">@media(max-width:760px){.card:has(table){overflow-x:auto}}.grid>*{min-width:0}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)!important}}html .wrap>.top>*{min-width:0;max-width:100%}.v6-sub{overflow:hidden;text-overflow:ellipsis}@media(max-width:820px){html .wrap>.top{align-items:stretch}html .wrap>.top>.brandsw{align-self:flex-end}}html .wrap>.top .v7-date{margin-top:30px}html .wrap>.top .v7-date+h1{margin-top:0!important}</style>
 <style id="skin12">
 html body{background:radial-gradient(900px 640px at 84% -8%,rgba(255,255,255,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(206,198,188,.55),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(170,177,186,.5),transparent 70%),radial-gradient(520px 420px at 28% 18%,rgba(238,232,228,.7),transparent 70%),linear-gradient(160deg,#EFEEEC 0%,#DCDBD8 55%,#E8E7E4 100%) fixed;background-attachment:fixed;min-height:100vh}
 html body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.32;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -280,7 +280,7 @@ html table tr:hover td{background:rgba(255,255,255,.55)}
 </style>
 </head><body><div class="wrap">
 <div class="top"><div><h1 aria-label="LESSETTER 판매 대시보드"><b>Lessetter</b>판매</h1><div class="sub" id="daterange"></div></div>
-<div class="brandsw"><a href="sales.html">로브로브</a><a href="lessetter.html" class="on">레세터</a></div></div>
+<div class="brandsw"><a href="sales.html">로브로브</a><a href="lessetter.html" class="on">레세터</a><a href="weather.html">날씨</a></div></div>
 <div class="filters"><div class="mtabs" id="months"></div>
 <div class="tabs" id="tabs"></div></div>
 <div class="kpis" id="kpis"></div>
@@ -655,7 +655,7 @@ var d=document,wrap=d.querySelector('.wrap'),br=d.querySelector('.wrap>.brandrow
 var fm=function(v){return v>=1e6?(v/1e6).toFixed(v>=1e8?0:1)+'M':Math.round(v/1e3)+'K'};
 var WD=['일','월','화','수','목','금','토'];
 // 상단 유틸: 날짜 칩 + 검색 알약
-var hdr=d.querySelector('.wrap>header');
+var hdr=d.querySelector('.wrap>header')||d.querySelector('.wrap>.top>div:not(.brandsw)');
 if(hdr){var now=new Date(),last=(typeof D!=='undefined'&&D.days)?D.days[D.days.length-1]:null;
  var chip=d.createElement('div');chip.className='v7-date';chip.innerHTML='<i></i>'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+WD[now.getDay()]+'요일'+(last?' · '+(+last.slice(5,7))+'.'+(+last.slice(8))+' 마감 데이터':'');hdr.insertBefore(chip,hdr.firstChild);}
 if(br){var tools=d.createElement('div');tools.className='v7-tools';var q=d.getElementById('ps-q');
