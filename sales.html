@@ -817,4 +817,34 @@ if(typeof renderDayTop==='function'){var _r=renderDayTop;renderDayTop=function()
 else if(typeof dayTopTable==='function'&&typeof curSrc==='function'){var _t=dayTopTable;dayTopTable=function(){return dsum(curSrc(),curDay)+_t()};var el=document.getElementById('dayTopTable');if(el)el.innerHTML=dayTopTable();}
 })();
 </script>
+<style id="pstrip-css">
+.pstrip{margin-top:6px}.pstrip .cap{font-size:11px;color:var(--text-3,#9C9C98);margin:0 0 2px 4px;display:flex;gap:10px;flex-wrap:wrap}
+.pstrip svg text{font-family:inherit}.pstrip a{color:inherit}
+</style>
+<script id="pstrip">
+(function(){
+if(typeof dailyChart!=='function')return;
+var BR=/LESSETTER/.test(document.title+document.body.innerText.slice(0,300))?'레세터':'로브로브',PR=null;
+var COL={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':'#E0A93B','지그재그':'#8B5CF6','무신사':'#111827','퀸잇':'#DB2777'};
+function strip(isC){if(!PR||typeof curMonth==='undefined')return '';var y=+curMonth.slice(0,4),m=+curMonth.slice(5,7),dim=new Date(y,m,0).getDate(),a0=new Date(y,m-1,1),a1=new Date(y,m,1);
+ var tab=(typeof cur!=='undefined')?cur:'전체통합';
+ var ps=PR.filter(function(p){if(p.br!==BR)return false;if(!isC&&tab!=='전체통합'&&p.ch!==tab)return false;var s=new Date(p.a+'T'+(p.ta||'00:00')+':00'),e=new Date(p.b+'T'+(p.tb||'23:59')+':00');return e>a0&&s<a1});
+ if(!ps.length)return '';
+ var lanes=[];ps.forEach(function(p){var k=BR==='레세터'?p.t:p.ch;if(lanes.indexOf(k)<0)lanes.push(k)});
+ var W=1080,PL=50,PR_=10,cw=(W-PL-PR_)/dim,LH=19,H=lanes.length*LH+4;
+ var X=function(dt){var d=(dt-a0)/864e5;return PL+Math.max(0,Math.min(dim,d))*cw};
+ var sv='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="행사 기간">';
+ lanes.forEach(function(l,i){sv+='<rect x="'+PL+'" y="'+(i*LH+2)+'" width="'+(W-PL-PR_)+'" height="'+(LH-4)+'" rx="5" fill="rgba(17,17,17,.035)"/>'});
+ var now=new Date();if(now>a0&&now<a1){var nx=X(now);sv+='<line x1="'+nx+'" x2="'+nx+'" y1="0" y2="'+H+'" stroke="#111" stroke-width="1.5" stroke-dasharray="2 2"/>'}
+ ps.forEach(function(p){var li=lanes.indexOf(BR==='레세터'?p.t:p.ch),s=new Date(p.a+'T'+(p.ta||'00:00')+':00'),e=new Date(p.b+'T'+(p.tb||'23:59')+':00'),x0=X(s),x1=X(e),w=Math.max(x1-x0,4),yy=li*LH+2,c=BR==='레세터'?'#B45309':(COL[p.ch]||'#888');
+  var lab=(BR==='레세터'?'':p.ch+' ')+p.t+(p.goal?' · 목표 '+(p.goal>=1e8?(p.goal/1e8).toFixed(1)+'억':Math.round(p.goal/1e4).toLocaleString()+'만'):'')+(p.tbd?' (미정)':'');
+  sv+='<g><title>'+(p.br==='레세터'?'레세터 ':'')+p.ch+' '+p.t+' · '+p.a.slice(5).replace('-','/')+(p.ta?' '+p.ta:'')+' – '+p.b.slice(5).replace('-','/')+(p.tb?' '+p.tb:'')+'</title><rect x="'+x0+'" y="'+yy+'" width="'+w+'" height="'+(LH-4)+'" rx="5" fill="'+c+'" opacity="'+(p.tbd?.45:.9)+'"/>';
+  (p.sub||[]).forEach(function(q){var s0=X(new Date(q[0]+':00')),s1=X(new Date(q[1]+':00'));sv+='<rect x="'+s0+'" y="'+(yy+LH-8)+'" width="'+Math.max(s1-s0,3)+'" height="3" rx="1.5" fill="#fff" opacity=".9"/>'});
+  var tw=lab.length*10.5+12;sv+=tw<=w?'<text x="'+(x0+7)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="#fff">'+lab+'</text>':'<text x="'+(x1+5)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="'+c+'">'+lab+'</text>';
+  sv+='</g>'});
+ return '<div class="pstrip"><div class="cap"><span>행사 기간 (프로모션 캘린더)</span><span>흰 줄 = 특가 구간 · 흐린 막대 = 미정</span></div>'+sv+'</svg></div>'}
+var _dc=dailyChart;dailyChart=function(isC,src){var h=_dc.apply(this,arguments);return (typeof h==='string'&&/v7-daily/.test(h))?h+strip(isC):h};   // 달력형(v7) 차트일 때만 — x축이 맞아야 함
+fetch('promo.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){PR=j.P||[];if(typeof render==='function')render()}).catch(function(){});
+})();
+</script>
 </body></html>

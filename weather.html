@@ -110,7 +110,7 @@ html body thead th,html body th{position:relative}
 <button class="vtab on" data-v="day">일별</button><button class="vtab" data-v="wk">주별</button><button class="vtab" data-v="mon">월별</button><button class="vtab" data-v="yr">년별</button>
 </div>
 <div id="view"></div>
-<div class="foot">출처: Open-Meteo Historical Weather API(ERA5 재분석) + Forecast API, 서울 37.57N 126.97E. W컨셉 매출: ~2026-07 W컨셉 주문원본(취소 제외, 직원구매 미제외) / 2026-08~ 판매 대시보드 기준(직원·체험단 제외).</div>
+<div class="foot">출처: Open-Meteo Historical Weather API(ERA5 재분석) + Forecast API, 서울 37.57N 126.97E. W컨셉 매출: ~2026-07 W컨셉 주문원본(취소 제외, 직원구매 미제외) / 2026-08~ 판매 대시보드 기준(직원·체험단 제외). 로브로브 전체(2026-08~)·레세터(2026-10~)는 판매 대시보드 일 합계.</div>
 </div>
 <div class="tip" id="tip"></div>
 <script>
@@ -127,7 +127,8 @@ const f1=x=>x==null?'–':(Math.round(x*10)/10).toFixed(1);
 const won=x=>x==null?'–':'₩'+(x/1e6).toFixed(1)+'M';
 const ICON=c=>c==null?'':c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
 const WTXT=c=>c==null?'':c===0?'맑음':c<=2?'구름조금':c===3?'흐림':c<=48?'안개':c<=57?'이슬비':c<=67?'비':c<=77?'눈':c<=82?'소나기':c<=86?'눈':'뇌우';
-let D={},S={},TODAY=iso(new Date());
+let D={},S={},SA={},TODAY=iso(new Date());
+const SKN={W:'W컨셉',L:'로브로브 전체',S:'레세터'};
 const tip=document.getElementById('tip');
 function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
 function hideTip(){tip.style.opacity=0}
@@ -141,7 +142,7 @@ async function load(){
   const put=(src,fc)=>{const t=src.daily.time;t.forEach((d,i)=>{const o={mx:src.daily.temperature_2m_max[i],mn:src.daily.temperature_2m_min[i],mean:src.daily.temperature_2m_mean[i],pr:src.daily.precipitation_sum[i],sn:src.daily.snowfall_sum[i],wc:src.daily.weather_code[i],fc};if(src.daily.precipitation_probability_max)o.pp=src.daily.precipitation_probability_max[i];if(o.mn==null&&o.mx==null)return;if(fc&&D[d]&&!D[d].fc&&d<TODAY)return;D[d]=Object.assign(D[d]||{},o)})};
   put(a,false);put(f,true);
   for(const d in D){if(D[d].mean==null&&D[d].mn!=null)D[d].mean=(D[d].mn+D[d].mx)/2}
-  try{S=(await fetch('wsales.json?v='+Date.now()).then(r=>r.json())).W||{}}catch(e){S={}}
+  try{SA=await fetch('wsales.json?v='+Date.now()).then(r=>r.json());S=SA[st.sk]||SA.W||{}}catch(e){S={}}
 }
 const drop=d=>{const p=D[add(d,-1)];return p&&D[d]&&D[d].mn!=null&&p.mn!=null?D[d].mn-p.mn:null};
 
@@ -177,7 +178,8 @@ function chart({xs,series,bars,h=260,yfmt=v=>v+'°',labels,tipf,zero=true,barsfm
 }
 
 /* ---------- views ---------- */
-const st={v:'day',month:TODAY.slice(0,7),sales:true,season:null};
+const st={v:'day',month:TODAY.slice(0,7),sales:true,season:null,sk:location.hash==='#les'?'S':'W'};
+const KSEL=()=>`<select id="selK" title="겹쳐볼 매출">${Object.keys(SKN).map(k=>`<option value="${k}" ${k===st.sk?'selected':''}>${SKN[k]}</option>`).join('')}</select>`;
 const months=()=>{const out=[];let d=P(START);const end=P(TODAY);while(d<=end){out.push(iso(d).slice(0,7));d.setMonth(d.getMonth()+1)}return out.reverse()};
 const seasonOf=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return m>=9?y:y-1};
 function viewDay(){
@@ -193,7 +195,7 @@ function viewDay(){
   const sCur=ds.map(d=>S[d]||null),sLy=lys.map(d=>S[d]||null);
   const sSum=a=>a.reduce((p,c)=>p+(c||0),0);
   let h=`<div class="card"><div class="ctrl"><select id="selM">${months().map(x=>`<option ${x===m?'selected':''}>${x}</option>`).join('')}</select>
-  <label class="chk"><input type="checkbox" id="chkS" ${st.sales?'checked':''}> W컨셉 매출 겹쳐보기</label></div>
+  <label class="chk"><input type="checkbox" id="chkS" ${st.sales?'checked':''}> W컨셉 매출 겹쳐보기</label>${KSEL()}</div>
   <div class="kp"><div class="k"><div class="lab">평균 최저 / 최고</div><div class="val"><span class="mn">${f1(avg(cur,'mn'))}°</span> / <span class="mx">${f1(avg(cur,'mx'))}°</span></div><div class="s2">작년 ${f1(avg(ly,'mn'))}° / ${f1(avg(ly,'mx'))}°</div></div>
   <div class="k"><div class="lab">작년 같은 날 대비 (일평균기온)</div><div class="val ${diff==null||Math.abs(diff)<0.3?'':diff>0?'up':'dn'}">${diff==null?'–':(diff>0?'+':'')+f1(diff)+'°'}</div><div class="s2">${diff==null?'':Math.abs(diff)<0.3?'작년과 비슷':diff>0?'작년보다 따뜻':'작년보다 추움'} · ${hv.length}일 비교</div></div>
   <div class="k"><div class="lab">가장 추운 날</div><div class="val mn">${coldest?f1(D[coldest].mn)+'°':'–'}</div><div class="s2">${coldest?+coldest.slice(5,7)+'/'+ +coldest.slice(8)+' ('+DN[dow(coldest)]+')':''}</div></div>
@@ -224,7 +226,7 @@ function viewWk(){
   h+=chart({xs:A.map(lab),h:300,series:[{v:C.map(w=>w.mean),c:'#D6DBE3',w:1.5},{v:B.map(w=>w.mean),c:'#9AA3AD',dash:1,w:1.5},{v:A.map(w=>w.mean),c:'#2563EB',w:2.5}],
     bars:st.sales?[{v:B.map(w=>w.s||null),c:'#BFE3CB'},{v:A.map(w=>w.s||null),c:'#16A34A'}]:null,
     tipf:i=>`<b>${A[i].a} ~ ${A[i].b}</b>${A[i].fc?' · 예보 포함':''}<br>주평균 ${f1(A[i].mean)}° (최저 ${f1(A[i].mn)}° / 최고 ${f1(A[i].mx)}°)<br>작년 같은 주 ${f1(B[i]&&B[i].mean)}° · 재작년 ${f1(C[i]&&C[i].mean)}°${st.sales?`<br>W매출 ${won(A[i].s||null)} · 작년 ${won(B[i]&&B[i].s||null)}`:''}`});
-  h+=`<label class="chk" style="margin-top:8px"><input type="checkbox" id="chkS2" ${st.sales?'checked':''}> W컨셉 매출 겹쳐보기</label></div><div class="card"><h3>주별 표</h3><div class="cs">월요일 시작 주 · 전주 대비는 주평균 기온</div><div class="tblwrap"><table><thead><tr><th class="l">주</th><th>평균 최저</th><th>평균 최고</th><th>주평균</th><th>전주 대비</th><th>작년 같은 주</th><th>작년 대비</th>${st.sales?'<th>W매출</th><th>작년 W매출</th>':''}</tr></thead><tbody>`;
+  h+=`<label class="chk" style="margin-top:8px"><input type="checkbox" id="chkS2" ${st.sales?'checked':''}> W컨셉 매출 겹쳐보기</label>${KSEL()}</div><div class="card"><h3>주별 표</h3><div class="cs">월요일 시작 주 · 전주 대비는 주평균 기온</div><div class="tblwrap"><table><thead><tr><th class="l">주</th><th>평균 최저</th><th>평균 최고</th><th>주평균</th><th>전주 대비</th><th>작년 같은 주</th><th>작년 대비</th>${st.sales?'<th>W매출</th><th>작년 W매출</th>':''}</tr></thead><tbody>`;
   A.forEach((w,i)=>{if(w.mean==null)return;const p=A[i-1],l=B[i],dd=p&&p.mean!=null?w.mean-p.mean:null,dl=l&&l.mean!=null?w.mean-l.mean:null;
     h+=`<tr><td class="l">${w.a.slice(5).replace('-','/')} ~ ${w.b.slice(5).replace('-','/')}${w.fc?' <span class="muted">예보</span>':''}${w.n<7?` <span class="muted">(${w.n}일)</span>`:''}</td><td class="mn">${f1(w.mn)}°</td><td class="mx">${f1(w.mx)}°</td><td>${f1(w.mean)}°</td><td class="${dd<=-3?'dn':dd>=3?'up':''}">${dd==null?'–':(dd>0?'+':'')+f1(dd)+'°'}</td><td class="muted">${f1(l&&l.mean)}°</td><td class="${dl>0?'up':'dn'}">${dl==null?'–':(dl>0?'+':'')+f1(dl)+'°'}</td>${st.sales?`<td>${won(w.s||null)}</td><td class="muted">${won(l&&l.s||null)}</td>`:''}</tr>`});
   h+='</tbody></table></div></div>';return h;
@@ -259,13 +261,16 @@ function viewYr(){
 }
 function render(){
   const v=document.getElementById('view');
-  v.innerHTML=st.v==='day'?viewDay():st.v==='wk'?viewWk():st.v==='mon'?viewMon():viewYr();
+  let html=st.v==='day'?viewDay():st.v==='wk'?viewWk():st.v==='mon'?viewMon():viewYr();
+  if(st.sk!=='W'){const n=SKN[st.sk];html=html.replace(/W컨셉 매출 겹쳐보기/g,'매출 겹쳐보기').replace(/(올해 |작년 같은 날 |>)W컨셉 매출/g,'$1'+n+' 매출').replace(/W컨셉 (이번 달|월) 합계/g,n+' $1 합계').replace(/W매출/g,n+' 매출').replace(/작년 W매출/g,'작년 '+n);if(st.sk!=='W')html=html.replace('<div class="ctrl">','<div class="ctrl"><span class="muted" style="font-size:11px;order:9;flex-basis:100%">'+n+' 매출은 '+(st.sk==='S'?'2026-10':'2026-08')+'부터 — 작년 같은 날 비교는 비어 있어요</span>')}
+  v.innerHTML=html;
   const sm=document.getElementById('selM');if(sm)sm.onchange=e=>{st.month=e.target.value;save();render()};
   const ss=document.getElementById('selS');if(ss)ss.onchange=e=>{st.season=+e.target.value;render()};
+  const sk=document.getElementById('selK');if(sk)sk.onchange=e=>{st.sk=e.target.value;S=SA[st.sk]||{};st.sales=true;save();render()};
   ['chkS','chkS2'].forEach(id=>{const c=document.getElementById(id);if(c)c.onchange=e=>{st.sales=e.target.checked;save();render()}});
 }
-function save(){try{localStorage.setItem('wx_st',JSON.stringify({v:st.v,sales:st.sales}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('wx_st')||'{}');if(o.v)st.v=o.v;if(o.sales!=null)st.sales=o.sales}catch(e){}
+function save(){try{localStorage.setItem('wx_st',JSON.stringify({v:st.v,sales:st.sales,sk:st.sk}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('wx_st')||'{}');if(o.v)st.v=o.v;if(o.sales!=null)st.sales=o.sales;if(o.sk&&location.hash!=='#les')st.sk=o.sk}catch(e){}
 document.querySelectorAll('.vtab').forEach(b=>{b.classList.toggle('on',b.dataset.v===st.v);b.onclick=()=>{st.v=b.dataset.v;document.querySelectorAll('.vtab').forEach(x=>x.classList.toggle('on',x===b));save();render()}});
 load().then(()=>{renderWeek();render()}).catch(e=>{document.getElementById('week').innerHTML='<div class="err">날씨 데이터를 불러오지 못했어: '+e.message+'</div>';console.error(e)});
 </script>
