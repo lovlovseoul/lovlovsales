@@ -698,6 +698,33 @@ html.dark .darkrow{background:rgba(255,255,255,.06);border-color:rgba(255,255,25
 .ownm{align-self:center;font-size:11.5px;color:var(--ink2);padding:0 6px}
 html.dark .ownc .obr{color:#93B4DD}html.dark .ownb{background:#3B5F8F}
 @media(max-width:760px){.own20s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.ownc{flex:0 0 auto;max-width:200px}.own20s>b{flex:0 0 auto}.evf{grid-template-columns:48px minmax(0,1fr)}.psq input{font-size:16px}}
+/* ---- v21 ---- */
+.gsq{margin-bottom:16px}.gsq .psq{max-width:640px}
+.gsq #gsqr .tblw{max-height:460px;overflow:auto}
+/* 캘린더: 주말·공휴일·달 넘기기 */
+.cal>.hd:nth-child(1),.cal>.cd:nth-child(7n+8) .dn,.cal>.cd.hol .dn{color:#C2410C}
+.cal>.hd:nth-child(7),.cal>.cd:nth-child(7n+14) .dn{color:#2F5D9E}
+.cal>.cd.o .dn{color:var(--ink3)!important}
+.cal>.cd.t .dn{color:#fff!important}
+.cal .cd.hol{background-image:linear-gradient(rgba(194,65,12,.045),rgba(194,65,12,.045))}
+.cal .dn .hn{font-size:10px;font-weight:500;margin-left:6px;color:#C2410C}
+.cd.t .dn:has(.hn){width:auto;padding:0 8px}
+.calnav{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}
+.calnav button{min-width:30px;height:28px;border-radius:999px;border:1px solid var(--line-2);font-size:12px;font-weight:500;color:var(--ink2);padding:0 10px;background:var(--card)}
+.calnav button[disabled]{opacity:.4}
+.ch:has(.calnav){display:flex;align-items:center}
+.agenda .ad .adn span{color:inherit}
+/* 우리 브랜드 미니 그래프 */
+.osp{display:flex;align-items:center;gap:6px;margin-top:3px}
+.spk{flex:0 0 auto;overflow:visible}.spk path{fill:none;stroke:#1E3A5F;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.spk circle{fill:#1E3A5F}.spk .g{stroke:var(--line-2);stroke-dasharray:2 2;stroke-width:1}
+.osp i{font-style:normal;font-size:10px;color:var(--ink3);white-space:nowrap}
+html.dark .spk path{stroke:#93B4DD}html.dark .spk circle{fill:#93B4DD}
+#hWk .ev{cursor:pointer}
+@media(max-width:760px){#hComp>.ch{flex-wrap:wrap;gap:8px 6px;align-items:center}#hComp>.ch h2{flex:1 1 auto;order:0;white-space:nowrap}#hComp>.ch .more{order:1;margin-left:auto}
+ #hComp>.ch .ctabs{order:2;flex:1 1 100%;overflow-x:auto;scrollbar-width:none}#hComp>.ch .rko{order:3;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
+ .own20s>b{writing-mode:horizontal-tb;max-width:60px;line-height:1.3}.calnav{margin-left:6px}.calnav button{height:26px;padding:0 8px}}
+html.dark #calLeg .chip{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important}html.dark .cal>.hd:nth-child(7),html.dark .cal>.cd:nth-child(7n+14) .dn{color:#7FA6DB}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1374,9 +1401,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204e';
+var NEWSV='1204f';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['promo','세일리스트 검색','행사 누르고 세일리스트 → 한글·영문으로 찾기, 콤마로 여러 개 · 다른 행사 세일리스트까지'],['calendar','일정 상세','일정 누르면 시간·집결·참석·준비사항·메모 · 일정 추가 (이 브라우저 저장)'],['home','우리 브랜드 랭킹','홈 경쟁 랭킹에 \'우리 브랜드 오늘\' 순위 · 우리 상품은 우리 표시'],['seasonref','레퍼런스 · 이번 달 새로 뜬','랭킹 자동 중 이번 달 처음 뜬 상품만 따로'],['ranking','랭킹 보기','남성 포함 체크는 무신사에서만']];
+ var it=[['promo','세일리스트 검색','프로모션 캘린더 맨 위에서 바로 검색 · 서랍 안에서도 · 한글·영문·콤마 여러 개'],['calendar','일정 상세 · 달 넘기기','일정 누르면 시간·집결·준비사항·메모 · 일정 추가 · ‹ › 로 다음 달 (이 브라우저 저장)'],['home','우리 브랜드 랭킹','홈 경쟁 랭킹 위 \'우리 브랜드 오늘\' + 14일 순위 그래프 · 이번 주 일정도 눌러서 상세'],['seasonref','레퍼런스 · 이번 달 새로 뜬','랭킹 자동 중 이번 달 처음 뜬 상품만 따로'],['ranking','랭킹 보기','남성 포함 체크는 무신사에서만']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -1695,6 +1722,57 @@ function ownHTML(){var o=ownRank();if(!DATA.rank)return '';var pre=function(id){
  return '<div class="own20s"><b>우리 브랜드 오늘</b>'+o.slice(0,6).map(function(x){var b=x.best,ch=b.pr==null?'<em class="nw">NEW</em>':b.pr>b.r?'<em class="up">▲'+(b.pr-b.r)+'</em>':b.pr<b.r?'<em class="dn">▼'+(b.r-b.pr)+'</em>':'';
   return '<a class="ownc" href="'+(URL_[pre(b.id)]||'#')+b.id.slice(3)+'" target="_blank" rel="noopener" title="'+esc20(x.br+' '+x.nm)+' — 랭킹 '+x.n+'곳"><span class="obr">'+esc20(x.br)+'</span><span class="onm">'+esc20(x.nm)+'</span><span class="ork">'+esc20(rkLabel(b.k))+' <b>'+b.r+'위</b>'+ch+'</span></a>'}).join('')+(o.length>6?'<a class="ownm" href="#ranking">+'+(o.length-6)+'개</a>':'')+'</div>'}
 var _ch20=compHTML;compHTML=function(){var h=_ch20();if(!h)return h;h=h.replace(' · 우리 브랜드 제외',' · <span class="ownb in">우리</span> = 우리 브랜드');return h.replace('<div class="prods">',ownHTML()+'<div class="prods">')};
+
+// ================= v21 (12/4 국주 "디벨롭 할 거 진행") =================
+// ---------- ① 프로모션 캘린더: 서랍 안 열고 전체 세일리스트 검색
+var GSQ=lsGet('pbGsq','');
+function gsqHTML(){var n=saleRowsAll().length,np=PROMO.filter(function(p){return p.sale}).length;
+ return '<div class="c gsq" id="pGsq"><div class="ch"><h2>세일리스트 검색</h2><span class="pill">행사 '+np+'개 · 상품 '+n+'줄 + 행사 메인 상품</span></div>'
+  +'<div class="psq"><span class="psqi">'+ic('search')+'</span><input id="gsq" type="search" autocomplete="off" placeholder="상품명 · 영문 · 컬러 — 콤마로 여러 개 (예: 무스탕, fleece, 봄버)" value="'+esc20(GSQ)+'"><button class="psqc" id="gsqc" type="button" aria-label="지우기"'+(GSQ?'':' hidden')+'>✕</button></div>'
+  +'<div class="psqn sm muted" id="gsqn"></div><div id="gsqr"></div></div>'}
+function gsqApply(){var R=$('#gsqr'),N=$('#gsqn');if(!R)return;var terms=psqTerms(GSQ),c=$('#gsqc');if(c)c.hidden=!GSQ;
+ if(!terms.length){N.innerHTML='상품을 치면 어느 행사에 얼마로 들어가는지 한 번에 — 세일리스트 없는 행사는 메인 상품만 표시';R.innerHTML='';return}
+ var cnt=terms.map(function(){return 0}),rows=[];
+ saleRowsAll().forEach(function(x){var h=psqHit(terms,x.r);if(h.length){rows.push(x);h.forEach(function(i){cnt[i]++})}});
+ PROMO.forEach(function(p){if(p.sale)return;(p.items||[]).forEach(function(it){var h=psqHit(terms,{n:it,c:''});if(h.length){rows.push({p:p,r:{n:it,c:''},main:1});h.forEach(function(i){cnt[i]++})}})});
+ rows.sort(function(a,b){var s=function(p){var t=pstat(p);return t==='live'?0:t==='wait'?1:2};return (s(a.p)-s(b.p))||(a.p.a<b.p.a?-1:a.p.a>b.p.a?1:0)});
+ N.innerHTML=terms.map(function(t,i){return '<span class="psqt'+(cnt[i]?'':' no')+'">'+esc20(t)+' <b>'+cnt[i]+'</b></span>'}).join('')+' <span>'+rows.length+'줄</span>';
+ R.innerHTML=!rows.length?'<div class="pempty" style="padding:18px"><b>세일리스트에 없음</b>로브로브 W 브랜드데이·29CM 스테이웜 같은 행사는 세일리스트가 아직 안 들어와 있어요.</div>'
+  :'<div class="tblw"><table class="stbl sale"><tr><th>상품</th><th>행사</th><th class="r">정상가</th><th class="r">일반 세일</th><th class="r">특가</th></tr>'+rows.map(function(x){var r=x.r,p=x.p,e=enOf(r.n),s=pstatTxt(p);
+   return '<tr><td><b style="font-weight:500">'+esc20(r.n)+'</b>'+(e?'<div class="en20">'+esc20(e)+'</div>':'')+(r.c?'<div class="sm muted">'+esc20(r.c)+'</div>':'')+((r.tag||[]).length?'<div class="tg">'+r.tag.map(function(t){return '<span class="'+(t==='재고 소진'?'cl':'')+'">'+esc20(t)+'</span>'}).join('')+'</div>':'')+'</td>'
+    +'<td class="sm" data-l="행사"><a href="#" data-promo="'+p.id+'" class="psqp"><i style="background:'+pcol(p)+'"></i>'+esc20(pname(p))+'</a><div class="muted">'+md(p.a)+'–'+md(p.b)+' · <span class="pill '+s[1]+'" style="font-size:10px;padding:0 6px">'+s[0]+'</span></div></td>'
+    +(x.main?'<td class="r muted" colspan="3" data-l="가격">메인 상품 · 세일리스트 아직 없음</td>':'<td class="r" data-l="정상가"><s class="muted">'+pnum(r.reg)+'</s></td><td class="r" data-l="일반 세일">'+(r.base?pnum(r.base)+(r.bdc?' <span class="pc">'+r.bdc+'%</span>':''):'—')+'</td><td class="r" data-l="특가"><b style="font-weight:600">'+pnum(r.sp)+'</b> <span class="pc dn">'+r.sdc+'%</span></td>')+'</tr>'}).join('')+'</table></div>'}
+var _ap21=A.promo;A.promo=function(){_ap21();var t=document.querySelector('#page .ptbl');if(t&&!$('#pGsq')){var c=t.closest('.c');if(c)c.insertAdjacentHTML('beforebegin',gsqHTML())}gsqApply();LOAD.then(gsqApply)};
+document.addEventListener('input',function(e){if(e.target.id==='gsq'){GSQ=e.target.value;lsSet('pbGsq',GSQ);gsqApply()}});
+document.addEventListener('click',function(e){if(e.target.closest('#gsqc')){GSQ='';lsSet('pbGsq','');var i=$('#gsq');if(i){i.value='';i.focus()}gsqApply()}});
+
+// ---------- ② 홈 '이번 주' 일정도 눌러서 서랍 + 내 일정 같이
+function wkTag(){var ds=document.querySelectorAll('#hWk .d');ds.forEach(function(el,i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);
+ el.querySelectorAll('.ev').forEach(function(e){e.dataset.d=iso});el.querySelectorAll('.ev.mine').forEach(function(e){e.remove()});
+ EVMINE.filter(function(m){return m.d===iso}).forEach(function(m){el.insertAdjacentHTML('beforeend','<div class="ev mine" data-c="'+m.c+'" data-mine="'+m.id+'" data-d="'+iso+'" data-t="'+esc20(m.t)+'" style="border-left-color:'+(CATC[m.c]||'#111')+'"><u>내 일정</u>'+esc20(m.t)+'</div>')})})}
+var _ah21=A.home;A.home=function(){_ah21();wkTag();LOAD.then(function(){setTimeout(wkTag,0)})};
+document.addEventListener('click',function(e){var ev=e.target.closest('#hWk .ev');if(!ev||ev.dataset.promo)return;e.stopPropagation();e.preventDefault();
+ if(ev.dataset.mine)return openEvt(null,ev.dataset.mine);if(!ev.dataset.t)ev.dataset.t=ev.textContent.replace(/^예시/,'').trim();openEvt(ev)},true);
+
+// ---------- ③ 캘린더: 달 넘기기 · 주말·공휴일 색 · 오늘로
+var CALOFF=0,HOL={'2026-12-25':'성탄절','2027-01-01':'신정'};
+var _rc21=R.calendar;R.calendar=function(){var keep=NOW,kx=CALX;if(CALOFF){NOW=new Date(keep.getFullYear(),keep.getMonth()+CALOFF,1);CALX=[]}var h;try{h=_rc21()}finally{NOW=keep;CALX=kx}
+ var y=keep.getFullYear(),m=keep.getMonth()+CALOFF,dt=new Date(y,m,1);
+ return h.replace(/<h2>\d+년 \d+월<\/h2>/,'<h2>'+dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월</h2><div class="calnav"><button type="button" data-calm="-1" aria-label="이전 달">‹</button><button type="button" data-calm="0"'+(CALOFF?'':' disabled')+'>이번 달</button><button type="button" data-calm="1" aria-label="다음 달">›</button></div>')};
+var _ac21=A.calendar;A.calendar=function(){_ac21();Object.keys(HOL).forEach(function(d){var c=document.querySelector('.cal .cd[data-d="'+d+'"]');if(c){c.classList.add('hol');var n=c.querySelector('.dn');if(n&&!n.querySelector('.hn'))n.insertAdjacentHTML('beforeend','<span class="hn">'+HOL[d]+'</span>')}})};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-calm]');if(!b)return;var v=+b.dataset.calm;CALOFF=v?CALOFF+v:0;go('calendar')});
+
+// ---------- ④ 우리 브랜드 오늘: 14일 순위 미니 그래프
+DATA.ownRank=null;var OWNP=fetch('own_rank.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){DATA.ownRank=j}).catch(function(){});
+function spark(r){var n=r.length,W=84,H=22,y=function(v){return 2+(Math.min(v,100)-1)/99*(H-4)},pts=[],seg='',d='';
+ r.forEach(function(v,i){var x=(n<2?W/2:i/(n-1)*W).toFixed(1);if(v==null){if(seg){d+='M'+seg;seg=''}return}seg+=(seg?' L':'')+x+' '+y(v).toFixed(1);pts.push([x,y(v)])});if(seg)d+='M'+seg;
+ var last=r[n-1]!=null?pts[pts.length-1]:null;
+ return '<svg class="spk" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+y(10).toFixed(1)+'" y2="'+y(10).toFixed(1)+'" class="g"/><path d="'+d+'"/>'+(last?'<circle cx="'+last[0]+'" cy="'+last[1].toFixed(1)+'" r="2.2"/>':'')+'</svg>'}
+var _oh21=ownHTML;ownHTML=function(){var h=_oh21(),O=DATA.ownRank;if(!O||!O.items)return h;
+ return h.replace(/<a class="ownc"([^>]*) title="([^"]*)"><span class="obr">([^<]*)<\/span><span class="onm">([^<]*)<\/span>/g,function(all,a,t,br,nm){var it=O.items.filter(function(x){return x.br===br&&x.nm===nm})[0];if(!it)return all;
+  var best=Math.min.apply(null,it.r.filter(function(v){return v!=null})),days=it.r.filter(function(v){return v!=null}).length;
+  return '<a class="ownc"'+a+' title="'+t+' · 최근 '+O.dates.length+'일 중 '+days+'일 TOP100 · 최고 '+best+'위 (그래프 = 그날 가장 높은 순위, 위로 갈수록 상위, 점선 = 10위)"><span class="obr">'+br+'</span><span class="onm">'+nm+'</span><span class="osp">'+spark(it.r)+'<i>'+O.dates.length+'일 최고 '+best+'위</i></span>'})};
+OWNP.then(function(){LOAD.then(function(){var c=$('#hComp');if(c&&DATA.rank&&cur&&cur.id==='home')c.innerHTML=compHTML()})});
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
