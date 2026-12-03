@@ -170,9 +170,9 @@ function ninHTML(cnt){return '<span class="ninc"><b>의류 기준</b><span class
 var RKO={real:false,allg:false};try{var _ro=JSON.parse(localStorage.getItem('rkOpt')||'{}');RKO.real=!!_ro.real;RKO.allg=!!_ro.allg}catch(e){}
 function rkoSave(){try{localStorage.setItem('rkOpt',JSON.stringify(RKO))}catch(e){}}
 function rkoKeep(brand,name){return RKO.real||!ncat(brand,name)}
-function rkOptHTML(hid,plat){var n=0;for(var k in (hid||{}))n+=hid[k];var dis=plat&&plat!=='무신사'&&plat!=='전체';
+function rkOptHTML(hid,plat){var n=0;for(var k in (hid||{}))n+=hid[k];var ms=!plat||plat==='무신사'||plat==='전체';
  return '<span class="rko"><label title="체크 안 하면 의류만 (홈웨어·잠옷·신발·가방·잡화·키즈·속옷 숨김)"><input type="checkbox" data-rko="real"'+(RKO.real?' checked':'')+'> 실제 랭킹<i>'+(RKO.real?' 전 카테고리':(n?' '+n+'개 숨김':''))+'</i></label>'
-  +'<label class="'+(dis?'dis':'')+'" title="'+(dis?'29CM·W컨셉은 여성 랭킹만 수집 중 — 무신사만 돼요':'무신사 남녀 전체 랭킹')+'"><input type="checkbox" data-rko="allg"'+(RKO.allg?' checked':'')+(dis?' disabled':'')+'> 남성 포함 전체<i> 무신사</i></label></span>'}
+  +(ms?'<label title="무신사는 남성 상품이 많아서 기본은 여성만 — 체크하면 남녀 전체 랭킹"><input type="checkbox" data-rko="allg"'+(RKO.allg?' checked':'')+'> 남성 포함 전체<i> 무신사</i></label>':'')+'</span>'}
 function rkLab(plat){return ((RKO.allg&&(plat==='무신사'||plat==='전체'))?(plat==='전체'?'무신사 남녀 · 그 외 여성':'남녀 전체'):'여성')+' · '+(RKO.real?'실제 랭킹':'의류 기준')}
 </script>
 <style id="refadd-css">.tile .ph{position:relative}.refadd{position:absolute;right:8px;bottom:8px;z-index:3;font-size:11px;font-weight:600;background:rgba(255,255,255,.92);color:#111;border:0;border-radius:999px;padding:4px 9px;cursor:pointer;opacity:0;transition:.15s;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}.tile:hover .refadd,.refadd.on{opacity:1}.refadd.on{background:#C08A2E;color:#fff}@media(hover:none){.refadd{opacity:1}}</style>
