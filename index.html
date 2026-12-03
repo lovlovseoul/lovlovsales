@@ -786,6 +786,41 @@ html[data-th]:not(.dark) .hview button.on{background:var(--acc)}
 #hPromo .psec .prw.pfold{display:none}#hPromo .psec.pall .prw.pfold{display:grid}
 .pmore{font-size:11.5px;font-weight:500;color:var(--ink2);padding:6px 10px;margin:2px 0 6px 12px;border-radius:999px;background:var(--card-2)}
 @media(max-width:760px){.hello{flex-wrap:wrap}.hview{order:5;margin-left:0;flex:1 1 100%;overflow-x:auto;scrollbar-width:none}.hview button{padding:5px 12px}}
+/* ---- v24: 글라스 (레퍼런스 — 투명도 + 음영) · 라이트 모드 ---- */
+html:not(.dark){--card-2:rgba(17,17,17,.035);--sh2:0 1px 2px rgba(17,17,17,.04),0 18px 40px -26px rgba(17,17,17,.28)}
+html:not(.dark) .side{background:rgba(255,255,255,.36)!important;border-color:rgba(255,255,255,.78)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(17,17,17,.04),0 24px 50px -30px rgba(17,17,17,.32)!important}
+html:not(.dark) .c:not(.dk){background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 1px 2px rgba(17,17,17,.04),0 18px 40px -26px rgba(17,17,17,.26)}
+html:not(.dark) .frames{background:rgba(247,247,245,.22)}
+/* 선택 상태 = 하얗게 떠 있는 알약 (기본 글라스만 — 색 테마는 각자 색) */
+html:not(.dark):not([data-th]) .mi.on,html:not(.dark):not([data-th]) .tabs button.on,html:not(.dark):not([data-th]) .ptabs button.on,html:not(.dark):not([data-th]) .hview button.on,html:not(.dark):not([data-th]) .chip.on{background:rgba(255,255,255,.95)!important;color:var(--ink)!important;border-color:rgba(17,17,17,.06)!important;box-shadow:0 1px 1px rgba(17,17,17,.06),0 6px 14px -6px rgba(17,17,17,.22),inset 0 0 0 1px rgba(17,17,17,.04)!important}
+html:not(.dark):not([data-th]) .mi.on svg.i{color:var(--ink)!important}
+html:not(.dark):not([data-th]) .mi.on .bd{background:#111!important;color:#fff!important}
+html:not(.dark) .tabs,html:not(.dark) .ptabs,html:not(.dark) .hview{background:rgba(17,17,17,.045)!important;border-color:rgba(255,255,255,.6)!important;box-shadow:inset 0 1px 2px rgba(17,17,17,.06)!important}
+html:not(.dark) .ptabs{background:linear-gradient(rgba(250,250,249,.92),rgba(250,250,249,.86))!important;box-shadow:none!important}
+html:not(.dark) .psq input,html:not(.dark) .evf input:focus,html:not(.dark) .edr textarea,html:not(.dark) .evadd input{background:rgba(17,17,17,.03);box-shadow:inset 0 1px 2px rgba(17,17,17,.06)}
+html:not(.dark) .psq input:focus{background:rgba(255,255,255,.9)}
+html:not(.dark) .rail{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 50px -22px rgba(0,0,0,.55)!important}
+html:not(.dark) .drawer,html:not(.dark) .noti,html:not(.dark) .qs{background:rgba(248,248,247,.68)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 50px 110px -40px rgba(17,17,17,.5)!important}
+/* ---- v24: 다크 = 밤 (뒤가 은은하게 비치는 느낌 복구, 글씨는 읽히게) ---- */
+html.dark .frames::before{background:radial-gradient(560px 400px at 90% 4%,rgba(232,220,204,.42),transparent 70%),radial-gradient(500px 460px at 4% 42%,rgba(190,204,222,.3),transparent 70%),radial-gradient(600px 440px at 72% 96%,rgba(222,206,214,.22),transparent 70%)!important}
+html.dark .c:not(.dk){background:rgba(24,24,24,.74)!important;border-color:rgba(255,255,255,.07)!important;backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4)}
+html.dark .tabs,html.dark .chip:not(.on),html.dark .ib-sum>div,html.dark .fold .f,html.dark .mcard{background:rgba(26,26,26,.72)!important}
+/* ---- v24: 공통 카드 · 이번 주 예시 · 어제 행사 · 알림 ---- */
+.hcomt{background:rgba(17,17,17,.75);color:#fff;border-radius:999px;font-size:11px;font-weight:600;padding:4px 10px}
+.wk .ev u{text-decoration:none;font-size:9px;font-weight:600;background:#FCEFD2;color:#7A5200;border-radius:4px;padding:0 3px;margin-right:3px}
+.wk .ev.ex{border-left-style:dashed;opacity:.85}
+.wk .d.today .ev u{background:rgba(252,239,210,.25);color:#FCEFD2}
+html.dark .wk .ev u{background:rgba(224,169,59,.18);color:#E6C27A}
+.bpro{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:11.5px;margin:-4px 0 12px;color:var(--ink2)}
+.bpro .bl{font-weight:600;color:var(--ink)}.bpro .bd,.bpro .bs{color:var(--ink3)}.bpro .bs{margin-left:8px}
+.bpro a{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--card-2);color:var(--ink)}.bpro a i{width:7px;height:7px;border-radius:50%}
+.noti .nsep.n1{color:#A3402B}.noti .it.imp .ic{box-shadow:inset 0 0 0 1.5px #C2410C}
+html.dark .noti .nsep.n1{color:#F09A85}
+@media(max-width:760px){.bpro .bs{margin-left:0}.hcomt{font-size:10px;padding:3px 8px}
+ #hWk{grid-template-columns:repeat(7,132px)!important;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-16px;padding-right:16px}#hWk .d{scroll-snap-align:start;min-height:104px}
+ #hWk .ev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}}
+.throw .tn{display:none}
+@media(max-width:760px){#page .c>.ch{flex-wrap:wrap;row-gap:6px}#page .c>.ch>h2{white-space:nowrap;flex-shrink:0}#page .c>.ch>.more{margin-left:auto}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1462,9 +1497,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204f';
+var NEWSV='1204g';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['promo','세일리스트 검색','프로모션 캘린더 맨 위에서 바로 검색 · 서랍 안에서도 · 한글·영문·콤마 여러 개'],['calendar','일정 상세 · 달 넘기기','일정 누르면 시간·집결·준비사항·메모 · 일정 추가 · ‹ › 로 다음 달 (이 브라우저 저장)'],['home','우리 브랜드 랭킹','홈 경쟁 랭킹 위 \'우리 브랜드 오늘\' + 14일 순위 그래프 · 이번 주 일정도 눌러서 상세'],['seasonref','레퍼런스 · 이번 달 새로 뜬','랭킹 자동 중 이번 달 처음 뜬 상품만 따로'],['ranking','랭킹 보기','남성 포함 체크는 무신사에서만']];
+ var it=[['home','홈 보기 · 공통 카드','오른쪽 위 전체·MD·디자인·물류 — 회사 일정·휴가·결재·공지·프로모션·어제 매출은 모든 팀 공통'],['home','알림 정리','꼭 볼 것(출고 위험·미송·반품 경보·행사 시작/종료) / 참고로 나눔'],['promo','세일리스트 검색','프로모션 캘린더 맨 위 · 폰은 + 버튼에서 바로'],['calendar','일정 상세 · 달 넘기기','일정 누르면 시간·집결·준비사항·메모 · 이번 주에도 휴가·미팅'],['home','글라스 · 테마 시안','기본 = 투명 유리 + 음영, 사이드바 아래에서 색 바꿔보기 · 다크 = 밤']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -1893,6 +1928,44 @@ function promoFold(){var ph=document.querySelector('#hPromo .phm');if(!ph)return
  for(var i=2;i<rows.length;i++)rows[i].classList.add('pfold');s.insertAdjacentHTML('beforeend','<button type="button" class="pmore">'+(rows.length-2)+'개 더 보기</button>')})}
 document.addEventListener('click',function(e){var b=e.target.closest('#hPromo .pmore');if(!b)return;var s=b.closest('.psec');var on=s.classList.toggle('pall');b.textContent=on?'접기':s.querySelectorAll('.pfold').length+'개 더 보기'});
 var _ah23=A.home;A.home=function(){_ah23();skelFill();promoFold();hvBar();LOAD.then(function(){setTimeout(function(){promoFold()},0)})};
+
+// ================= v24 (12/4 국주) — 글라스 기본 · 다크 밤 배경 복구 · 공통 카드 · 알림 중요도 · 어제 행사 표시 =================
+// ---------- 테마 이름: 기본 = 글라스 (레퍼런스: 투명도 + 음영)
+THS[0]=['','글라스','#E9E9E7','투명 유리 + 음영 (기본)'];
+
+// ---------- 홈: 모든 팀이 보는 공통 카드 (회사 일정·휴가·결재·공지·프로모션·어제 매출) — 숨길 수 없음
+var HCOM=['hNews','hBrief','hPromo','t:이번 주','t:결재 대기','t:새 소식'];
+HV.all.o=['hNews','hBrief','hSales','hStock','hPromo','t:이번 주','t:결재 대기','t:새 소식','hRank','hOwn','hComp','t:오늘 운영'];HV.all.h=[];
+HV.md.o=['hNews','hBrief','hSales','hStock','hPromo','t:이번 주','t:결재 대기','t:새 소식','hOwn','hRank','hComp'];HV.md.h=['t:오늘 운영'];
+HV.ds.o=['hNews','hBrief','hPromo','t:이번 주','t:결재 대기','t:새 소식','hComp','hOwn','hRank'];HV.ds.h=['hSales','hStock','t:오늘 운영'];
+HV.lg.o=['hNews','hBrief','t:이번 주','hStock','t:오늘 운영','hPromo','t:결재 대기','t:새 소식'];HV.lg.h=['hSales','hRank','hOwn','hComp'];
+var _hap24=hApply;hApply=function(){if(HLAY.h)HLAY.h=HLAY.h.filter(function(k){return HCOM.indexOf(k)<0});_hap24();
+ var g=$('#page .grid');if(!g)return;[].forEach.call(g.children,function(c){if(HCOM.indexOf(c.dataset.hk)<0)return;c.classList.add('hcom');var b=c.querySelector('.hedt [data-hh]');if(b)b.outerHTML='<span class="hcomt" title="회사 일정·휴가·결재·공지·프로모션·어제 매출은 모든 팀이 봐요">모든 팀 공통</span>'})};
+
+// ---------- 이번 주: 휴가·미팅·촬영·품평(예시)도 같이 — 회사 일정 한눈에
+var _wev24=WEEKEV;WEEKEV=function(iso){var ev=_wev24(iso),y=NOW.getFullYear(),m=NOW.getMonth();
+ if(+iso.slice(0,4)===y&&+iso.slice(5,7)===m+1)CALX.forEach(function(e){if(e[0]===+iso.slice(8,10))ev.push({t:'<u class="exu">예시</u>'+e[1],tt:e[1]+' (예시)',c:e[2]})});return ev};
+var _wk24=wkTag;wkTag=function(){_wk24();document.querySelectorAll('#hWk .ev').forEach(function(e){if(e.querySelector('u.exu')){e.classList.add('ex');e.dataset.t=e.textContent.replace(/^예시/,'').trim()}})};
+
+// ---------- 어제 하루: 그날·비교일(지난주 같은 요일)에 걸린 행사 표시 — 증감 오해 방지
+function promoOn(d,br){return PROMO.filter(function(p){return (p.br||'로브로브')===br&&p.a<=d&&d<=p.b})}
+var _bh24=briefHTML;briefHTML=function(){var h=_bh24();if(!h||!DATA.L)return h;var d=lastDay(DATA.L).d,w=addD(d,-7),a=promoOn(d,'로브로브'),b=promoOn(w,'로브로브');if(!a.length&&!b.length)return h;
+ var nm=function(L){return L.length?L.map(function(p){return '<a href="#" data-promo="'+p.id+'"><i style="background:'+pcol(p)+'"></i>'+p.ch+' '+p.t+'</a>'}).join(''):'<span class="muted">행사 없음</span>'};
+ return h.replace('<div class="brief">','<div class="bpro"><span class="bl">행사</span><span class="bd">'+md(d)+'</span>'+nm(a)+'<span class="bs">비교일 '+md(w)+'</span>'+nm(b)+'</div><div class="brief">')};
+
+// ---------- 알림: 꼭 볼 것 / 참고 로 나눠서
+function nLv(x){var k=x.k||'';return /^(rk|nr|ra|ps|pe|ev)/.test(k)?1:0}
+var _on24=openNoti;openNoti=function(){_on24();var n=$('#noti');if(!n)return;var ls=n.querySelector('.ls');if(!ls)return;var its=[].slice.call(ls.querySelectorAll('.it:not(.ex)'));if(!its.length)return;
+ var imp=[],ref=[];its.forEach(function(el,i){(nLv(NOTI16[i]||{})?imp:ref).push(el)});var sep=ls.querySelector('.nsep');
+ var h1=document.createElement('div');h1.className='nsep n1';h1.textContent='꼭 볼 것 '+imp.length;var h2=document.createElement('div');h2.className='nsep';h2.textContent='참고 '+ref.length;
+ ls.insertBefore(h1,ls.firstChild);imp.forEach(function(e){ls.insertBefore(e,sep||null);e.classList.add('imp')});if(sep){ls.insertBefore(h2,sep);ref.forEach(function(e){ls.insertBefore(e,sep)})}else{ls.appendChild(h2);ref.forEach(function(e){ls.appendChild(e)})}
+ if(!imp.length)h1.remove();if(!ref.length)h2.remove()};
+
+// ---------- 폰 '+' 새로 만들기: 세일리스트 검색 · 일정 추가 바로
+QS.splice(0,0,['promo','search','세일리스트','검색·가격']);
+document.addEventListener('click',function(e){var b=e.target.closest('#qs [data-go]');if(!b)return;var t=b.textContent;
+ if(/세일리스트/.test(t))setTimeout(function(){var i=$('#gsq');if(i){i.scrollIntoView({block:'center'});i.focus()}},450);
+ if(/일정 추가/.test(t))setTimeout(function(){var a=[].slice.call(document.querySelectorAll('#page .btn.pri')).filter(function(x){return /일정 추가/.test(x.textContent)})[0];if(a)a.click()},450)});
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
