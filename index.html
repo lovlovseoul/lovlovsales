@@ -904,6 +904,17 @@ html.dark .ro28.bad{background:rgba(240,120,100,.12)}html.dark .ro28.bad b{color
 html.dark .r29r u{background:rgba(255,255,255,.08)}html.dark .r29r u i{background:#ECECEA}html.dark .r29r u i.bad{background:#F09A85}
 html[data-th]:not(.dark) .r29r u i:not(.bad){background:var(--acc)}
 @media(max-width:760px){.r29k b{font-size:13px}.r29r>div{grid-template-columns:84px minmax(0,1fr) 30px}}
+/* ---- v30 ---- */
+.dl30{display:block;font-size:11px;color:var(--ink2);margin-top:2px}.dl30 b{font-weight:600;color:var(--ink)}.dl30 b.late{color:#A3402B}.dl30 .muted{color:var(--ink3)}
+html.dark .dl30 b.late{color:#F09A85}
+.ro28 .dl30{margin-top:4px;font-size:12px}
+.nr30{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0;padding:10px 12px;border-radius:12px;background:var(--card-2)}
+.nr30 select{border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;font:inherit;font-size:12px;background:var(--card);color:var(--ink)}
+.nr30 .btn{padding:5px 12px;font-size:12px}
+.ro30f{display:flex;gap:6px;margin-top:10px}.ro30f .btn{font-size:11.5px;padding:5px 11px}
+.lt30{grid-template-columns:90px minmax(0,1fr)}.lt30 input{width:80px!important;border:1px solid var(--line-2)!important}
+.dl30 b,.dl30 span,.dl30 .muted{display:inline!important;margin:0!important;font-size:inherit}
+.dl30 b{font-size:11px!important}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1580,9 +1591,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204k';
+var NEWSV='1204l';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['home','리오더 볼 상품','홈 재고 알림 아래 — 시즌 끝까지 부족 예상 큰 순 5개 (판매중단 뺌, 참고용)'],['home','상품 서랍 · 반품','최근 30일 반품 수량·판매 대비·사유·옵션, 사이즈 불만 많으면 알려줌'],['sales','레세터도 판매 추이','상품 서랍에서 레세터 상품도 30일 판매 막대'],['home','상품 서랍 · 리오더 검토','버팀 주수·시즌 끝까지 부족 예상'],['sales','판매·반품에서도 상품 서랍','상품 이름 옆 \'상세\'']];
+ var it=[['home','오더 마감일','리오더 볼 상품에 부족 시작일 · 공장 리드타임 빼서 오더 마감(지나면 빨강) · 리드타임 설정'],['home','판매중단 직접 표시','상품 서랍 아래 \'표시\' (이 브라우저) · 판매중단 목록·복사'],['home','리오더 볼 상품','홈 재고 알림 아래 — 부족 예상 큰 순'],['home','상품 서랍 · 반품','30일 반품·사유·옵션'],['sales','판매·반품에서도 상품 서랍','상품 이름 옆 \'상세\'']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -2185,6 +2196,47 @@ function roHome(){var st=DATA.stock&&DATA.stock.P;if(!st)return '';var L=[];Obje
   +(L.length?'<div class="list">'+L.slice(0,5).map(function(x){var w0=x.w[0];return '<div class="row row28" data-prod="'+esc20(x.n)+'"><div class="t"><b>'+esc20(x.n)+'</b><span>'+esc20(x.b)+' · '+x.w.slice(0,3).map(function(r){return esc20(r.o.c)+(r.o.s&&r.o.s!=='FREE'&&r.o.s!=='ONE SIZE'?'/'+esc20(r.o.s):'')+' −'+r.gap.toLocaleString()}).join(' · ')+(x.w.length>3?' 외 '+(x.w.length-3):'')+'</span></div><span class="pill no">−'+x.g.toLocaleString()+'장</span></div>'}).join('')+'</div>'+(L.length>5?'<div class="sm muted" style="margin-top:6px">외 '+(L.length-5)+'개 상품</div>':''):'<div class="sm muted">시즌 끝까지 부족 예상 없음</div>')}
 var _ah29=A.home;A.home=function(){_ah29();LOAD.then(function(){setTimeout(function(){var g=$('#page .grid');if(!g||$('#hRo'))return;var s=$('#hStock');var host=s&&s.closest('.c')||s;var html='<div class="c s12" id="hRo">'+roHome()+'</div>';if(host)host.insertAdjacentHTML('afterend',html);else g.insertAdjacentHTML('beforeend',html);try{hApply()}catch(e){}},80)})};
 ['all','md'].forEach(function(k){var o=HV[k].o,i=o.indexOf('hStock');if(o.indexOf('hRo')<0)o.splice(i+1,0,'hRo')});HV.lg.o.splice(HV.lg.o.indexOf('hStock')+1,0,'hRo');HV.ds.h.push('hRo');
+
+// ================= v30 (12/4 국주) — 판매중단 직접 표시 · 오더 마감일(리드타임) =================
+// ---------- 판매중단·리오더 없음: 확정 목록(NORO) + 이 브라우저에서 표시한 것(pbNoro)
+var NOROL=lsGet('pbNoro',[]);
+function noroAll(){return NORO.map(function(x){return [x[0],x[1]||'',x[2]||'',1]}).concat(NOROL.map(function(x){return [x[0],x[1]||'',x[2]||'',0]}))}
+function noro(name,c){var k=nz(name);return noroAll().filter(function(x){return nz(x[0])===k&&(!x[1]||x[1]===c)})[0]||null}
+function noroSave(){lsSet('pbNoro',NOROL)}
+// ---------- 리드타임 (공장별, 일) — 이 브라우저에서 고칠 수 있음
+var LTD={'칸':45,'칸 어패럴':45,'희망사':21,'리도어':21,'유림':null,'사입':null,'중국 사입':null},LT=Object.assign({},LTD,lsGet('pbLT',{}));
+function factOf(st){var c={};(st.o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.f)c[x.f]=(c[x.f]||0)+1})});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0];return k||''}
+// 옵션별 '부족 시작일' — 지금 가용 + 입고(도착일에) − 평시 하루 판매 누적이 0 밑으로 가는 첫날
+function runOut(o,dv,end){if(dv<=0.05)return null;var have=o.av,ins=(o.in||[]).filter(function(x){return x.eta>=TODAY}).slice().sort(function(a,b){return a.eta<b.eta?-1:1}),d=TODAY;
+ if(have<0&&!ins.length)return TODAY;for(var i=0;i<400&&d<=end;i++){ins.forEach(function(x){if(x.eta===d)have+=x.q||0});have-=dv;if(have<0)return d;d=addD(d,1)}return null}
+function deadline(name){var st=DATA.stock.P[name],r=roCalc(name);if(!r)return null;var f=factOf(st),lt=f?LT[f]:null,first=null,fo=null;
+ r.rows.forEach(function(x){if(x.gap<=0)return;var ro=runOut(x.o,x.dv,r.se[0]);if(ro&&(!first||ro<first)){first=ro;fo=x.o}});if(!first)return null;
+ return {ro:first,o:fo,f:f,lt:lt,dl:lt!=null?addD(first,-lt):null,late:lt!=null&&addD(first,-lt)<TODAY}}
+function dlTxt(D){if(!D)return '';var s='부족 시작 '+md(D.ro)+(D.ro===TODAY?'(지금 미송)':'');if(D.lt==null)return s+' · '+(D.f?D.f+' 리드타임 미등록':'공장 미등록');
+ return s+' · 오더 마감 '+(D.late?'<b class="late">지남 ('+md(D.dl)+')</b>':'<b>'+md(D.dl)+'</b>')+' <span class="muted">('+D.f+' '+D.lt+'일)</span>'}
+// ---------- 상품 서랍: 판매중단 표시 버튼 · 오더 마감
+var _op30=openProd;openProd=function(name){_op30(name);var dr=$('#prdr');if(!dr)return;var b=dr.querySelector('.bd'),st=DATA.stock.P[name];
+ var fixed=NORO.filter(function(x){return nz(x[0])===nz(name)}),loc=NOROL.filter(function(x){return nz(x[0])===nz(name)});
+ if(loc.length&&!fixed.length){var ro=$('#ro28');var note='<div class="ro28 off"><b>판매중단 · 추가 리오더 없음'+(loc[0][1]?' ('+loc.map(function(x){return x[1]}).join(', ')+')':'')+'</b><span>이 브라우저에서 표시함 · 모두에게 반영하려면 목록 복사해서 Claude에게</span></div>';if(ro)ro.insertAdjacentHTML('afterbegin',note);else b.insertAdjacentHTML('afterbegin',note)}
+ var D=deadline(name),ro2=$('#ro28');if(D&&ro2){var h=ro2.querySelector('.ro28.bad');if(h)h.insertAdjacentHTML('beforeend','<span class="dl30">'+dlTxt(D)+'</span>')}
+ var cols=[''].concat((st.o||[]).map(function(o){return o.c}).filter(function(c,i,a){return a.indexOf(c)===i}));
+ var box='<div class="nr30"><span class="sm muted">판매중단·추가 리오더 없음</span>'+(fixed.length?'<span class="pill">확정 목록 (바꾸려면 말해줘)</span>':'<select id="nr30c">'+cols.map(function(c){return '<option value="'+esc20(c)+'">'+(c?esc20(c)+'만':'상품 전체')+'</option>'}).join('')+'</select><button type="button" class="btn" data-nr30="add">표시</button>'+(loc.length?'<button type="button" class="btn" data-nr30="del">해제</button>':''))+'</div>';
+ var pf=b.querySelector('.pfoot');if(pf)pf.insertAdjacentHTML('beforebegin',box);
+ dr.dataset.prod=name};
+document.addEventListener('click',function(e){var x=e.target.closest('[data-nr30]');if(!x)return;e.stopPropagation();var dr=$('#prdr'),name=dr&&dr.dataset.prod;if(!name)return;
+ if(x.dataset.nr30==='add'){var c=($('#nr30c')||{}).value||'';NOROL=NOROL.filter(function(y){return !(nz(y[0])===nz(name)&&(y[1]||'')===c)});NOROL.push([name,c,'이 브라우저 '+md(TODAY)])}else{NOROL=NOROL.filter(function(y){return nz(y[0])!==nz(name)})}
+ noroSave();openProd(name);roRefresh()},true);
+// ---------- 홈 리오더 볼 상품: 마감일 · 판매중단 목록 · 리드타임 설정
+function roRefresh(){var c=$('#hRo');if(c)c.innerHTML=roHome()}
+var _rh30=roHome;roHome=function(){var h=_rh30();
+ h=h.replace(/<div class="row row28" data-prod="([^"]*)"><div class="t"><b>([^<]*)<\/b><span>([\s\S]*?)<\/span><\/div>/g,function(all,n,b,sp){var nm=n.replace(/&quot;/g,'"').replace(/&amp;/g,'&');var D=DATA.stock.P[nm]?deadline(nm):null;return '<div class="row row28" data-prod="'+n+'"><div class="t"><b>'+b+'</b><span>'+sp+'</span>'+(D?'<span class="dl30">'+dlTxt(D)+'</span>':'')+'</div>'});
+ var all=noroAll();return h+'<div class="ro30f"><button type="button" class="btn" data-ro30="list">판매중단 목록 '+all.length+'</button><button type="button" class="btn" data-ro30="lt">리드타임 설정</button></div>'};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ro30]');if(!b)return;e.stopPropagation();var k=b.dataset.ro30,dr=$('#prdr');if(!dr){dr=document.createElement('aside');dr.id='prdr';dr.className='drawer pdr prdr';document.body.appendChild(dr)}
+ if(k==='list'){var all=noroAll();dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 class="pdt">판매중단 · 추가 리오더 없음</h2><div class="sm muted">리오더 계산(홈 카드·상품 서랍)에서 빠짐</div></div><div class="bd"><div class="list">'+all.map(function(x){return '<div class="row"><div class="t"><b'+(DATA.stock.P[x[0]]?' data-prod="'+esc20(x[0])+'" class="prodl"':'')+'>'+esc20(x[0])+'</b><span>'+(x[1]?esc20(x[1])+'만':'상품 전체')+(x[2]?' · '+esc20(x[2]):'')+'</span></div><span class="pill">'+(x[3]?'확정 12/3':'이 브라우저')+'</span></div>'}).join('')+'</div><div class="pfoot"><button class="btn" type="button" data-ro30="copy">목록 복사</button> <span class="sm muted">상품 서랍 아래 \'표시\'로 추가 → 모두에게 반영하려면 복사해서 Claude에게 보내줘</span></div></div>'}
+ else if(k==='copy'){var t=noroAll().map(function(x){return x[0]+(x[1]?' '+x[1]:'')}).join('\n');try{navigator.clipboard.writeText('판매중단·추가 리오더 없음\n'+t);b.textContent='복사됨'}catch(er){b.textContent='복사 안 됨'}return}
+ else if(k==='lt'){dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 class="pdt">리드타임 설정</h2><div class="sm muted">공장별 오더 → 물류 입고까지 걸리는 날 · 오더 마감 = 부족 시작일 − 리드타임 · 이 브라우저에 저장</div></div><div class="bd"><dl class="evf lt30">'+Object.keys(LTD).map(function(f){return '<dt>'+f+'</dt><dd><input type="number" min="0" data-lt30="'+esc20(f)+'" value="'+(LT[f]!=null?LT[f]:'')+'" placeholder="모름"> 일'+(LTD[f]!=null?' <span class="sm muted">기본 '+LTD[f]+'</span>':'')+'</dd>'}).join('')+'</dl><div class="pfoot">칸 45일 = 1~1.5개월(보수적으로 1.5개월) · 희망사·리도어 21일 = 쏘베이직 7월 리오더 기준 추정 · 유림·사입·중국 사입은 몰라서 비워둠 — 알려주면 기본값으로 넣을게</div></div>';
+  dr.oninput=function(e){var i=e.target.closest('[data-lt30]');if(!i)return;var v=i.value===''?null:+i.value;LT[i.dataset.lt30]=v;var o=lsGet('pbLT',{});o[i.dataset.lt30]=v;lsSet('pbLT',o);roRefresh()}}
+ dr.onclick=function(e){if(e.target.closest('.x'))dr.classList.remove('on')};requestAnimationFrame(function(){dr.classList.add('on')})},true);
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
