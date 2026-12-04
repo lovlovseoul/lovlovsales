@@ -894,6 +894,16 @@ html.dark .throw button i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 html.dark .ro28.bad{background:rgba(240,120,100,.12)}html.dark .ro28.bad b{color:#F09A85}html.dark .ro28.ok{background:rgba(124,197,154,.1)}html.dark .ro28.ok b{color:#7CC59A}
 .row28{cursor:pointer;border-radius:10px;transition:background .15s}.row28:hover{background:rgba(17,17,17,.03)}html.dark .row28:hover{background:rgba(255,255,255,.04)}
 .in28{font-style:normal;color:#16803D;font-weight:500}.in28.no{color:var(--ink3);font-weight:400}html.dark .in28{color:#7CC59A}html.dark .in28.no{color:var(--ink3)}
+/* ---- v29 ---- */
+.ro28.off{background:rgba(17,17,17,.05)}.ro28.off b{color:var(--ink2)}html.dark .ro28.off{background:rgba(255,255,255,.06)}
+.r29k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.r29k>div{background:var(--card-2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}.r29k b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r29k span{font-size:10.5px;color:var(--ink3)}
+.r29r{display:flex;flex-direction:column;gap:5px}.r29r>div{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;align-items:center;gap:8px;font-size:12px}
+.r29r u{display:block;height:7px;border-radius:4px;background:rgba(17,17,17,.06);overflow:hidden}.r29r u i{display:block;height:100%;background:#111;border-radius:4px}.r29r u i.bad{background:#C2410C}
+.r29r b{text-align:right;font-weight:600}
+html.dark .r29r u{background:rgba(255,255,255,.08)}html.dark .r29r u i{background:#ECECEA}html.dark .r29r u i.bad{background:#F09A85}
+html[data-th]:not(.dark) .r29r u i:not(.bad){background:var(--acc)}
+@media(max-width:760px){.r29k b{font-size:13px}.r29r>div{grid-template-columns:84px minmax(0,1fr) 30px}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1570,9 +1580,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204j';
+var NEWSV='1204k';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['home','상품 서랍 · 리오더 검토','버팀 주수·시즌 끝(겨울 아우터 1/15)까지 부족 예상 · 이미 넣은 오더 반영'],['sales','판매·반품에서도 상품 서랍','상품 이름 옆 \'상세\' 누르면 판매·재고·예발·행사 한 번에'],['home','재고 알림 줄','누르면 상품 서랍 · 다음 입고일 같이'],['home','상품 상세 · ⌘K 상품 찾기','점선 밑줄 상품 이름 누르기'],['sales','폰에서 표 → 카드','판매·반품·예약발송·상품등록']];
+ var it=[['home','리오더 볼 상품','홈 재고 알림 아래 — 시즌 끝까지 부족 예상 큰 순 5개 (판매중단 뺌, 참고용)'],['home','상품 서랍 · 반품','최근 30일 반품 수량·판매 대비·사유·옵션, 사이즈 불만 많으면 알려줌'],['sales','레세터도 판매 추이','상품 서랍에서 레세터 상품도 30일 판매 막대'],['home','상품 서랍 · 리오더 검토','버팀 주수·시즌 끝까지 부족 예상'],['sales','판매·반품에서도 상품 서랍','상품 이름 옆 \'상세\'']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -2142,6 +2152,39 @@ var _ah28=A.home;A.home=function(){_ah28();LOAD.then(function(){setTimeout(stock
 // 페이지 옮기면 상품 서랍 닫기
 window.addEventListener('hashchange',function(){var d=$('#prdr');if(d)d.classList.remove('on')});
 var _go28=go;go=function(id){if(!(typeof id==='string'&&id.indexOf('pd:')===0)){var d=$('#prdr');if(d)d.classList.remove('on')}return _go28.apply(this,arguments)};
+
+// ================= v29 (12/4 국주) — 레세터 판매 추이 · 반품 · 리오더 볼 상품 =================
+// 판매중단·추가 리오더 없음 (국주 12/3) — 리오더 계산에서 뺌
+var NORO=[['딥 후드 퍼 파카','KHAKI'],['갱스부르 베스트'],['프렌치 데일리 후디'],['무스탕 트러커 햇'],['소프트 스트럭처 팬츠'],['러블리 샤 스커트'],['소프트 히트 레깅스'],['마이 애티튜드 하프 슬리브 탑'],['트위스트 실루엣 롱 티','','봄·여름에 리오더할 듯'],['미드웨이 립 탱크','BLACK','봄에 오더 예정']];
+function noro(name,c){var k=nz(name);return NORO.filter(function(x){return nz(x[0])===k&&(!x[1]||x[1]===c)})[0]||null}
+// 리오더 계산(옵션별) — 상품 서랍·홈 카드 공용
+function roCalc(name){var st=DATA.stock&&DATA.stock.P[name];if(!st||!st.v7)return null;var se=seasonEnd(name,st),days=Math.max(1,Math.round((new Date(se[0])-new Date(TODAY))/864e5));
+ var rows=(st.o||[]).filter(function(o){return !noro(name,o.c)}).map(function(o){var dv=st.v7*(o.sh||0),inc=(o.in||[]).filter(function(x){return x.eta>=TODAY}).reduce(function(a,x){return a+(x.q||0)},0),have=o.av+inc,need=Math.round(dv*days);return {o:o,dv:dv,have:have,need:need,gap:need-have,wk:dv>0.05?have/(dv*7):null}});
+ return {se:se,days:days,rows:rows,gap:rows.reduce(function(a,r){return a+Math.max(0,r.gap)},0)}}
+// ---------- 상품 서랍: 판매중단 표시 · 레세터 라벨 · 반품
+var _op29=openProd;openProd=function(name){_op29(name);var dr=$('#prdr');if(!dr)return;var st=DATA.stock.P[name],S=salesOf(name),b=dr.querySelector('.bd');
+ if(st&&st.b==='레세터'){var h=dr.querySelector('.ph4 .sm.muted');if(h)h.textContent=h.textContent.replace('로브로브 전 채널','레세터 · 무신사')}
+ var nr=NORO.filter(function(x){return nz(x[0])===nz(name)})[0];if(nr){var ro=$('#ro28');var note='<div class="ro28 off"><b>판매중단 · 추가 리오더 없음'+(nr[1]?' ('+nr[1]+')':'')+'</b><span>국주 12/3'+(nr[2]?' · '+nr[2]:'')+'</span></div>';if(ro)ro.insertAdjacentHTML('afterbegin',note);else b.insertAdjacentHTML('afterbegin',note)}
+ var R=S&&S.ret;var anchor=b.querySelector('#pre27');if(!R||!anchor)return;
+ var tot=0,rs=Object.keys(R.rs).sort(function(a,c){return R.rs[c]-R.rs[a]});rs.forEach(function(k){tot+=R.rs[k]});
+ var size=(R.rs['사이즈불만족']||0)/Math.max(tot,1),bad=((R.rs['상품불량']||0)+(R.rs['상품파손']||0))/Math.max(tot,1),rate=S.q30?R.q/S.q30:null;
+ var flag=[];if(size>=.4)flag.push('사이즈 불만 '+Math.round(size*100)+'% — 상세 사이즈 안내·실측 다시 보기');if(bad>=.05)flag.push('불량·파손 '+Math.round(bad*100)+'% — 검수 확인');
+ var op=Object.keys(R.op).sort(function(a,c){return R.op[c]-R.op[a]}).slice(0,4);
+ anchor.insertAdjacentHTML('beforebegin','<div id="ret29"><h4 class="ph4">반품 <span class="sm muted">최근 30일 완료 기준 · 판매보다 7~14일 늦게 들어와서 같은 기간 판매와 딱 맞진 않음</span></h4>'
+  +'<div class="r29k"><div><b>'+R.q.toLocaleString()+'장</b><span>'+fm(R.a)+'</span></div><div><b>'+(rate!=null?Math.round(rate*100)+'%':'—')+'</b><span>30일 판매 대비</span></div><div><b>'+Object.keys(R.ch).sort(function(a,c){return R.ch[c]-R.ch[a]}).map(function(c){return c+' '+R.ch[c]}).slice(0,3).join(' · ')+'</b><span>채널</span></div></div>'
+  +'<div class="r29r">'+rs.slice(0,5).map(function(k){var p=R.rs[k]/tot;return '<div><span>'+esc20(k)+'</span><u><i style="width:'+Math.round(p*100)+'%"'+(/불량|파손/.test(k)?' class="bad"':'')+'></i></u><b>'+R.rs[k]+'</b></div>'}).join('')+'</div>'
+  +(op.length?'<div class="sm muted" style="margin-top:6px">많이 돌아온 옵션: '+op.map(function(k){return esc20(k)+' '+R.op[k]}).join(' · ')+'</div>':'')
+  +(flag.length?'<div class="ro28 bad" style="margin-top:8px"><b>'+flag.join('<br>')+'</b></div>':'')+'</div>')};
+// 리오더 검토 표도 판매중단 옵션 빼기 (v28 reorderHTML 은 옵션 전체 — 판매중단 옵션은 줄에서 제외)
+var _rh29=reorderHTML;reorderHTML=function(name){var st=DATA.stock&&DATA.stock.P[name];if(!st)return '';var keep=st.o;st.o=(st.o||[]).filter(function(o){return !noro(name,o.c)});try{return _rh29(name)}finally{st.o=keep}};
+// ---------- 홈: 리오더 볼 상품 (부족 예상 큰 순 5개)
+function roHome(){var st=DATA.stock&&DATA.stock.P;if(!st)return '';var L=[];Object.keys(st).forEach(function(n){var r=roCalc(n);if(!r||r.gap<=0)return;var w=r.rows.filter(function(x){return x.gap>0}).sort(function(a,b){return b.gap-a.gap});L.push({n:n,b:st[n].b,g:r.gap,w:w,se:r.se})});
+ L.sort(function(a,b){return b.g-a.g});
+ return '<div class="ch"><h2>리오더 볼 상품</h2><span class="pill" title="재고 '+(DATA.stock.asof||'')+'">부족 예상 큰 순</span><a class="more" href="#inbound">입고 일정 '+ic('arrow')+'</a></div>'
+  +'<div class="sm muted" style="margin:-4px 0 10px">참고용 자동 계산 — 평시 판매 속도 × 시즌 끝(겨울 아우터 1/15, 나머지 4주)까지 필요 − (가용 + 이미 넣은 오더) · 행사 물량·중국 사입 보드 미반영 · 판매중단 상품 뺌</div>'
+  +(L.length?'<div class="list">'+L.slice(0,5).map(function(x){var w0=x.w[0];return '<div class="row row28" data-prod="'+esc20(x.n)+'"><div class="t"><b>'+esc20(x.n)+'</b><span>'+esc20(x.b)+' · '+x.w.slice(0,3).map(function(r){return esc20(r.o.c)+(r.o.s&&r.o.s!=='FREE'&&r.o.s!=='ONE SIZE'?'/'+esc20(r.o.s):'')+' −'+r.gap.toLocaleString()}).join(' · ')+(x.w.length>3?' 외 '+(x.w.length-3):'')+'</span></div><span class="pill no">−'+x.g.toLocaleString()+'장</span></div>'}).join('')+'</div>'+(L.length>5?'<div class="sm muted" style="margin-top:6px">외 '+(L.length-5)+'개 상품</div>':''):'<div class="sm muted">시즌 끝까지 부족 예상 없음</div>')}
+var _ah29=A.home;A.home=function(){_ah29();LOAD.then(function(){setTimeout(function(){var g=$('#page .grid');if(!g||$('#hRo'))return;var s=$('#hStock');var host=s&&s.closest('.c')||s;var html='<div class="c s12" id="hRo">'+roHome()+'</div>';if(host)host.insertAdjacentHTML('afterend',html);else g.insertAdjacentHTML('beforeend',html);try{hApply()}catch(e){}},80)})};
+['all','md'].forEach(function(k){var o=HV[k].o,i=o.indexOf('hStock');if(o.indexOf('hRo')<0)o.splice(i+1,0,'hRo')});HV.lg.o.splice(HV.lg.o.indexOf('hStock')+1,0,'hRo');HV.ds.h.push('hRo');
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
