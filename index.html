@@ -868,6 +868,25 @@ html[data-th="d"]:not(.dark) .throw button.on,html[data-th="e"]:not(.dark) .thro
 html[data-th]:not(.dark) .mi .bd{background:rgba(17,17,17,.06)!important;color:var(--ink2)!important}
 html[data-th]:not(.dark):not([data-th="d"]) .mi.on .bd{background:rgba(255,255,255,.22)!important;color:#fff!important}
 html[data-th]:not(.dark) #calLeg .chip.on{background:rgba(255,255,255,.95)!important;color:var(--ink)!important;border-color:rgba(17,17,17,.06)!important}
+/* ---- v27: 상품 상세 서랍 ---- */
+.prodl{cursor:pointer;text-decoration:underline dotted rgba(17,17,17,.28);text-underline-offset:3px}
+.prodl:hover{text-decoration-color:currentColor}
+html.dark .prodl{text-decoration-color:rgba(255,255,255,.3)}
+.prdr .pk .v small{font-size:12px;font-weight:500;color:var(--ink3);margin-left:2px}.prdr .pk .v small.dn{color:var(--dn)}
+.p27{height:96px}.p27 .bc i{width:70%!important;max-width:14px!important}
+.chr{display:flex;flex-direction:column;gap:6px;margin:0 0 6px}
+.cr{display:grid;grid-template-columns:88px 64px 64px minmax(0,1fr);align-items:center;gap:8px;font-size:12px}
+.cr span{display:flex;align-items:center;gap:6px}.cr span i{width:7px;height:7px;border-radius:50%}
+.cr b{font-weight:600;text-align:right}.cr em{font-style:normal;color:var(--ink3);text-align:right;font-size:11px}
+.cr u{display:block;height:6px;border-radius:3px;opacity:.85;min-width:2px}
+.stbl td.dn{color:var(--dn);font-weight:600}
+.pp27{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border-radius:12px;background:var(--card-2);margin-bottom:6px;color:var(--ink)}
+.pp27 i{width:8px;height:8px;border-radius:50%}.pp27 b{font-weight:600;font-size:13px}
+.rk27{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink2)}.rk27 b{color:var(--ink)}
+.pre27{margin-bottom:8px}.op.na{opacity:.6}
+.kgrp{font-size:10.5px;color:var(--ink3);padding:10px 12px 4px;font-weight:600;letter-spacing:.02em}
+@media(max-width:760px){.cr{grid-template-columns:76px 54px 1fr;}.cr u{grid-column:1/-1}.prdr .pfoot .btn{margin-bottom:6px}}
+html.dark .throw button i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1544,9 +1563,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204h';
+var NEWSV='1204i';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['sales','사이트 전체 글라스 · 숫자','판매·반품·랭킹·레퍼런스까지 같은 유리 디자인 · K/M 대신 만·억 (표·가격은 원)'],['home','내 팀 · 최근 본 메뉴','사이드바 맨 위에서 팀 고르면 홈이 그 팀 보기로 · 최근 본 메뉴 3개'],['home','홈 공통 카드','회사 일정·휴가·결재·공지·프로모션·어제 매출은 모든 팀이 봐요'],['home','알림 정리','꼭 볼 것 / 참고로 나눔'],['promo','세일리스트 검색','프로모션 캘린더 맨 위 · 폰은 + 버튼']];
+ var it=[['home','상품 상세 서랍','점선 밑줄 상품 이름 누르면 판매 30일·채널·옵션 재고·입고·예발·행사·랭킹 한 번에 · ⌘K에서 상품도 찾기'],['sales','폰에서 표 → 카드','판매·반품·예약발송·상품등록 표가 폰에서 옆으로 안 밀리고 카드로'],['home','테마 라벤더 · 초코','사이드바 아래 테마 줄'],['sales','사이트 전체 글라스 · 숫자','K/M 대신 만·억 (표·가격은 원)'],['home','내 팀 · 최근 본 메뉴','사이드바 맨 위에서 팀 고르기']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -2040,6 +2059,56 @@ try{menu()}catch(e){}
 // ================= v26 (12/4 국주) — 테마 추가: 라벤더(#ECE3FF) · 초코 브라운(#432414) =================
 THS.push(['d','라벤더','#ECE3FF','연보라 유리 + 깊은 보라 글씨'],['e','초코 브라운','#432414','초코 브라운 + 크림']);
 (function(){var r=$('#thRow');if(r){r.remove();thRow()}})();
+
+// ================= v27 (12/4 국주) — 상품 상세 서랍 · 빠른 이동에서 상품 찾기 =================
+DATA.prod=null;var PRODP=fetch('prod.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){DATA.prod=j}).catch(function(){});
+var PREP=null;function preP(){if(!PREP)PREP=fetch('preorder.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){DATA.pre=j}).catch(function(){});return PREP}
+var PCHN={wconcept:'W컨셉','29cm':'29CM',musinsa:'무신사',zigzag:'지그재그',lotteon:'롯데온',ssf:'SSF',queenit:'퀸잇',own:'자사몰'};
+function prodNames(){return DATA.stock&&DATA.stock.P?Object.keys(DATA.stock.P):[]}
+var PNZ=null;function pnz(){if(PNZ)return PNZ;var m={},L=[];prodNames().forEach(function(n){var k=nz(n);if(k.length>=3){m[k]=n;L.push(k)}});L.sort(function(a,b){return b.length-a.length});PNZ={m:m,L:L};return PNZ}
+function prodFind(t){var Z=pnz(),k=nz(t);if(!k||k.length<3)return null;if(Z.m[k])return Z.m[k];for(var i=0;i<Z.L.length;i++){if(k.indexOf(Z.L[i])===0&&Z.L[i].length>=5)return Z.m[Z.L[i]]}return null}
+function salesOf(n){var J=DATA.prod;if(!J)return null;if(J.P[n])return J.P[n];var k=nz(n);for(var x in J.P)if(nz(x)===k)return J.P[x];return null}
+function bars27(d,days){var mx=Math.max.apply(null,d.concat([1]));return '<div class="pbars p27">'+d.map(function(v,i){return '<div class="bc" style="width:'+(100/d.length)+'%" title="'+md(days[i])+' · '+v+'장"><i style="height:'+Math.max(v?3:0,Math.round(v/mx*100))+'%"></i>'+(i%5===4||i===d.length-1?'<span>'+md(days[i])+'</span>':'')+'</div>'}).join('')+'</div>'}
+function openProd(name){var st=DATA.stock&&DATA.stock.P[name];if(!st)return;var S=salesOf(name),J=DATA.prod,les=st.b==='레세터';
+ var dr=$('#prdr');if(!dr){dr=document.createElement('aside');dr.id='prdr';dr.className='drawer pdr prdr';dr.setAttribute('role','dialog');document.body.appendChild(dr)}
+ ['#pdr','#edr'].forEach(function(s){var x=$(s);if(x)x.classList.remove('on')});
+ var O=st.o||[],av=0,sj=0,nxt=null;O.forEach(function(o){if(o.av>0)av+=o.av;sj+=o.sj||0;(o.in||[]).forEach(function(x){if(x.eta&&x.eta>=TODAY&&(!nxt||x.eta<nxt.eta))nxt={eta:x.eta,q:0};});});
+ if(nxt)O.forEach(function(o){(o.in||[]).forEach(function(x){if(x.eta===nxt.eta)nxt.q+=x.q||0})});
+ var v7=st.v7||0;
+ var kp='<div class="pk"><div class="k"><div class="l">최근 7일</div><div class="v">'+(S?S.q7.toLocaleString()+'<small>장</small>':'—')+'</div><div class="s">'+(S?fm(S.a7):(les?'레세터 판매는 레세터 페이지':'판매 없음'))+'</div></div>'
+  +'<div class="k"><div class="l">최근 30일</div><div class="v">'+(S?S.q30.toLocaleString()+'<small>장</small>':'—')+'</div><div class="s">'+(S?fm(S.a30):'')+'</div></div>'
+  +'<div class="k"><div class="l">가용 · 미송</div><div class="v">'+av.toLocaleString()+(sj?'<small class="dn"> · 미송 '+sj.toLocaleString()+'</small>':'')+'</div><div class="s">하루 '+(v7?v7.toFixed(1):'0')+'장 팔림 (평시)</div></div>'
+  +'<div class="k"><div class="l">다음 입고</div><div class="v">'+(nxt?md(nxt.eta):'—')+'</div><div class="s">'+(nxt?nxt.q.toLocaleString()+'장':'예정 없음')+'</div></div></div>';
+ var sales=S?'<h4 class="ph4">최근 30일 판매 <span class="sm muted">'+md(J.days[0])+'–'+md(J.days[J.days.length-1])+' · 로브로브 전 채널</span></h4>'+bars27(S.d,J.days)
+  +'<div class="chr">'+Object.keys(S.ch).sort(function(a,b){return S.ch[b][0]-S.ch[a][0]}).map(function(c){var q=S.ch[c][0];return '<div class="cr"><span><i style="background:'+(PCH[c]||'#999')+'"></i>'+c+'</span><b>'+q.toLocaleString()+'장</b><em>'+fm(S.ch[c][1])+'</em><u style="width:'+Math.round(q/S.q30*100)+'%;background:'+(PCH[c]||'#999')+'"></u></div>'}).join('')+'</div>':'';
+ var col=S?S.col:{};
+ var opt='<h4 class="ph4">옵션별 재고 <span class="sm muted">재고 '+md((DATA.stock.asof||'').slice(0,10))+' '+(DATA.stock.asof||'').slice(11,16)+(DATA.stock.salesTo?' · '+md(DATA.stock.salesTo)+' 판매까지 차감':'')+'</span></h4><div class="tblw"><table class="stbl sale"><tr><th>옵션</th><th class="r">30일 판매</th><th class="r">가용</th><th class="r">미송</th><th>입고 예정</th><th class="r">버팀</th></tr>'
+  +O.map(function(o){var dv=v7*(o.sh||0),cov=o.av>0&&dv>0.05?Math.floor(o.av/dv):null,cq=col[o.c];return '<tr><td><b style="font-weight:500">'+esc20(o.c)+'</b>'+(o.s&&o.s!=='FREE'&&o.s!=='ONE SIZE'?' <span class="sm muted">'+esc20(o.s)+'</span>':'')+'</td><td class="r" data-l="30일">'+(cq!=null?cq.toLocaleString():'—')+'</td><td class="r'+(o.av<=0?' dn':'')+'" data-l="가용">'+o.av.toLocaleString()+'</td><td class="r'+(o.sj?' dn':'')+'" data-l="미송">'+(o.sj?o.sj.toLocaleString():'—')+'</td><td class="sm" data-l="입고">'+((o.in||[]).filter(function(x){return x.eta>=TODAY}).map(function(x){return md(x.eta)+' '+x.q}).join(' · ')||'—')+'</td><td class="r'+(cov!=null&&cov<7?' dn':'')+'" data-l="버팀">'+(cov!=null?(cov>99?'99일+':cov+'일'):(o.sj?'미송':'—'))+'</td></tr>'}).join('')+'</table></div>';
+ var pro=PROMO.filter(function(p){return (p.items||[]).some(function(x){return nz(x)===nz(name)})||(p.sale&&p.sale.rows.some(function(r){return nz(r.n)===nz(name)}))});
+ var proH=pro.length?'<h4 class="ph4">들어간 행사</h4>'+pro.map(function(p){var r=p.sale&&p.sale.rows.filter(function(r){return nz(r.n)===nz(name)})[0];return '<a href="#" class="pp27" data-promo="'+p.id+'"><i style="background:'+pcol(p)+'"></i><b>'+esc20(pname(p))+'</b><span class="sm muted">'+md(p.a)+'–'+md(p.b)+'</span>'+(r?'<span class="pc dn">특가 '+pnum(r.sp)+' '+r.sdc+'%</span>':'<span class="sm muted">메인 상품</span>')+'</a>'}).join(''):'';
+ var rk=DATA.ownRank&&DATA.ownRank.items.filter(function(x){return nz(x.nm)===nz(name)||nz(x.nm).indexOf(nz(name))===0})[0];
+ var rkH=rk?'<h4 class="ph4">랭킹 <span class="sm muted">최근 '+DATA.ownRank.dates.length+'일 · 그날 가장 높은 순위</span></h4><div class="rk27">'+spark21(rk.r)+'<span>최고 <b>'+Math.min.apply(null,rk.r.filter(function(v){return v!=null}))+'위</b> · 오늘 '+(rk.r[rk.r.length-1]!=null?rk.r[rk.r.length-1]+'위 ('+esc20(rkLabel(rk.k[rk.k.length-1]))+')':'TOP100 밖')+'</span></div>':'';
+ dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pill">'+esc20(st.b||'')+'</span>'+(st.tag?'<span class="pill">'+esc20(st.tag)+'</span>':'')+'</div><h2 class="pdt">'+esc20(name)+'</h2><div class="sm muted">'+esc20(st.en||'')+'</div></div>'
+  +'<div class="bd">'+kp+sales+opt+'<div id="pre27"></div>'+proH+rkH
+  +'<div class="pfoot"><button class="btn" data-go="'+(les?'lessetter':'sales')+'">판매 대시보드 '+ic('arrow')+'</button> <button class="btn" data-go="inbound">입고 일정 '+ic('arrow')+'</button> <button class="btn" data-go="preorder">예약발송 현황 '+ic('arrow')+'</button><div style="margin-top:8px">판매 = 판매 대시보드(로브로브, 직원·체험단 제외) · 재고 = 이지어드민 스냅샷 − 이후 판매 · 버팀 = 가용 ÷ (평시 하루 판매 × 옵션 비중)</div></div></div>';
+ requestAnimationFrame(function(){dr.classList.add('on')});
+ dr.onclick=function(e){if(e.target.closest('.x')){dr.classList.remove('on');return}if(e.target.closest('[data-go],[data-promo]'))dr.classList.remove('on')};
+ preP().then(function(){var P=DATA.pre,b=$('#pre27');if(!P||!b)return;var its=(P.items||[]).filter(function(x){return nz(x.name)===nz(name)});if(!its.length)return;
+  b.innerHTML='<h4 class="ph4">예약발송 <span class="sm muted">'+md(P.asof.slice(0,10))+' '+P.asof.slice(11,16)+' 채널 표기</span></h4>'+its.map(function(it){return '<div class="pre27">'+(it.opt?'<div class="sm muted">'+esc20(it.opt)+'</div>':'')+'<div class="ops2">'+Object.keys(it.ch).map(function(c){var x=it.ch[c];return '<span class="op'+(x.s==='rv'?'':' na')+'" title="'+esc20(x.t||'')+'"><b>'+(PCHN[c]||c)+'</b>'+(x.s==='rv'?'<em>'+md(x.d)+'</em>':'<i>'+(x.s==='na'?'없음':'일반')+'</i>')+'</span>'}).join('')+'</div></div>'}).join('')})}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=$('#prdr');if(d)d.classList.remove('on')}});
+// 이름 누르면 상품 서랍 — 홈·프로모션·입고·서랍 안 상품 이름에 자동으로 붙임
+function prodTag(){if(!DATA.stock)return;var roots=document.querySelectorAll('#page,#pdr,#edr');roots.forEach(function(R){[].forEach.call(R.querySelectorAll('b,span,a,div,td,em,strong'),function(el){if(el.dataset.prod!==undefined||el.children.length>1||el.closest('[data-prod],#prdr,.mtop,.ch h2,h1,h2,.tabs,.chips,.hview,button.chip'))return;if(el.children.length===1&&el.children[0].tagName!=='SMALL')return;var t=(el.textContent||'').trim();if(t.length<4||t.length>60||!/[가-힣]/.test(t.charAt(0)+t.charAt(1)+t.charAt(2)))return;var n=prodFind(t);if(n){el.dataset.prod=n;el.classList.add('prodl')}})})}
+var PTT;new MutationObserver(function(){clearTimeout(PTT);PTT=setTimeout(prodTag,250)}).observe(document.body,{childList:true,subtree:true});LOAD.then(function(){setTimeout(prodTag,300)});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-prod]');if(!el)return;e.preventDefault();e.stopPropagation();var go_=function(){openProd(el.dataset.prod)};if(DATA.prod)go_();else PRODP.then(go_)},true);
+// 빠른 이동(⌘K)에서 상품도 찾기
+var PDL=[];
+drawK=function(){var q=$('#cq').value.replace(/\s/g,'').toLowerCase();res=ALL.filter(function(x){return !q||(x.name+x.sp).replace(/\s/g,'').toLowerCase().indexOf(q)>=0});
+ PDL=[];if(q.length>=2&&DATA.stock){prodNames().forEach(function(n){var st=DATA.stock.P[n];if(PDL.length<8&&(nz(n).indexOf(q)>=0||nz(st.en||'').indexOf(q)>=0))PDL.push(n)})}
+ PDL.forEach(function(n,i){res.push({id:'pd:'+i,name:n,sp:'상품 · '+(DATA.stock.P[n].b||''),icon:'refs',pd:1})});
+ sel=Math.min(sel,Math.max(res.length-1,0));var firstPd=true;
+ $('#cres').innerHTML=res.map(function(x,i){var h=(x.pd&&firstPd?(firstPd=false,'<div class="kgrp">상품 — 누르면 판매·재고·예발·행사</div>'):'');return h+'<button class="'+(i===sel?'sel':'')+'" data-k="'+x.id+'">'+ic(x.icon)+esc20(x.name)+'<span class="sp">'+x.sp+'</span></button>'}).join('')||'<div class="sm muted" style="padding:12px">없어요</div>'};
+var _go27=go;go=function(id){if(typeof id==='string'&&id.indexOf('pd:')===0){var n=PDL[+id.slice(3)];if(n){if(DATA.prod)openProd(n);else PRODP.then(function(){openProd(n)})}return}return _go27.apply(this,arguments)};
+var _ok27=openK;openK=function(){_ok27();var c=$('#cq');if(c)c.placeholder='메뉴·페이지·상품 찾기 (한글·영문)'};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();

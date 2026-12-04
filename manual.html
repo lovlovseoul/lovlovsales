@@ -1238,6 +1238,19 @@ html body tr:hover td{background:rgba(255,255,255,.5)}
 html body thead th,html body th{position:relative}
 html body .side,html body aside,html body nav.toc{background:rgba(255,255,255,.4)!important;backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7)}</style>
 <style id="mfix">
+/* 폰: 넓은 표 → 카드 (12/4) */
+@media(max-width:760px){
+ html body table.mct{display:block;width:100%!important;min-width:0!important;border:0}
+ html body table.mct>tbody,html body table.mct>thead{display:block}
+ html body table.mct tr.mh{display:none}
+ html body table.mct tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;padding:11px 2px;border-bottom:1px solid rgba(17,17,17,.07)}
+ html.dark body table.mct tr{border-bottom-color:rgba(255,255,255,.07)}
+ html body table.mct td{display:block;border:0!important;padding:0!important;text-align:left!important;min-width:0!important;width:auto!important;white-space:normal!important;max-width:none!important}
+ html body table.mct td:first-child,html body table.mct td.mw{grid-column:1/-1}
+ html body table.mct td:first-child{font-weight:600;font-size:13.5px}
+ html body table.mct td[data-l]:not(:first-child):before{content:attr(data-l);display:block;font-size:10px;font-weight:500;opacity:.55;margin-bottom:1px}
+ html body .card:has(table.mct),html body .tblwrap:has(table.mct),html body .tw:has(table.mct){overflow-x:visible!important}
+}
 /* 테마 바탕 (12/4) */
 html[data-th="a"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(255,252,248,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(214,186,160,.5),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(180,83,42,.16),transparent 70%),linear-gradient(160deg,#EFE9E2,#E4DCD3)!important}
 html[data-th="b"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(250,252,255,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(176,190,210,.5),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(30,58,95,.16),transparent 70%),linear-gradient(160deg,#EBEFF4,#DEE3EA)!important}
@@ -1308,6 +1321,9 @@ html.dark .th .rk,html.dark .th .rkt{background:#ECECEA!important;color:#111!imp
 html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!important;color:#111!important}
 </style>
 <script id="dark-js">(function(){var y0=0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(innerWidth<=760){document.body.classList.toggle('mscr',y>260&&y>y0-4)}y0=y},{passive:true});})();(function(){var a=function(){var on=false;try{on=localStorage.getItem('pbDark')==='1';document.documentElement.classList.toggle('dark',on);var th=JSON.parse(localStorage.getItem('pbTheme')||'""');if(th)document.documentElement.setAttribute('data-th',th);else document.documentElement.removeAttribute('data-th')}catch(e){}try{var M=[typeof PCH==='object'?PCH:null,typeof CH_COL==='object'?CH_COL:null];var ch=false;window.__pm=window.__pm||[];M.forEach(function(o,i){if(!o||!o['무신사'])return;if(!window.__pm[i])window.__pm[i]=o['무신사'];var v=on?'#A1A1AA':window.__pm[i];if(o['무신사']!==v){o['무신사']=v;ch=true}});if(ch&&typeof render==='function')render()}catch(e){}};a();window.addEventListener('storage',function(e){if(e.key==='pbDark'||e.key==='pbTheme')a()})})();
+(function(){if(window.__mct)return;window.__mct=1;var T;function run(){if(!window.matchMedia('(max-width:760px)').matches)return;[].forEach.call(document.querySelectorAll('table'),function(t){if(t.classList.contains('mct')||!t.rows||t.rows.length<2||!t.getClientRects().length)return;var hr=null;for(var i=0;i<Math.min(2,t.rows.length);i++){if(t.rows[i].querySelector('th')){hr=t.rows[i];break}}if(!hr)return;var hs=[].map.call(hr.cells,function(c){return c.textContent.trim()});if(hs.length<4||t.scrollWidth<=t.parentElement.clientWidth+4)return;
+ hr.classList.add('mh');[].forEach.call(t.rows,function(r){if(r===hr)return;var j=0;[].forEach.call(r.cells,function(c){var span=c.colSpan||1;if(span===1&&hs[j]!=null){c.setAttribute('data-l',hs[j]);if(/채널별|최다|주요 사유|채널 예약|입고 예정|플랫폼/.test(hs[j])||c.querySelector('svg,.bar,.chs'))c.classList.add('mw')}else c.classList.add('mw');j+=span})});t.classList.add('mct')})}
+new MutationObserver(function(){clearTimeout(T);T=setTimeout(run,200)}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('load',run);window.addEventListener('resize',function(){clearTimeout(T);T=setTimeout(run,200)})})();
 /* 다크 모드 대비 보정 (12/4 국주 "흰 바탕 흰 글씨·검은 바탕 검은 글씨 안 보이게") — 다크일 때만, 글자 대비 1.9 미만이면 바탕이나 글자색을 고침 */
 (function(){if(window.__dkg)return;window.__dkg=1;var MK='data-dkfix',T=0;
 function P(s){var m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;var a=m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);return {r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}}
