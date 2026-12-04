@@ -915,6 +915,10 @@ html.dark .dl30 b.late{color:#F09A85}
 .lt30{grid-template-columns:90px minmax(0,1fr)}.lt30 input{width:80px!important;border:1px solid var(--line-2)!important}
 .dl30 b,.dl30 span,.dl30 .muted{display:inline!important;margin:0!important;font-size:inherit}
 .dl30 b{font-size:11px!important}
+/* ---- v31 ---- */
+.u31{margin:8px 0 4px;padding:9px 12px;border-radius:12px;background:rgba(224,169,59,.1);font-size:12px;line-height:1.6}.u31 b{font-weight:600;color:#7A5200;margin-right:4px}.u31 .muted{color:var(--ink3)}
+html.dark .u31{background:rgba(224,169,59,.12)}html.dark .u31 b{color:#E6C27A}
+.pr31{flex-basis:100%;font-size:12px;color:var(--ink2)}.pr31 em{font-style:normal;font-weight:600}.pr31 em.up{color:var(--up)}.pr31 em.dn{color:var(--dn)}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1591,9 +1595,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204l';
+var NEWSV='1204m';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['home','오더 마감일','리오더 볼 상품에 부족 시작일 · 공장 리드타임 빼서 오더 마감(지나면 빨강) · 리드타임 설정'],['home','판매중단 직접 표시','상품 서랍 아래 \'표시\' (이 브라우저) · 판매중단 목록·복사'],['home','리오더 볼 상품','홈 재고 알림 아래 — 부족 예상 큰 순'],['home','상품 서랍 · 반품','30일 반품·사유·옵션'],['sales','판매·반품에서도 상품 서랍','상품 이름 옆 \'상세\'']];
+ var it=[['inbound','공장 확인 목록 복사','입고 보드 — 날짜 미정·지난 날짜 오더를 공장별로 묶어서 복사'],['home','지난 행사 때 이 상품','상품 서랍 — 행사 기간 판매·하루·평소 대비 배수'],['home','오더 마감 알림','부족 시작일 − 공장 리드타임이 지났거나 7일 안이면 알림'],['home','리오더 계산 보정','입고일 미정 오더도 들어오는 걸로 넣음(이미 넣은 오더는 온다고 봄)'],['home','리오더 볼 상품 · 판매중단 표시','홈 재고 알림 아래']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -2237,6 +2241,42 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-ro30
  else if(k==='lt'){dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 class="pdt">리드타임 설정</h2><div class="sm muted">공장별 오더 → 물류 입고까지 걸리는 날 · 오더 마감 = 부족 시작일 − 리드타임 · 이 브라우저에 저장</div></div><div class="bd"><dl class="evf lt30">'+Object.keys(LTD).map(function(f){return '<dt>'+f+'</dt><dd><input type="number" min="0" data-lt30="'+esc20(f)+'" value="'+(LT[f]!=null?LT[f]:'')+'" placeholder="모름"> 일'+(LTD[f]!=null?' <span class="sm muted">기본 '+LTD[f]+'</span>':'')+'</dd>'}).join('')+'</dl><div class="pfoot">칸 45일 = 1~1.5개월(보수적으로 1.5개월) · 희망사·리도어 21일 = 쏘베이직 7월 리오더 기준 추정 · 유림·사입·중국 사입은 몰라서 비워둠 — 알려주면 기본값으로 넣을게</div></div>';
   dr.oninput=function(e){var i=e.target.closest('[data-lt30]');if(!i)return;var v=i.value===''?null:+i.value;LT[i.dataset.lt30]=v;var o=lsGet('pbLT',{});o[i.dataset.lt30]=v;lsSet('pbLT',o);roRefresh()}}
  dr.onclick=function(e){if(e.target.closest('.x'))dr.classList.remove('on')};requestAnimationFrame(function(){dr.classList.add('on')})},true);
+
+// ================= v31 (12/4 국주) — 입고일 미정 오더도 '온다'고 보고 계산 · 지난 행사 때 이 상품 · 오더 마감 알림 · 입고 확인 목록 복사 =================
+// ---------- 입고 예정 나누기: 날짜 있는 것 / 날짜 미정·지난 날짜(아직 안 들어옴)
+function incOf(o){var d=[],u=[];(o.in||[]).forEach(function(x){if(x.eta&&x.eta>=TODAY&&!x.stale)d.push(x);else u.push(x)});return {d:d,u:u,dq:d.reduce(function(a,x){return a+(x.q||0)},0),uq:u.reduce(function(a,x){return a+(x.q||0)},0)}}
+// 리오더 계산 — 이미 넣은 오더는 날짜 미정이어도 온다고 봄 (국주 규칙)
+function roCalc(name){var st=DATA.stock&&DATA.stock.P[name];if(!st||!st.v7)return null;var se=seasonEnd(name,st),days=Math.max(1,Math.round((new Date(se[0])-new Date(TODAY))/864e5));
+ var rows=(st.o||[]).filter(function(o){return !noro(name,o.c)}).map(function(o){var dv=st.v7*(o.sh||0),I=incOf(o),have=o.av+I.dq+I.uq,need=Math.round(dv*days);return {o:o,dv:dv,I:I,inc:I.dq+I.uq,have:have,need:need,gap:need-have,wk:dv>0.05?have/(dv*7):null}});
+ return {se:se,days:days,rows:rows,gap:rows.reduce(function(a,r){return a+Math.max(0,r.gap)},0)}}
+// 부족 시작일 — 날짜 있는 입고만 날짜에 넣음 (미정은 날짜를 몰라서 빼고, 따로 '입고일 미정' 표시)
+function runOut(o,dv,end){if(dv<=0.05)return null;var have=o.av,ins=incOf(o).d,d=TODAY;
+ for(var i=0;i<400&&d<=end;i++){ins.forEach(function(x){if(x.eta===d)have+=x.q||0});have-=dv;if(have<0)return d;d=addD(d,1)}return null}
+var _dl31=deadline;deadline=function(name){var D=_dl31(name);if(!D)return D;var I=incOf(D.o);D.uq=I.uq;D.u=I.u;return D};
+var _dlt31=dlTxt;dlTxt=function(D){var s=_dlt31(D);if(D&&D.uq)s+=' · <b class="late">입고일 미정 '+D.uq.toLocaleString()+'장</b> <span class="muted">('+D.u.map(function(x){return (x.f||'')+' '+(x.rd||'')+' '+(x.raw||'')}).join(', ')+') — 날짜 받으면 부족 시작일이 늦춰질 수 있음</span>';return s};
+reorderHTML=function(name){var st=DATA.stock&&DATA.stock.P[name];if(!st||!st.v7)return '';var r=roCalc(name);if(!r||!r.rows.length)return '';var rows=r.rows.filter(function(x){return x.dv>0.05||x.o.sj||x.inc});if(!rows.length)return '';
+ var short=rows.filter(function(x){return x.gap>0}),tot=short.reduce(function(a,x){return a+x.gap},0),un=rows.reduce(function(a,x){return a+x.I.uq},0);
+ return '<h4 class="ph4">리오더 검토 <span class="sm muted">참고용 자동 계산 · '+md(r.se[0])+'까지 '+r.days+'일 · '+r.se[1]+'</span></h4>'
+  +'<div class="ro28 '+(short.length?'bad':'ok')+'"><b>'+(short.length?'부족 예상 '+short.length+'개 옵션 · 약 '+tot.toLocaleString()+'장':'이미 넣은 오더까지 합치면 '+md(r.se[0])+'까지 버팀')+'</b><span>평시 하루 '+st.v7.toFixed(1)+'장 (행사 효과 뺀 속도) × 옵션 비중 · 이미 넣은 오더는 입고일 미정이어도 온다고 보고 계산'+(un?' · 그중 입고일 미정 '+un.toLocaleString()+'장':'')+'</span></div>'
+  +'<div class="tblw"><table class="stbl sale"><tr><th>옵션</th><th class="r">하루</th><th class="r">가용+오더</th><th class="r">'+md(r.se[0])+'까지 필요</th><th class="r">차이</th><th class="r">버팀</th></tr>'
+  +rows.map(function(x){return '<tr><td><b style="font-weight:500">'+esc20(x.o.c)+'</b>'+(x.o.s&&x.o.s!=='FREE'&&x.o.s!=='ONE SIZE'?' <span class="sm muted">'+esc20(x.o.s)+'</span>':'')+'</td><td class="r" data-l="하루">'+x.dv.toFixed(1)+'</td><td class="r" data-l="가용+오더">'+x.have.toLocaleString()+(x.inc?'<div class="sm muted">오더 '+x.inc.toLocaleString()+(x.I.uq?' (미정 '+x.I.uq.toLocaleString()+')':'')+'</div>':'')+'</td><td class="r" data-l="필요">'+x.need.toLocaleString()+'</td><td class="r'+(x.gap>0?' dn':'')+'" data-l="차이">'+(x.gap>0?'−'+x.gap.toLocaleString():'+'+(-x.gap).toLocaleString())+'</td><td class="r'+(x.wk!=null&&x.wk<2?' dn':'')+'" data-l="버팀">'+(x.wk!=null?(x.wk>=20?'20주+':x.wk.toFixed(1)+'주'):'—')+'</td></tr>'}).join('')+'</table></div>'
+  +'<div class="sm muted" style="margin-top:6px">다가올 행사 물량은 안 더함 — 리오더 정할 땐 행사 일정·컬러 비중 왜곡(품절·미송)·입고일 미정 여부까지 같이 봐야 해</div>'};
+// ---------- 상품 서랍: 지난 행사 때 이 상품 + 입고일 미정 오더
+var _op31=openProd;openProd=function(name){_op31(name);var dr=$('#prdr');if(!dr)return;var b=dr.querySelector('.bd'),S=salesOf(name),st=DATA.stock.P[name];
+ var U=[];(st.o||[]).forEach(function(o){incOf(o).u.forEach(function(x){U.push([o,x])})});
+ if(U.length){var t=b.querySelector('.tblw');if(t)t.insertAdjacentHTML('afterend','<div class="u31"><b>입고일 미정·지난 오더</b> '+U.map(function(z){return esc20(z[0].c)+(z[0].s&&z[0].s!=='FREE'&&z[0].s!=='ONE SIZE'?'/'+esc20(z[0].s):'')+' '+(z[1].q||0).toLocaleString()+'장 <span class="muted">('+esc20((z[1].f||'')+' '+(z[1].rd||'')+' · '+(z[1].stale?md(z[1].eta)+' 예정이었음':(z[1].raw||'미정')))+')</span>'}).join(' · ')+'<div class="sm muted">리오더 계산엔 들어오는 걸로 넣음 · 공장에 날짜 확인 필요</div></div>')}
+ var pr=S&&S.pr;if(!pr)return;var ids=Object.keys(pr);if(!ids.length)return;var anchor=b.querySelector('#pre27');if(!anchor)return;
+ anchor.insertAdjacentHTML('beforebegin','<div id="pr31"><h4 class="ph4">지난 행사 때 <span class="sm muted">행사 채널·기간 판매 · 평소 = 시작 전 14일 같은 채널 하루 평균</span></h4>'+ids.map(function(id){var p=PROMO.filter(function(q){return q.id===id})[0];if(!p)return '';var x=pr[id],dd=x[0]/Math.max(x[2],1),lift=x[3]>0?dd/x[3]:null;
+  return '<a href="#" class="pp27" data-promo="'+id+'"><i style="background:'+pcol(p)+'"></i><b>'+esc20(pname(p))+'</b><span class="sm muted">'+md(p.a)+'–'+md(p.b)+(x[4]?' · 진행 중':'')+'</span><span class="pr31"><b>'+x[0].toLocaleString()+'장</b> · '+fm(x[1])+' · 하루 '+dd.toFixed(1)+'장'+(lift!=null?' · <em class="'+(lift>=1.5?'up':lift<1?'dn':'')+'">평소 '+lift.toFixed(1)+'배</em>':' · 평소 판매 없음')+'</span></a>'}).join('')+'<div class="sm muted" style="margin-top:4px">프로모션 캘린더에 넣은 행사(11/22~)만 — 예전 행사는 행사 일정이 들어오면 같이 계산돼</div></div>')};
+// ---------- 알림: 오더 마감 지났거나 7일 안
+function nLv(x){var k=x.k||'';return /^(rk|nr|ra|ps|pe|ev|ro)/.test(k)?1:0}
+var _bn31=buildNoti;buildNoti=function(){var N=_bn31();if(!DATA.stock)return N;var L=[];Object.keys(DATA.stock.P).forEach(function(n){var D=deadline(n);if(D&&D.dl&&D.dl<=addD(TODAY,7))L.push([n,D])});
+ L.sort(function(a,b){return a[1].dl<b[1].dl?-1:1});L.slice(0,4).forEach(function(z){var D=z[1];N.unshift({ic:'inout',t:'오더 마감 '+(D.late?'지남':md(D.dl))+' · '+z[0]+' '+D.o.c,s:'부족 시작 '+md(D.ro)+' · '+D.f+' '+D.lt+'일'+(D.uq?' · 입고일 미정 '+D.uq+'장 있음':''),go:'home',k:'ro'+z[0]+D.dl})});return N};
+Promise.all([LOAD]).then(function(){setTimeout(function(){NOTI16=buildNoti();setBadge()},500)});
+// ---------- 입고 보드: 날짜 미정·지난 날짜 → 공장별 확인 목록 복사
+var _ai31=A.inbound;A.inbound=function(){_ai31();var t=setInterval(function(){var bar=document.querySelector('#ibWrap .ib-bar');if(!bar)return;clearInterval(t);if(bar.querySelector('[data-ib31]'))return;bar.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-ib31="1">'+ic('clip')+'공장 확인 목록 복사</button>')},300);setTimeout(function(){clearInterval(t)},8000)};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ib31]');if(!b)return;var G={};Object.keys(DATA.stock.P).forEach(function(n){var st=DATA.stock.P[n];(st.o||[]).forEach(function(o){incOf(o).u.forEach(function(x){var f=x.f||'공장 미등록';(G[f]=G[f]||[]).push('- '+n+' '+o.c+(o.s&&o.s!=='FREE'&&o.s!=='ONE SIZE'?'/'+o.s:'')+' '+(x.q||0)+'장 ('+(x.rd||'')+(x.stale?' · '+md(x.eta)+' 예정이었는데 안 들어옴':' · '+(x.raw||'미정'))+')'+(o.sj?' · 미송 '+o.sj:''))})})});
+ var txt='입고일 확인 필요 ('+md(TODAY)+')\n'+Object.keys(G).map(function(f){return '\n['+f+'] '+G[f].length+'건\n'+G[f].join('\n')}).join('\n');try{navigator.clipboard.writeText(txt);b.lastChild.textContent='복사됨 · '+Object.keys(G).reduce(function(a,f){return a+G[f].length},0)+'건'}catch(er){b.lastChild.textContent='복사 안 됨'}});
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
