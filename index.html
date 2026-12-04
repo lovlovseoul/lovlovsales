@@ -940,6 +940,12 @@ html.dark .dr32 .tx em{background:rgba(255,255,255,.1);color:#ECECEA}html.dark .
 @media(max-width:760px){.dr32{gap:9px;padding:8px 2px;font-size:12.5px}.dr32 .dd{flex-basis:40px}}
 .dr32 .tx b.w{color:#8A5300;font-weight:600}.dr32.warn .dd i{color:#8A5300;font-weight:600}html.dark .dr32 .tx b.w,html.dark .dr32.warn .dd i{color:#E6C27A}
 @media(max-width:760px){html:not(.dark) body .drawer,html:not(.dark) body .noti,html:not(.dark) body .qs{background:rgba(248,248,246,.985)!important}html.dark body .drawer,html.dark body .noti,html.dark body .qs{background:rgba(22,22,22,.985)!important}}
+/* ---- v33 ---- */
+.nx33{margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.035);font-size:12px;line-height:1.55;color:var(--ink2)}.nx33.bad{background:rgba(214,59,47,.07)}.nx33 b{font-weight:600}.nx33 .muted{color:var(--ink3)}
+html.dark .nx33{background:rgba(255,255,255,.05)}html.dark .nx33.bad{background:rgba(214,59,47,.15)}
+.pd33{margin-top:6px;font-size:11.5px;color:var(--ink3);line-height:1.5}
+.prepb .ph2 b.dn{color:var(--dn);font-weight:600}
+@media(max-width:760px){.prept td:nth-child(1),.prept td:nth-child(8){grid-column:1/-1}.prept td:nth-child(7){grid-column:auto}.prept td:nth-child(7):before{content:"행사 예상 ";color:var(--ink3)}.prept td:nth-child(7) .sm{display:none}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1616,9 +1622,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
-var NEWSV='1204n';
+var NEWSV='1204o';
 function newsCard(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
- var it=[['home','이번 주 챙길 것','홈 — 오더 마감 · 예약발송 발송일(입고 여유) · 행사 시작(부족 예상) · 공장 확인 한 줄씩'],['home','다음 행사 때 예상','상품 서랍 — 평소 하루 × 행사 배수 → 행사 채널 예상 장수, 행사 끝까지 버티는지'],['inbound','공장 확인 요청 기록','목록 복사하면 요청한 걸로 표시 · 새로 생긴 건 \'새로 n건\''],['inbound','공장 확인 목록 복사','입고 보드 — 날짜 미정·지난 날짜 오더를 공장별로'],['home','지난 행사 때 이 상품','상품 서랍 — 행사 기간 판매·하루·평소 대비 배수']];
+ var it=[['promo','행사 준비 — 행사 끝까지 예상','프로모션 › 행사 준비 표·행사 서랍 재고 준비: 행사 채널 예상 장수 + 끝까지 버티는지로 부족/여유'],['inbound','공장 확인 목록 + 예발 위험','복사하면 예발 날짜까지 입고가 모자라거나 당일 입고인 건도 같이'],['home','이번 주 챙길 것','홈 — 오더 마감 · 예약발송 · 행사 시작 · 공장 확인'],['home','다음 행사 때 예상','상품 서랍 — 행사 채널 예상 장수, 행사 끝까지 버티는지'],['home','지난 행사 때 이 상품','상품 서랍 — 행사 기간 판매·평소 대비 배수']];
 return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/4</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
   +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-newsx]')){try{localStorage.setItem('pbNews',NEWSV)}catch(er){}var n=$('#hNews');if(n)n.remove()}});
@@ -2304,12 +2310,12 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-ib31
 function pMem(p,name){var k=nz(name);if((p.items||[]).some(function(x){return nz(x)===k}))return 'main';if(p.sale&&p.sale.rows&&p.sale.rows.some(function(r){return nz(r.n)===k}))return 'sale';return ''}
 function pEnd(p){return (p.tb||'23:59')>'12:00'?p.b:addD(p.b,-1)}   // 오전에 끝나는 행사는 마지막 날 뺌
 function pLeft(p){var a=p.a>TODAY?p.a:TODAY,e=pEnd(p);return e<a?0:Math.round((new Date(e)-new Date(a))/864e5)+1}
-var LIFT0=2.5;
+var LIFT0=2.5,LIFTMAX=6;   // 상한 6배 = W컨셉 행사 분석 최고치(25.10 브랜드데이 6.0배)
 // 배수: 이 상품의 같은 채널 지난 행사(평소 하루 1장↑·2일↑만 — 신상은 평소가 0에 가까워 배수가 튐) → 없으면 기본 2.5배(W컨셉 실결제 15~20%↓ 행사 판매 중앙값, 10/28 분석)
 // 다른 채널 배수는 안 씀 (무진장 64배 같은 게 W컨셉·29CM로 옮겨 붙음)
 function liftOf(name,p){var S=salesOf(name),pr=S&&S.pr||{},q0=0,b0=0,n=0;
  Object.keys(pr).forEach(function(id){var q=PROMO.filter(function(x){return x.id===id})[0],x=pr[id];if(!q||x[4]||q.ch!==p.ch||q.br!==p.br||x[3]<1||x[2]<2)return;q0+=x[0];b0+=x[3]*x[2];n++});
- if(b0>0)return [q0/b0,'이 상품 지난 '+p.ch+' 행사'+(n>1?' '+n+'개':'')];return [LIFT0,'기본값 · 이 채널 지난 행사 기록 없음 — W컨셉 큰 할인 행사 중앙값']}
+ if(b0>0){var l=q0/b0;return l>LIFTMAX?[LIFTMAX,'이 상품 지난 '+p.ch+' 행사 '+l.toFixed(1)+'배 → 상한 '+LIFTMAX+'배로 자름(신상 초반·평소 적을 때 튐)']:[l,'이 상품 지난 '+p.ch+' 행사'+(n>1?' '+n+'개':'')]}return [LIFT0,'기본값 · 이 채널 지난 행사 기록 없음 — W컨셉 큰 할인 행사 중앙값']}
 // 행사 끝까지: 전 채널 평소 판매 + 행사 채널 추가분 vs 가용 + 그 전에 날짜 있는 입고
 function nxCalc(name,p){var st=DATA.stock&&DATA.stock.P[name],S=salesOf(name);if(!st)return null;var days=pLeft(p);if(!days)return null;
  var v=st.v7||0,share=S&&S.q30?((S.ch[p.ch]||[0])[0]/S.q30):0,bc=v*share;if(!bc&&S&&S.ch[p.ch])bc=S.ch[p.ch][0]/30;
@@ -2363,6 +2369,51 @@ document.addEventListener('click',function(e){var m=e.target.closest('[data-due3
 },true);
 var _ah32=A.home;A.home=function(){_ah32();LOAD.then(function(){preP().then(function(){setTimeout(function(){var g=$('#page .grid');if(!g)return;var c=$('#hDue');if(!c){var b=$('#hBrief');var host=b&&b.closest('.c')||b;var html='<div class="c s12" id="hDue">'+dueHTML()+'</div>';if(host)host.insertAdjacentHTML('afterend',html);else g.insertAdjacentHTML('afterbegin',html);try{hApply()}catch(e){}}else c.innerHTML=dueHTML()},120)})})};
 (function(){var ins=function(k,after){var o=HV[k].o;if(o.indexOf('hDue')>=0)return;var i=o.indexOf(after);o.splice(i<0?o.length:i+1,0,'hDue')};ins('all','hBrief');ins('md','hBrief');ins('lg','t:이번 주');if(HV.ds.h.indexOf('hDue')<0)HV.ds.h.push('hDue')})();
+
+// ================= v33 (12/4 국주 "디벨롭 시켜줘") — 행사 준비에 '행사 끝까지' 예상 · 공장 확인 목록에 예발 위험 · 예발 채널 날짜 차이 안내 =================
+// ---------- 행사 준비(프로모션 페이지 표 + 행사 서랍 '재고 준비' 탭): 기존 판단(가용·미송·품절) + 행사 끝까지 예상 판매로 다시 판정
+var _pr33=prepRows;prepRows=function(p){var R=_pr33(p);R.forEach(function(r){if(r.miss)return;var X=null;try{X=nxCalc(r.nm,p)}catch(e){}if(!X)return;r.ex=X;
+ if(X.short.length){r.lv='no';r.why='행사 끝까지 약 '+X.gap.toLocaleString()+'장 부족 · '+X.short.sort(function(a,b){return b.gap-a.gap}).slice(0,3).map(function(z){return z.o.c+(z.o.s&&z.o.s!=='FREE'&&z.o.s!=='ONE SIZE'?'/'+z.o.s:'')+' −'+z.gap.toLocaleString()}).join(' · ')}
+ else if(r.lv==='no'){r.lv='wait';r.why+=' · 다만 예상 판매로는 버팀'}
+ else if(r.lv==='wait'&&/3일치/.test(r.why)){r.lv='ok';r.why='여유 — 행사 끝까지 예상 판매로 버팀'}});return R};
+function exCell(r){var X=r.ex;if(!X)return '—';return '<b style="font-weight:600">'+X.promo.toLocaleString()+'장</b><div class="sm muted">'+X.p.ch+' 하루 '+X.bc.toFixed(1)+' × '+X.lift.toFixed(1)+'배 × '+X.days+'일'+(X.src.indexOf('기본값')===0?' (기본)':'')+'</div>'}
+prepHTML=function(){var ps=PROMO.filter(prepSoon);if(!ps.length)return '';if(!DATA.stock)return '<div class="c" id="pPrep"><div class="sm muted">재고 불러오는 중…</div></div>';
+ return '<div class="c" id="pPrep" style="margin-bottom:16px"><div class="ch"><h2>행사 준비 · 메인 상품</h2><span class="pill">재고 '+md(DATA.stock.asof)+(DATA.stock.salesTo?' · '+md(DATA.stock.salesTo)+' 판매 차감':'')+'</span></div><div class="sm muted" style="margin:-4px 0 12px">진행 중이거나 7일 안에 시작하는 행사의 메인 상품. 가용 = 재고 − 미송, 입고 = 행사 끝나는 날까지 입출고 시트 입고 예정. 행사 예상 = 행사 채널 평소 하루 × 행사 배수 × 남은 날 — 상태는 전 채널 평소 판매까지 합쳐 행사 끝까지 버티는지로 판정.</div>'
+  +ps.map(function(p){var R=prepRows(p),bad=R.filter(function(r){return r.lv==='no'}).length;return '<div class="prepb"><div class="ph2"><i style="background:'+pcol(p)+'"></i><b>'+pname(p)+'</b><span class="muted">'+(pstat(p)==='run'?'진행 중 · '+md(p.b)+' 종료':(dleft(p.a)===0?'오늘':'D-'+dleft(p.a)+' · '+md(p.a))+(p.ta?' '+p.ta:'')+' 시작')+(bad?' · <b class="dn">부족 예상 '+bad+'개</b>':'')+'</span></div>'
+   +'<div class="tblw"><table class="prept"><tr><th>상품</th><th class="r">가용</th><th class="r">미송</th><th class="r">품절 옵션</th><th class="r">평시 하루</th><th class="r">행사 중 입고</th><th class="r">행사 예상</th><th>상태</th></tr>'
+   +R.map(function(r){return '<tr><td><b style="font-weight:500">'+r.nm+'</b></td>'+(r.miss?'<td colspan="6" class="muted">재고 시트에 이 이름 없음 — promo_data items 확인</td>':'<td class="r">'+r.av.toLocaleString()+'</td><td class="r">'+(r.sj?'<b style="color:var(--dn);font-weight:600">'+r.sj+'</b>':'—')+'</td><td class="r">'+(r.so?r.so+'/'+r.n:'—')+'</td><td class="r">'+(r.v?r.v.toFixed(1)+'장':'—')+'</td><td class="r">'+(r.inq?r.inq.toLocaleString()+'장':'—')+(r.nx?'<div class="sm muted">다음 '+md(r.nx)+'</div>':'')+'</td><td class="r">'+exCell(r)+'</td>')+'<td><span class="pill '+(r.lv==='ok'?'ok':r.lv==='no'?'no':'wait')+'">'+(r.lv==='ok'?'여유':r.lv==='no'?'부족':'확인')+'</span>'+(r.lv==='ok'&&(!r.ex||r.why==='여유')?'':'<div class="sm muted" style="margin-top:2px">'+r.why+'</div>')+'</td></tr>'}).join('')+'</table></div></div>'}).join('')+'</div>'};
+// 행사 서랍 '재고 준비' 탭: 상품마다 예상 한 줄
+var _pb33=pdrBody;pdrBody=function(p){var h=_pb33(p);var R={};prepRows(p).forEach(function(r){R[r.nm]=r});
+ return h.replace(/(<div class="pp"><div class="pph"><b>([^<]*)<\/b><span class="pill [^"]*">[^<]*<\/span><span class="sm muted">[^<]*<\/span><\/div>)/g,function(all,a,nm){var r=R[nm];if(!r||!r.ex)return all;var X=r.ex;
+  return a+'<div class="nx33'+(r.lv==='no'?' bad':'')+'">행사 채널 예상 <b>'+X.promo.toLocaleString()+'장</b> <span class="muted">('+X.p.ch+' 하루 '+X.bc.toFixed(1)+' × '+X.lift.toFixed(1)+'배 × 남은 '+X.days+'일 · '+X.src+')</span><br>'+(r.lv==='no'?'<b class="dn">'+r.why+'</b>':'행사 끝까지 버팀')+'</div>'})};
+
+// ---------- 예발 위험: 발송일 전에 입고가 안 끝나거나 당일 입고 (14일 안)
+function preRisk(days){var P=DATA.pre,E=addD(TODAY,days||14),G={},L=[];if(!P||!DATA.stock)return L;
+ (P.items||[]).forEach(function(it){Object.keys(it.ch).forEach(function(c){var x=it.ch[c];if(x.s!=='rv'||!x.d||x.d<TODAY||x.d>E)return;var k=it.name+'|'+it.opt+'|'+x.d;(G[k]=G[k]||{n:it.name,opt:it.opt,d:x.d,ch:[]}).ch.push(PCHS[c]||c)})});
+ ((P.les&&P.les.list)||[]).forEach(function(x){if(x.s!=='rv'||!x.d||x.d<TODAY||x.d>E)return;var k=x.name+'|'+(x.color||'')+'|'+x.d;(G[k]=G[k]||{n:x.name,opt:x.color||'',d:x.d,ch:[]}).ch.push('무')});
+ Object.keys(G).forEach(function(k){var g=G[k],st=DATA.stock.P[g.n];if(!st)return;var os=(st.o||[]).filter(function(o){return !g.opt||nz(o.c)===nz(g.opt)||nz(g.opt).indexOf(nz(o.c))>=0});if(!os.length)os=st.o||[];
+  var av=0,sj=0,inc=[];os.forEach(function(o){av+=o.av;sj+=o.sj||0;incOf(o).d.forEach(function(x){inc.push(x)})});if(!sj)return;inc.sort(function(a,b){return a.eta<b.eta?-1:1});
+  var by=inc.filter(function(x){return x.eta<=g.d}),have=av+by.reduce(function(a,x){return a+(x.q||0)},0),last=by.length?by[by.length-1]:null,kind='';
+  if(have<0)kind='short';else if(last&&last.eta===g.d&&av+by.slice(0,-1).reduce(function(a,x){return a+(x.q||0)},0)<0)kind='same';if(!kind)return;
+  var need=kind==='short'?inc.filter(function(x){return x.eta>g.d}):[last];L.push({n:g.n,opt:g.opt,d:g.d,ch:g.ch,kind:kind,sj:sj,have:have,x:need})});
+ return L.sort(function(a,b){return a.d<b.d?-1:1})}
+// 공장 확인 목록 복사 — 미정 오더 + 예발 위험을 같이 (v31·v32 클릭 처리 대신 이걸로)
+var _ai33=A.inbound;A.inbound=function(){_ai33();preP()};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ib31]');if(!b)return;e.stopPropagation();e.preventDefault();preP().then(function(){ibCopy(b)})},true);
+function ibCopy(b){
+ var G={},n=0;ibAll().forEach(function(z){var f=z.x.f||'공장 미등록',o=z.o,x=z.x;(G[f]=G[f]||[]).push('- '+z.n+' '+o.c+(o.s&&o.s!=='FREE'&&o.s!=='ONE SIZE'?'/'+o.s:'')+' '+(x.q||0)+'장 ('+(x.rd||'')+(x.stale?' · '+md(x.eta)+' 예정이었는데 안 들어옴':' · '+(x.raw||'미정'))+')'+(o.sj?' · 미송 '+o.sj:''));n++});
+ var PR=preRisk(14),txt='입고일 확인 필요 ('+md(TODAY)+')\n'+Object.keys(G).map(function(f){return '\n['+f+'] '+G[f].length+'건\n'+G[f].join('\n')}).join('\n');
+ if(PR.length)txt+='\n\n[예약발송 날짜 맞춰야 하는 입고] '+PR.length+'건\n'+PR.map(function(r){var x=r.x[0]||{};return '- '+r.n+(r.opt?' '+r.opt:'')+' · 예발 '+md(r.d)+' ('+r.ch.join('·')+') · 미송 '+r.sj+' → '+(r.kind==='same'?'입고 '+md(x.eta)+' 당일 — 하루라도 늦으면 지연':'예발일까지 입고로 '+(-r.have)+'장 모자람'+(x.eta?' · 다음 입고 '+md(x.eta)+' '+(x.q||0)+'장':''))+(x.f?' · '+x.f:'')+(x.rd?' '+x.rd:'')}).join('\n');
+ var now=new Date(),t=ISO(now)+'T'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),keep={};ibAll().forEach(function(z){keep[z.k]=IBASK[z.k]||t});IBASK=keep;lsSet('pbIbAsk',IBASK);
+ var done=function(ok){var l=b.lastChild;if(l)l.textContent=ok?'복사됨 · '+n+'건'+(PR.length?' + 예발 '+PR.length+'건':''):'복사 안 됨 — 길게 눌러 복사';var c=$('#hDue');if(c)c.innerHTML=dueHTML()};
+ try{navigator.clipboard.writeText(txt).then(function(){done(1)},function(){done(0)})}catch(er){done(0)}}
+// 홈 '이번 주 챙길 것' 공장 줄에 예발 위험 수
+var _dl33=dueList;dueList=function(){var L=_dl33(),PR=preRisk(14);L.forEach(function(x){if(x.k==='ib'&&PR.length){x.s+=' · 예발 날짜 맞춰야 하는 입고 '+PR.length+'건';x.late=true}});return L};
+
+// ---------- 상품 서랍 예약발송: 채널마다 날짜가 다르면 안내 (국주 12/4: 플랫폼별 배송설정 때문에 표면상 날짜가 다를 수 있음)
+var _op33=openProd;openProd=function(name){_op33(name);preP().then(function(){setTimeout(function(){var b=$('#pre27');if(!b||b.querySelector('.pd33'))return;var its=((DATA.pre&&DATA.pre.items)||[]).filter(function(x){return nz(x.name)===nz(name)});
+ var diff=its.some(function(it){var ds={};Object.keys(it.ch).forEach(function(c){var x=it.ch[c];if(x.s==='rv'&&x.d)ds[x.d]=1});return Object.keys(ds).length>1});
+ if(diff)b.insertAdjacentHTML('beforeend','<div class="pd33">채널마다 날짜가 달라 보여도 플랫폼별 배송설정(묶음 차수·출고 기준일) 차이일 수 있음 — 가장 빠른 날짜 기준으로 입고 맞추기</div>')},300)})};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
