@@ -851,6 +851,23 @@ html[data-th]:not(.dark) .mav{background:var(--acc)}
 .mi .bd{min-width:20px;text-align:center}
 html:not(.dark) .mi .bd{background:rgba(17,17,17,.06)!important;color:var(--ink2)!important}
 html:not(.dark):not([data-th]) .mi.on .bd{background:rgba(17,17,17,.08)!important;color:var(--ink)!important}
+/* ---- v26: 라벤더 · 초코 브라운 ---- */
+html[data-th="d"]:not(.dark){--acc:#3B2A6B;--acc2:#5B47A0;--lav:#ECE3FF;--lav-ink:#3B2A6B;--bg:#E6E0F2;--canvas:#F5F2FC;--card-2:rgba(91,71,160,.06);--line:#EAE4F5;--line-2:#D9D0EC;--rail:#271D47;--ink:#1C1630;--ink2:#5E5775;--ink3:#9A93B0}
+html[data-th="e"]:not(.dark){--acc:#432414;--acc2:#6B3E24;--bg:#E9DFD6;--canvas:#F6F0EA;--card-2:rgba(67,36,20,.05);--line:#EEE5DC;--line-2:#DDCFC2;--rail:#2B170D;--ink:#22140C;--ink2:#655246;--ink3:#A08E82}
+html[data-th="d"]:not(.dark) body{background:radial-gradient(900px 640px at 84% -8%,rgba(252,250,255,.96),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(236,227,255,.9),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(160,140,220,.22),transparent 70%),linear-gradient(160deg,#F1ECFB,#E4DDF3)!important}
+html[data-th="e"]:not(.dark) body{background:radial-gradient(900px 640px at 84% -8%,rgba(255,251,247,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(214,186,160,.45),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(67,36,20,.18),transparent 70%),linear-gradient(160deg,#F0E8E0,#E3D7CB)!important}
+html[data-th="d"]:not(.dark) .frames::before{background:radial-gradient(560px 400px at 90% 4%,rgba(236,227,255,.95),transparent 70%),radial-gradient(500px 460px at 4% 42%,rgba(226,216,250,.85),transparent 70%),radial-gradient(600px 440px at 72% 96%,rgba(180,160,235,.35),transparent 70%)!important}
+html[data-th="e"]:not(.dark) .frames::before{background:radial-gradient(560px 400px at 90% 4%,rgba(232,212,190,.9),transparent 70%),radial-gradient(500px 460px at 4% 42%,rgba(220,202,186,.8),transparent 70%),radial-gradient(600px 440px at 72% 96%,rgba(120,72,44,.25),transparent 70%)!important}
+/* 라벤더: 선택 알약은 연보라 바탕 + 깊은 보라 글씨 (흰 글씨는 안 보여서) */
+html[data-th="d"]:not(.dark) .mi.on,html[data-th="d"]:not(.dark) .tabs button.on,html[data-th="d"]:not(.dark) .ptabs button.on,html[data-th="d"]:not(.dark) .hview button.on,html[data-th="d"]:not(.dark) .chip.on,html[data-th="d"]:not(.dark) .psqt{background:var(--lav)!important;color:var(--lav-ink)!important;border-color:rgba(91,71,160,.18)!important;box-shadow:0 1px 1px rgba(59,42,107,.08),0 6px 14px -6px rgba(59,42,107,.3)!important}
+html[data-th="d"]:not(.dark) .mi.on svg.i{color:var(--lav-ink)!important}
+html[data-th="d"]:not(.dark) .mi.on .bd{background:var(--lav-ink)!important;color:#fff!important}
+html[data-th="d"]:not(.dark) .rcap .rb.on{background:var(--lav);color:var(--lav-ink)}
+html[data-th="d"]:not(.dark) .throw button.on,html[data-th="e"]:not(.dark) .throw button.on{border-color:var(--acc)}
+.throw{gap:3px}.throw button{width:19px;height:19px}.throw button i{width:13px;height:13px;box-shadow:inset 0 0 0 1px rgba(17,17,17,.12)}.throw .tl{margin-right:auto}
+html[data-th]:not(.dark) .mi .bd{background:rgba(17,17,17,.06)!important;color:var(--ink2)!important}
+html[data-th]:not(.dark):not([data-th="d"]) .mi.on .bd{background:rgba(255,255,255,.22)!important;color:#fff!important}
+html[data-th]:not(.dark) #calLeg .chip.on{background:rgba(255,255,255,.95)!important;color:var(--ink)!important;border-color:rgba(17,17,17,.06)!important}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -2019,6 +2036,10 @@ var _menu25=menu;menu=function(){if(cur&&cur.id&&cur.id!=='home'&&ITEM[cur.id]){
  _menu25();var mn=$('#menu');if(!mn)return;var sn=mn.querySelector('h3 .sname');var list=RECENT.filter(function(x){return x!==cur.id&&FAV.indexOf(x)<0&&ITEM[x]}).slice(0,3);
  if(sn&&list.length)sn.parentNode.insertAdjacentHTML('beforebegin','<h3>최근</h3>'+list.map(function(x){return mi(ITEM[x])}).join(''))};
 try{menu()}catch(e){}
+
+// ================= v26 (12/4 국주) — 테마 추가: 라벤더(#ECE3FF) · 초코 브라운(#432414) =================
+THS.push(['d','라벤더','#ECE3FF','연보라 유리 + 깊은 보라 글씨'],['e','초코 브라운','#432414','초코 브라운 + 크림']);
+(function(){var r=$('#thRow');if(r){r.remove();thRow()}})();
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
