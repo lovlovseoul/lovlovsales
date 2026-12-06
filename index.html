@@ -946,6 +946,28 @@ html.dark .nx33{background:rgba(255,255,255,.05)}html.dark .nx33.bad{background:
 .pd33{margin-top:6px;font-size:11.5px;color:var(--ink3);line-height:1.5}
 .prepb .ph2 b.dn{color:var(--dn);font-weight:600}
 @media(max-width:760px){.prept td:nth-child(1),.prept td:nth-child(8){grid-column:1/-1}.prept td:nth-child(7){grid-column:auto}.prept td:nth-child(7):before{content:"행사 예상 ";color:var(--ink3)}.prept td:nth-child(7) .sm{display:none}}
+/* v34 (12/7) 데이터 오래됨 · 비교일 보정 · 예상 vs 실제 · 폰 상품명 */
+.upd .ul{display:block}.upd .ul span{color:var(--ink3)}.upd .ul.bad{color:var(--dn);font-weight:600}.upd .ul.bad span{color:var(--dn)}
+.upd .ul i{display:block;font-style:normal;font-weight:400;font-size:10.5px;color:var(--dn);opacity:.85;margin:0 0 2px}
+.upd .ul.dr{margin-top:4px;font-size:10.5px;color:var(--ink3)}
+.upd .stc{font-style:normal;font-size:10.5px;color:var(--dn);font-weight:600;margin-left:4px}
+.live.off{background:var(--dn);box-shadow:0 0 0 3px color-mix(in srgb,var(--dn) 18%,transparent)}
+.pill.st34{background:color-mix(in srgb,var(--dn) 12%,transparent);color:var(--dn);font-weight:600}
+.brief .cmp .cmpx{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.35}
+.brief .bc.k .cmp .cmpx{color:rgba(255,255,255,.62)}
+.wxr{margin-top:6px;font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
+.fx34s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.fx34s>div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7)}
+.fx34s span{display:block;font-size:11px;color:var(--ink3)}.fx34s b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;margin:2px 0}.fx34s em{display:block;font-style:normal;font-size:10.5px;color:var(--ink3);line-height:1.35}
+html.dark .fx34s>div{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.fx34 .up{color:var(--up)}.fx34 .dn{color:var(--dn)}
+@media(max-width:760px){.brief .tp b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+ .fx34s{grid-template-columns:1fr}.fx34s>div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}.fx34s span{grid-column:1/-1}.fx34s b{font-size:17px}
+ .fx34,.fx34 tbody{display:block;width:100%}.fx34 tr:first-child{display:none}
+ .fx34 tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+ .fx34 td{display:block;padding:0!important;border:0!important;text-align:left!important;min-width:0;white-space:normal}
+ .fx34 td:first-child{grid-column:1/-1;font-weight:500;margin-bottom:2px}
+ .fx34 td[data-l]:before{content:attr(data-l);display:block;color:var(--ink3);font-size:10.5px}}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1093,7 +1115,7 @@ var LOAD=Promise.all([
   fetch('sales.html?v='+Date.now()).then(function(r){return r.text()}).then(function(h){DATA.L=grab(h,'DM')}).catch(function(){}),
   fetch('lessetter.html?v='+Date.now()).then(function(r){return r.text()}).then(function(h){DATA.S=grab(h,'DM')}).catch(function(){})])}),
  fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){DATA.stock=j}).catch(function(){}),
- fetch('rank_index.json?v='+Date.now()).then(function(r){return r.json()}).then(function(ix){var d=ix.dates[ix.dates.length-1];DATA.rkDate=d;return fetch('rankday_'+d+'.json').then(function(r){return r.json()}).then(function(j){DATA.rank=j})}).catch(function(){}),
+ fetch('rank_index.json?v='+Date.now()).then(function(r){return r.json()}).then(function(ix){var d=ix.dates[ix.dates.length-1];DATA.rkDate=d;return fetch('rank_home.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){if(j&&j.date===d){DATA.rank=j;return}return fetch('rankday_'+d+'.json').then(function(r){return r.json()}).then(function(j){DATA.rank=j})})}).catch(function(){}),
  fetch('kw_index.json?v='+Date.now()).then(function(r){return r.json()}).then(function(ix){var d=ix.dates[ix.dates.length-1];return fetch('kwday_'+d+'.json').then(function(r){return r.json()}).then(function(j){DATA.kw=j})}).catch(function(){})
 ]).then(function(){var J=DATA.stock||{},u=$('#upd');var last=DATA.L?(function(){var ks=Object.keys(DATA.L).sort(),M=DATA.L[ks[ks.length-1]];return M.days[M.days.length-1]})():null;
  u.innerHTML='<b><span class="live"></span>데이터 업데이트</b>판매 '+(last?md(last)+' 마감':'—')+'<br>재고 '+(J.asof?md(J.asof)+' '+J.asof.slice(11,16)+(J.salesTo?' · '+md(J.salesTo)+' 판매까지 차감':''):'—')+(DATA.rkDate?'<br>랭킹·검색어 '+md(DATA.rkDate):'');
@@ -2414,6 +2436,79 @@ var _dl33=dueList;dueList=function(){var L=_dl33(),PR=preRisk(14);L.forEach(func
 var _op33=openProd;openProd=function(name){_op33(name);preP().then(function(){setTimeout(function(){var b=$('#pre27');if(!b||b.querySelector('.pd33'))return;var its=((DATA.pre&&DATA.pre.items)||[]).filter(function(x){return nz(x.name)===nz(name)});
  var diff=its.some(function(it){var ds={};Object.keys(it.ch).forEach(function(c){var x=it.ch[c];if(x.s==='rv'&&x.d)ds[x.d]=1});return Object.keys(ds).length>1});
  if(diff)b.insertAdjacentHTML('beforeend','<div class="pd33">채널마다 날짜가 달라 보여도 플랫폼별 배송설정(묶음 차수·출고 기준일) 차이일 수 있음 — 가장 빠른 날짜 기준으로 입고 맞추기</div>')},300)})};
+
+// ================= v34 (12/7 국주 "나머지 다 작업해줘") — 데이터 오래됨 경고 · 비교일 행사 보정 · 행사 예상 vs 실제 · 실측 배수 · 재고 추정 오차 · 날씨 실패 · 폰 상품명 =================
+// ---------- 공통: 날짜 차이(일)
+function dAge(d){if(!d)return null;return Math.round((new Date(TODAY+'T00:00')-new Date(String(d).slice(0,10)+'T00:00'))/864e5)}
+// ---------- 1) 데이터 오래됨: 판매(마감 다음날 밤 반영) · 재고 스냅샷 · 입고 예정 · 랭킹·검색어
+function staleList(){var J=DATA.stock||{},L=[],last=null;
+ if(DATA.L){var ks=Object.keys(DATA.L).sort(),M=DATA.L[ks[ks.length-1]];last=M.days[M.days.length-1]}
+ var sa=dAge(last),ka=dAge(J.asof),ia=dAge(J.inbAsof),ra=dAge(DATA.rkDate);
+ L.push({k:'sales',t:'판매',v:last?md(last)+' 마감':'—',bad:sa!=null&&sa>=2,why:sa>=2?(sa-1)+'일치 안 들어옴':''});
+ L.push({k:'stock',t:'재고',v:J.asof?md(J.asof)+' '+J.asof.slice(11,16)+(J.salesTo?' · '+md(J.salesTo)+' 판매까지 차감':''):'—',bad:ka!=null&&ka>=2,why:ka>=2?'현재고 '+ka+'일 전 — 이후는 판매로 뺀 추정치':''});
+ if(J.inbAsof)L.push({k:'inb',t:'입고 예정',v:md(J.inbAsof)+' '+J.inbAsof.slice(11,16),bad:ia>=2,why:ia>=2?ia+'일째 시트 연동 안 됨':''});
+ L.push({k:'rank',t:'랭킹·검색어',v:DATA.rkDate?md(DATA.rkDate):'—',bad:ra!=null&&ra>=2,why:ra>=2?ra+'일째 수집 멈춤 — 노트북 크롬 연결 확인':''});
+ return L}
+function updHTML(){var L=staleList(),bad=L.filter(function(x){return x.bad}).length,J=DATA.stock||{},dr=J.drift;
+ return '<b><span class="live'+(bad?' off':'')+'"></span>데이터 업데이트'+(bad?' <em class="stc">'+bad+'개 오래됨</em>':'')+'</b>'
+  +L.map(function(x){return '<div class="ul'+(x.bad?' bad':'')+'"><span>'+x.t+'</span> '+x.v+(x.why?'<i>'+x.why+'</i>':'')+'</div>'}).join('')
+  +(dr&&dr.estSj!=null?'<div class="ul dr" title="지난 현재고('+md(dr.from)+') + 판매 차감으로 추정한 미송 vs 새 현재고('+md(dr.to)+') 실제 미송">지난 추정 미송 '+dr.estSj.toLocaleString()+' → 실제 '+dr.realSj.toLocaleString()+'</div>':'')}
+LOAD.then(function(){var u=$('#upd');if(u)u.innerHTML=updHTML()});
+// 홈 재고 알림 카드: 스냅샷 2일 넘으면 '추정' 표시
+var _ah34=A.home;A.home=function(){_ah34();LOAD.then(function(){var J=DATA.stock||{},a=dAge(J.asof),h=$('#hStock .ch');if(h&&a>=2&&!h.querySelector('.st34'))h.querySelector('h2').insertAdjacentHTML('afterend','<span class="pill st34">현재고 '+a+'일 전 · 추정</span>');
+ var rk=DATA.rank,ra=dAge(DATA.rkDate);if(rk&&ra>=2){var o=$('#hOwn .ch');if(o&&!o.querySelector('.st34'))o.querySelector('h2').insertAdjacentHTML('afterend','<span class="pill st34">'+md(DATA.rkDate)+' 기준 · '+ra+'일 전</span>')}});
+ setTimeout(function(){var el=$('#bWx');if(el&&!WXJ)el.innerHTML='<div class="l">날씨</div><div class="sm muted">못 불러옴</div><button class="wxr" data-wxr="1">다시 시도</button>'},9000)};
+// 경쟁 브랜드 카드: 랭킹이 오래됐으면 기준일
+var _ch34=compHTML;compHTML=function(){var h=_ch34(),ra=dAge(DATA.rkDate);if(ra>=2)h=h.replace('</h2>','</h2><span class="pill st34">'+md(DATA.rkDate)+' 기준 · '+ra+'일 전</span>');return h};
+// 알림: 오래된 데이터
+var _bn34=buildNoti;buildNoti=function(){var N=_bn34();staleList().filter(function(x){return x.bad}).reverse().forEach(function(x){N.unshift({ic:x.k==='rank'?'ranking':x.k==='sales'?'sales':'inout',t:x.t+' 데이터 '+x.v+' 그대로',s:x.why,go:x.k==='rank'?'ranking':'home',k:'st'+x.k+x.v})});return N};
+// ---------- 9) 날씨 실패 → 다시 시도
+document.addEventListener('click',function(e){if(e.target.closest('[data-wxr]')){var el=$('#bWx');if(el)el.innerHTML='<div class="l">날씨</div><div class="sm muted">불러오는 중…</div>';homeWx();setTimeout(function(){var el=$('#bWx');if(el&&!WXJ)el.innerHTML='<div class="l">날씨</div><div class="sm muted">못 불러옴</div><button class="wxr" data-wxr="1">다시 시도</button>'},9000)}});
+
+// ---------- 2) 어제 하루: 비교일(지난주 같은 요일)이 그 브랜드 큰 행사면 → 행사 없던 같은 요일과 비교
+// 큰 행사 = 그날 그 브랜드 매출에서 행사 채널 비중 30% 이상 (무신사 무진장처럼 작은 채널 행사는 로브로브 전체 비교에 그대로 둠)
+function sigPromo(DM,br,d){var M=DM&&DM[d.slice(0,7)];if(!M)return [];var c=M.combined,tot=((c.dayTotals||{})[d]||{}).amt||0,bp=c.byPlatDay||{};
+ return promoOn(d,br).filter(function(p){if(!tot)return true;var a=(bp[p.ch]||{})[d];return a==null?br==='레세터':a/tot>=0.3})}
+function dayAmt(DM,d){var M=DM&&DM[d.slice(0,7)],x=M&&M.combined.dayTotals[d];return x&&x.amt?x.amt:null}
+function cmp34(DM,br,d){var w=addD(d,-7),pw=sigPromo(DM,br,w);if(!pw.length||sigPromo(DM,br,d).length)return null;
+ var amt=dayAmt(DM,d),old=pct(amt,dayAmt(DM,w)),nm=pw.map(function(p){return p.ch+' '+p.t}).join('·');
+ for(var k=2;k<=6;k++){var b=addD(d,-7*k);if(sigPromo(DM,br,b).length)continue;var ba=dayAmt(DM,b);if(!ba)continue;
+  return emv(pct(amt,ba),'평소 '+wdOf(d)+'요일('+md(b)+') 대비')+'<span class="cmpx">지난주 '+md(w)+'는 '+nm+' 중'+(old!=null?' ('+(old>=0?'▲':'▼')+Math.abs(old).toFixed(0)+'%)':'')+'</span>'}
+ return '<span class="cmpx">지난주 '+md(w)+'는 '+nm+' 중 — 비교 생략</span>'}
+var _bh34=briefHTML;briefHTML=function(){var h=_bh34();if(!h||!DATA.L)return h;
+ var a=lastDay(DATA.L),x=cmp34(DATA.L,'로브로브',a.d);if(x)h=h.replace(/(로브로브 실결제<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+x+p3});
+ if(DATA.S){var b=lastDay(DATA.S),y=cmp34(DATA.S,'레세터',b.d);if(y)h=h.replace(/(<div class="l">레세터[^<]*<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+y+p3})}
+ return h.replace('<div class="bc" id="bWx" data-go="weather"><div class="l">','<div class="bc" id="bWx" data-go="weather"><div class="l">').replace(/(id="bWx"[^>]*><div class="l">[^<]*<\/div><div class="sm muted">)—(<\/div>)/,'$1불러오는 중…$2')};
+
+// ---------- 3) 행사 배수: 이 상품 지난 행사(같은 채널·끝난 것·이 행사 전) → 없으면 이 채널 지난 행사 상품 평균 → 없으면 기본 2.5
+function prHist(p,fn){var J=DATA.prod;if(!J)return;Object.keys(J.P).forEach(function(n){var pr=J.P[n].pr||{};Object.keys(pr).forEach(function(id){if(id===p.id)return;var q=PROMO.filter(function(z){return z.id===id})[0],x=pr[id];
+ if(!q||x[4]||q.ch!==p.ch||(q.br||'로브로브')!==(p.br||'로브로브')||x[3]<1||x[2]<2||q.a>=p.a)return;fn(n,id,x)})})}
+function chLift(p){var q0=0,b0=0,ids={};prHist(p,function(n,id,x){q0+=x[0];b0+=x[3]*x[2];ids[id]=1});return b0>0?[q0/b0,Object.keys(ids)]:null}
+function pnm34(id){var q=PROMO.filter(function(z){return z.id===id})[0];return q?q.t:id}
+liftOf=function(name,p){var S=salesOf(name),pr=S&&S.pr||{},q0=0,b0=0,n=0;
+ Object.keys(pr).forEach(function(id){if(id===p.id)return;var q=PROMO.filter(function(z){return z.id===id})[0],x=pr[id];if(!q||x[4]||q.ch!==p.ch||(q.br||'로브로브')!==(p.br||'로브로브')||x[3]<1||x[2]<2||q.a>=p.a)return;q0+=x[0];b0+=x[3]*x[2];n++});
+ if(b0>0){var l=q0/b0;return l>LIFTMAX?[LIFTMAX,'이 상품 지난 '+p.ch+' 행사 '+l.toFixed(1)+'배 → 상한 '+LIFTMAX+'배로 자름(신상 초반·평소 적을 때 튐)']:[l,'이 상품 지난 '+p.ch+' 행사'+(n>1?' '+n+'개':'')]}
+ var c=chLift(p);if(c)return [Math.min(c[0],LIFTMAX),'이 채널 지난 행사 상품 평균 ('+c[1].map(pnm34).join(' · ')+')'];
+ return [LIFT0,'기본값 · 이 채널 지난 행사 기록 없음 — W컨셉 큰 할인 행사 중앙값']};
+// 행사 서랍 '결과' 탭: 상품별 예상(그 행사 전 기준 배수) vs 실제
+function fxHTML(p){var J=DATA.prod,res=(PRES||{})[p.id];if(!J||!res)return '';var R=[];
+ Object.keys(J.P).forEach(function(n){var x=(J.P[n].pr||{})[p.id];if(!x||!x[0])return;var L=liftOf(n,p),base=x[3],exp=base*x[2]*Math.max(1,L[0]);R.push({n:n,q:x[0],d:x[2],base:base,lift:L[0],src:L[1],exp:exp,act:base>=1?x[0]/(base*x[2]):null,main:pMem(p,n)==='main'})});
+ if(!R.length)return '';R.sort(function(a,b){return (b.main-a.main)||(b.q-a.q)});var top=R.slice(0,14);
+ var ok=R.filter(function(r){return r.base>=1}),qs=ok.reduce(function(a,r){return a+r.q},0),bs=ok.reduce(function(a,r){return a+r.base*r.d},0),pl=bs?qs/bs:null;
+ var pre=liftOf('__none__',p),run=pstat(p)!=='done';
+ return '<h4 class="ph4">예상 vs 실제 <span class="sm muted">'+(run?'진행 중 · '+md(res.thru)+'까지':'행사 끝남')+'</span></h4>'
+  +'<div class="fx34s"><div><span>상품 기준 실측</span><b>'+(pl?pl.toFixed(1)+'배':'—')+'</b><em>평소 하루 1장 이상 '+ok.length+'개 상품</em></div><div><span>예상에 쓴 배수</span><b>'+pre[0].toFixed(1)+'배</b><em>'+pre[1].replace(/ \(.*\)$/,'')+'</em></div><div><span>채널 전체 (매출)</span><b>'+(res.lift?res.lift.toFixed(1)+'배':'—')+'</b><em>평소 거의 안 팔리던 상품까지 포함</em></div></div>'
+  +'<div class="sm muted" style="margin:6px 0 10px">재고 예상(행사 준비·상품 서랍)은 상품 기준 배수를 써요. 채널 전체 배수가 더 높은 건 평소 0~1장 팔리던 상품이 행사로 팔린 몫 때문. 실제가 예상보다 많이 낮으면 재고·노출 영향일 수 있어요.</div>'
+  +'<div class="tblw"><table class="stbl fx34"><tr><th>상품</th><th class="r">평소 하루</th><th class="r">예상</th><th class="r">실제</th><th class="r">실제 배수</th></tr>'
+  +top.map(function(r){var df=r.exp?r.q/r.exp-1:null;return '<tr><td>'+r.n+(r.main?' <span class="tgi">메인</span>':'')+'</td><td class="r" data-l="평소 하루">'+(r.base?r.base.toFixed(1)+'장':'—')+'</td><td class="r" data-l="예상">'+(r.base>=1?Math.round(r.exp)+'장<div class="sm muted">'+r.lift.toFixed(1)+'배</div>':'<span class="muted">평소 거의 없음</span>')+'</td><td class="r" data-l="실제"><b style="font-weight:600">'+r.q+'장</b>'+(df!=null&&r.base>=1?'<div class="sm '+(df>=0?'up':'dn')+'">'+(df>=0?'+':'')+Math.round(df*100)+'%</div>':'')+'</td><td class="r" data-l="실제 배수">'+(r.act!=null?r.act.toFixed(1)+'배':'—')+'</td></tr>'}).join('')+'</table></div>'}
+var _pb34=pdrBody;pdrBody=function(p){var h=_pb34(p);if(PTAB==='res'){var x=fxHTML(p);if(x)h+='<div class="psec2 fx34w">'+x+'</div>'}return h};
+PRODP.then(function(){var dr=$('#pdr');if(dr&&dr.classList.contains('on')&&PTAB==='res'){var p=PROMO.filter(function(z){return z.id===dr.dataset.pid})[0];if(p){var b=dr.querySelector('.bd');if(b&&!b.querySelector('.fx34w')){var x=fxHTML(p);if(x){var f=b.querySelector('.pfoot');(f||b).insertAdjacentHTML(f?'beforebegin':'beforeend','<div class="psec2 fx34w">'+x+'</div>')}}}}});
+// ---------- 이번에 바뀐 것 (12/7)
+NEWSV='1207a';
+newsCard=function(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catch(e){}
+ var it=[['home','데이터 오래됨 경고','왼쪽 아래 데이터 업데이트 · 알림 — 판매·재고·입고 예정·랭킹 중 이틀 넘게 안 바뀐 건 빨갛게'],['home','어제 하루 — 비교일 행사 보정','지난주 같은 요일이 큰 행사였으면 행사 없던 같은 요일과 비교'],['promo','행사 결과 — 예상 vs 실제','행사 서랍 결과 탭: 상품별 예상 장수와 실제, 실측 배수 → 다음 행사 예상에 자동 반영'],['home','재고 추정 오차','새 현재고가 오면 지난 추정 미송과 실제를 비교해 보여줌 · 현재고 이틀 지나면 추정 표시'],['home','홈 더 가볍게','경쟁 브랜드 랭킹을 홈 전용 작은 파일로 (폰 첫 화면 빨라짐)']];
+ return '<div class="c s12 news" id="hNews"><div class="ch"><h2>이번에 바뀐 것</h2><span class="pill">12/7</span><button class="nx" data-newsx="1" aria-label="닫기" title="닫기">✕</button></div><div class="nl">'
+  +it.map(function(x){return '<button class="ni" data-go="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+'</div></div>'};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
