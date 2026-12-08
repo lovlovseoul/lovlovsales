@@ -978,6 +978,15 @@ html.dark .pk35>div{background:rgba(255,255,255,.05);border-color:rgba(255,255,2
 @media(max-width:760px){.pk35{grid-template-columns:1fr}.pk35>div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}.pk35 span,.pk35 em{grid-column:1/-1}.pk35 b{font-size:17px}}
 .hr36{font-size:11px;font-weight:600;color:var(--blue,#3166f6);background:rgba(49,102,246,.09);border-radius:6px;padding:1px 5px;margin-left:3px;white-space:nowrap}
 html.dark .hr36{color:#8fb0ff;background:rgba(143,176,255,.14)}
+.ib-noro .nr36{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-top:1px solid rgba(17,17,17,.06)}
+.ib-noro .nr36:first-of-type{border-top:0}
+.ib-noro .nr36 .t b{font-weight:600;font-size:13.5px}.ib-noro .nr36 .t span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.ib-noro .c36{font-weight:500;font-size:11.5px;color:var(--ink2);background:rgba(17,17,17,.05);border-radius:6px;padding:1px 6px;margin-left:4px}
+.ib-noro .nr36 .q{text-align:right;flex-shrink:0;max-width:46%}.ib-noro .nr36 .q b{font-size:18px;font-weight:300;letter-spacing:-.03em}.ib-noro .nr36 .q b small{font-size:11px;color:var(--ink3);margin-left:2px}
+.ib-noro .nr36 .q span{display:block;font-size:11px;color:var(--ink3)}.ib-noro .nr36 .q .w{color:var(--dn)}.ib-noro .z{font-size:12px;color:var(--ink3)}
+html.dark .ib-noro .nr36{border-top-color:rgba(255,255,255,.08)}html.dark .ib-noro .c36{background:rgba(255,255,255,.08)}
+@media(max-width:760px){.ib-noro .nr36{flex-direction:column;gap:4px}.ib-noro .nr36 .q{text-align:left;max-width:none}}
+.ib-noro .nr36 .t b span.c36{display:inline-block;margin-top:0;color:var(--ink2)}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -2598,6 +2607,22 @@ newsCard=function(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catc
 // 판매중단·리오더 없음 추가 (12/8 카톡 대조) — [상품, 컬러, 메모, 출처]
 NORO.push(['볼륨 퍼 후드 크롭 패딩','','제품 이슈로 판매중지','국주 12/8'],['레이어 카라 니트','','입고까지 오래 걸려 잔량 소진 후 품절','대표 11/27']);
 NORO.push(['유어 랭스 스커트','','리오더 안 함','국주 12/8'],['듀얼 무드 데님','','리오더 안 함','국주 12/8'],['이지 포멀 팬츠','','리오더 안 함','국주 12/8'],['브리즈 플로우 데님','','리오더 안 함 (FW)','국주 12/8'],['퍼스트 모먼트 미니 드레스','','봄에 다시 리오더','국주 12/8'],['더블 사이디드 롱 무스탕','','리오더 안 함','국주 12/8'],['시크 로고 티셔츠','','리오더 안 함','국주 12/8'],['링클 프리 셔츠','SKY BLUE','리오더 안 함','국주 12/8']);
+// 멜팅 팬츠 SHORT 옵션: 가용 재고 판매 후 미진행 (국주 12/8)
+NORO.push(['멜팅 팬츠','BLACK(SHORT)','SHORT 옵션 — 가용 재고 판매 후 미진행','국주 12/8'],['멜팅 팬츠','CREAM(SHORT)','SHORT 옵션 — 가용 재고 판매 후 미진행','국주 12/8']);
+// 입고 보드: '판매 후 미진행 · 리오더 안 함' 카드 (입고 예정 없이 남은 재고만 팔고 끝내는 것)
+var _ibB36=ibBuild;ibBuild=function(J,PO){var r=_ibB36(J,PO);r.S=J;return r};
+var _ibR36=ibRender;ibRender=function(){_ibR36.apply(this,arguments);try{
+ var W=$('#ibWrap'),S=IBD&&IBD.S;if(!W||!S||!S.P)return;var P=S.P,idx={};Object.keys(P).forEach(function(n){idx[nz(n)]=n});
+ var src={};NORO.forEach(function(x){src[nz(x[0])+'|'+(x[1]||'')]=x[3]||'국주 12/3'});
+ var rows=[];noroAll().forEach(function(x){var nm=idx[nz(x[0])];if(!nm)return;var st=P[nm];if(IBS.b!=='all'&&st.b!==IBS.b)return;
+  var os=st.o.filter(function(o){return !x[1]||o.c===x[1]});var av=os.reduce(function(a,o){return a+Math.max(0,o.av)},0),sj=os.reduce(function(a,o){return a+(o.sj||0)},0);
+  var sz=os.filter(function(o){return o.av>0}).map(function(o){return (o.s&&o.s!=='FREE'&&o.s!=='ONE SIZE'?(x[1]?'':o.c+' ')+o.s:(x[1]?'':o.c))+' '+o.av}).filter(function(t){return t.trim()});
+  rows.push({n:nm,b:st.b,c:x[1],av:av,sj:sj,sz:sz,m:x[2]||'판매중단 · 추가 리오더 없음',src:x[3]?(src[nz(x[0])+'|'+(x[1]||'')]||'이 브라우저'):'이 브라우저'})});
+ if(!rows.length)return;rows.sort(function(a,b){return b.av-a.av});
+ var el=document.createElement('div');el.className='c ib-noro';
+ el.innerHTML='<div class="ch"><h2>판매 후 미진행 · 리오더 안 함</h2><span class="pill">'+rows.length+'</span></div><p class="sm muted" style="margin:-4px 0 10px">입고 예정 없이 남은 재고만 팔고 끝내는 상품 — 리오더 계산·리오더 볼 상품에서 빠짐. 입출고 시트 비고와 같은 내용</p>'
+  +rows.map(function(r){return '<div class="nr36"><div class="t"><b>'+esc20(r.n)+(r.c?' <span class="c36">'+esc20(r.c)+'</span>':'')+'</b><span>'+esc20(r.b)+' · '+esc20(r.m)+' · '+esc20(r.src)+'</span></div><div class="q"><b>'+(r.av?r.av.toLocaleString()+'<small>장 남음</small>':'<span class="z">소진</span>')+'</b>'+(r.sz.length?'<span>'+esc20(r.sz.slice(0,6).join(' · '))+(r.sz.length>6?' …':'')+'</span>':'')+(r.sj?'<span class="w">미송 '+r.sj+'</span>':'')+'</div></div>'}).join('');
+ W.appendChild(el)}catch(e){console.warn('ib noro',e)}};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
