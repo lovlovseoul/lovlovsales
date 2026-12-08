@@ -10,7 +10,7 @@ for(const r of R){const ei=r.findIndex(x=>/입고\s*예정/.test(x));if(ei>=0&&r
 const g=k=>{const j=H[k];return j==null?'':T(r[j])};const qc=H['실입고량']!=null?'실입고량':'입고량';
 if(g('상품명')){cur={name:g('상품명'),fac:g('생산처'),color:''};if(g('예약발송일'))rsv.push(cur.name+'\t'+g('예약발송일'))}
 if(!cur.name)continue;if(g('생산처'))cur.fac=g('생산처');if(g('컬러'))cur.color=g('컬러');
-if(g('차수')){cur.rd=g('차수');cur.od=g('오더날짜');cur.eta=T(r[H.eta]);cur.st=g('현황')}else{if(g('오더날짜'))cur.od=g('오더날짜');if(T(r[H.eta]))cur.eta=T(r[H.eta]);if(g('현황'))cur.st=g('현황')}
+if(g('차수')){cur.rd=g('차수');cur.od=g('오더날짜');cur.eta=T(r[H.eta]);cur.st=g('현황')}else{if(g('오더날짜')){/* 12/8: 차수 없이 오더날짜만 새로 적힌 줄 = 새 오더 → 위 줄 예정일·현황(입고완료 등) 물려받지 않게 */if(g('오더날짜')!==cur.od){cur.eta='';cur.st=''}cur.od=g('오더날짜')}if(T(r[H.eta]))cur.eta=T(r[H.eta]);if(g('현황'))cur.st=g('현황')}
 const oq=N(g('발주량')),iq=N(g(qc));if(!oq||oq<=0)continue;let rem;if(les){rem=oq-(iq||0);if(rem<=0)continue}else{if(iq!=null&&g(qc)!='-'){/* 11/27: 일부만 입고(파샬)된 차수는 남은 수량을 입고 예정으로 (예: 모엘 2차 85 중 35 입고, '파샬 나머지 12/11 예상') */if(iq<oq&&/파샬|나머지|잔량|잔여|미입고/.test((cur.eta||'')+' '+(cur.st||''))){rem=oq-iq}else continue}else rem=oq}
 if(/완료|취소|보류|중단/.test((cur.eta||'')+' '+(cur.st||'')))continue;
 out.push([sheet,cur.name,cur.color,g('사이즈'),rem,cur.eta||'미정',cur.od||'',cur.fac||'',cur.rd||''].join('\t'))}};
