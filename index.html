@@ -994,6 +994,9 @@ html.dark .ib-noro .nr36{border-top-color:rgba(255,255,255,.08)}html.dark .ib-no
 .pm37i.warn{background:rgba(224,169,59,.12)}.pm37i.warn b{background:#E0A93B;color:#2A1F05}
 .pm37i span{flex:1 1 220px}.pm37i em{font-style:normal;font-size:11.5px;color:var(--text-3,#8a8580)}
 html.dark .pm37i{background:rgba(255,255,255,.06)}html.dark .pm37i b{background:#3a3631;color:#eee}html.dark .pm37i.stop{background:rgba(240,90,70,.12)}html.dark .pm37i.stop b{background:#D9534F;color:#fff}html.dark .pm37i.warn{background:rgba(224,169,59,.14)}
+
+.iss37{margin-top:10px;border:1px solid var(--line,#e5e2dd);background:transparent;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
+.iss37:hover{border-color:currentColor}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -1052,6 +1055,7 @@ var ICO={
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  notice:'<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6"/><path d="M19 6a7 7 0 0 1 0 12"/>',
  returns:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+ issues:'<path d="M12 3.5 2.5 20h19L12 3.5z"/><path d="M12 10v4.5"/><path d="M12 17.2v.3"/>',
  ranking:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
  ads:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  season:'<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>',
@@ -1081,7 +1085,7 @@ var IA=[
  {id:'sales',name:'세일즈',icon:'sales',groups:[
   {t:'프로모션',items:[{id:'promo',name:'프로모션 캘린더',icon:'promo'}]},
   {t:'매출',items:[{id:'sales',name:'판매 · 로브로브',icon:'sales',src:'sales.html'},{id:'lessetter',name:'판매 · 레세터',icon:'sales',src:'lessetter.html'}]},
-  {t:'반품·랭킹',items:[{id:'returns',name:'반품',icon:'returns',src:'returns.html'},{id:'ranking',name:'랭킹·검색어',icon:'ranking',src:'ranking.html'}]},
+  {t:'반품·랭킹',items:[{id:'returns',name:'반품',icon:'returns',src:'returns.html'},{id:'issues',name:'제품 이슈',icon:'issues',src:'issues.html',nw:1},{id:'ranking',name:'랭킹·검색어',icon:'ranking',src:'ranking.html'}]},
   {t:'광고',items:[{id:'ads',name:'광고 성과',icon:'ads',st:'mock'}]}]},
  {id:'ops',name:'상품·운영',icon:'ops',groups:[
   {t:'기획·생산',items:[{id:'season',name:'시즌 기획',icon:'season',st:'soon'},{id:'seasonref',name:'시즌 레퍼런스 보드',icon:'refs',src:'ref_summer.html'},{id:'prod',name:'생산 관리',icon:'ops',st:'soon'},{id:'payment',name:'생산 결제',icon:'pay',st:'soon'}]},
@@ -1128,7 +1132,7 @@ var PCH={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':
 var AVC=['#111','#3A3A38','#5E5E5B','#77756F','#8E8E8A','#A6A6A2'];
 var av=function(t,i){return '<span class="av" style="background:'+AVC[i%AVC.length]+'">'+t+'</span>'};
 function ph(o){return '<div class="ph"><div><div class="crumb">'+o.crumb+'</div><h1>'+o.title+'</h1>'+(o.desc?'<p>'+o.desc+'</p>':'')+'</div><div class="act">'+(o.act||'')+'</div></div>'+(o.mock?'<div class="mock-note">'+ic('approval')+'<span><b class="exb">예시 화면</b> 실제 데이터가 아니에요 — '+o.mock+'</span></div>':'')}
-var OWN={inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 경영지원',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 경영지원',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영지원'};
+var OWN={issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 경영지원',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 경영지원',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영지원'};
 var TC={'MD팀':'var(--t-md)','디자인팀':'var(--t-ds)','물류팀':'var(--t-lg)','경영지원':'var(--t-fn)','재무':'var(--t-fn)'};
 function tdot(x){return x.replace(/MD팀|디자인팀|물류팀|경영지원|재무/g,function(m){return '<i class="td" style="background:'+TC[m]+'"></i>'+m})}
 function crumbOf(id){var s=IA.filter(function(x){return x.id===SPACE_OF[id]})[0];return s.name+' <span>›</span> '+ITEM[id].name+(OWN[id]?' <span class="pill" style="margin-left:6px;font-weight:500">담당 '+tdot(OWN[id])+'</span>':'')}
@@ -2639,7 +2643,9 @@ function pmemoOf(n){var k=nz(n),o=[];Object.keys(PMEMO).forEach(function(x){if(n
 function pm37Put(name){var L=pmemoOf(name);var dr=document.getElementById('prdr');if(!L.length||!dr)return;var hd=dr.querySelector('.hd');if(!hd||dr.querySelector('.pm37')||dr.querySelector('.ro28.off'))return;
  var el=document.createElement('div');el.className='pm37';el.innerHTML=L.map(function(m){return '<div class="pm37i '+(m.k||'info')+'"><b>'+esc20(m.k==='stop'?'MD 결정':m.k==='warn'?'MD 메모':'메모')+'</b><span>'+esc20(m.t)+'</span><em>'+esc20(m.s||'')+'</em></div>'}).join('');
  hd.insertAdjacentElement('afterend',el)}
-var _openProd37=openProd;openProd=function(name){var r=_openProd37.apply(this,arguments);try{pm37Put(name);setTimeout(function(){pm37Put(name)},400);setTimeout(function(){pm37Put(name)},1500)}catch(e){console.warn('pmemo',e)}return r};
+function iss37(name){var dr=document.getElementById('prdr');if(!dr||dr.querySelector('.iss37'))return;var hd=dr.querySelector('.hd');if(!hd)return;var b=document.createElement('button');b.className='iss37';b.setAttribute('data-go','issues/'+encodeURIComponent(name));b.textContent='제품 이슈 · 반품 사유·메모 →';hd.appendChild(b)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.iss37');if(!b)return;e.stopPropagation();e.preventDefault();var g=b.getAttribute('data-go').split('/');go(g[0],g[1]);var shut=function(){var dr=document.getElementById('prdr');if(dr)dr.classList.remove('on');[].forEach.call(document.querySelectorAll('.scrim.on'),function(x){x.classList.remove('on')})};shut();requestAnimationFrame(function(){requestAnimationFrame(shut)});setTimeout(shut,120)},true);
+var _openProd37=openProd;openProd=function(name){var r=_openProd37.apply(this,arguments);try{iss37(name);pm37Put(name);setTimeout(function(){pm37Put(name)},400);setTimeout(function(){pm37Put(name)},1500)}catch(e){console.warn('pmemo',e)}return r};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();

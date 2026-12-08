@@ -12,7 +12,8 @@ var CFG={
  'returns_lessetter.html':{sec:'.card',top:'.filters'},
  'preorder.html':{sec:'.card',top:''},
  'products.html':{sec:'.tbl',top:''},
- 'ranking.html':{sec:'section.card',top:''}
+ 'ranking.html':{sec:'section.card',top:''},
+ 'issues.html':{sec:'.card',top:''}
 };
 var cfg=CFG[F]||(F.indexOf('index')===0?CFG['index.html']:null);if(!cfg)return;
 var HEADS=['.top','.ch','.hedt','.ib-dh','.chead','.ps-head','.cardh','.card-h'];
