@@ -508,7 +508,41 @@ if(typeof render==='function'&&typeof v4Kpis==='function')render();
 })();
 </script>
 
-<style id="mfix">
+<script id="cohort-js">
+const COH={start:'2026-11-09',sq:{"무신사":{"2026-11-09":19,"2026-11-10":31,"2026-11-11":22,"2026-11-12":15,"2026-11-13":19,"2026-11-14":23,"2026-11-15":13,"2026-11-16":18,"2026-11-17":15,"2026-11-18":18,"2026-11-19":25,"2026-11-20":10,"2026-11-21":8,"2026-11-23":152,"2026-11-24":44,"2026-11-25":61,"2026-11-26":71,"2026-11-27":63,"2026-11-28":68,"2026-11-22":90,"2026-11-29":111,"2026-11-30":38,"2026-12-01":49,"2026-12-02":320,"2026-12-03":14,"2026-12-04":9,"2026-12-05":17,"2026-12-06":12,"2026-12-07":39}},note:{'자사몰':'네이버페이 결제 반품은 아직 빠짐(네이버페이 센터 파일 받으면 반영)','퀸잇':'반품 날짜는 접수일이지만 여기선 주문일로 묶어 영향 없음'}};
+function cohChs(){return (typeof CH_ORDER!=='undefined'?CH_ORDER:Object.keys(RD)).filter(c=>RD[c]&&!RD[c].combined&&COH.sq[c])}
+function cohD(d,k){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function cohMD(d){return (+d.slice(5,7))+'/'+(+d.slice(8))}
+function cohAsof(){let a='';cohChs().forEach(c=>{const ds=(RD[c].all||{}).days||[];if(ds.length&&ds[ds.length-1]>a)a=ds[ds.length-1]});return a}
+function cohLastSale(){let a='';cohChs().forEach(c=>Object.keys(COH.sq[c]).forEach(d=>{if(d>a)a=d}));return a}
+function cohSum(chs,a,b){let r=0,q=0;chs.forEach(c=>{const BO=RD[c].byOrd||{},SQ=COH.sq[c]||{};for(let d=a;d<=b;d=cohD(d,1)){r+=(BO[d]||{}).qty||0;q+=SQ[d]||0}});return {r:r,q:q}}
+function cohWeeks(){const L=cohLastSale(),W=[];let a=COH.start;while(a<=L){let b=cohD(a,6);if(b>L)b=L;W.push([a,b]);a=cohD(b,1)}if(W.length>1){const z=W[W.length-1];if(Math.round((new Date(z[1])-new Date(z[0]))/864e5)<2)W.pop()}return W}
+function cohStat(b){const g=Math.round((new Date(cohAsof()+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);return g>=21?['✓','3주+ 지남',g]:g>=14?['◐','2~3주',g]:['⏳','반품 들어오는 중',g]}
+function cohCell(x,st){if(!x.q)return '<span style="color:var(--text-3)">-</span>';const p=x.r/x.q*100,col=p>=30?'#d0524a':p>=20?'#d98b3a':'var(--text-1)';
+  return '<b style="color:'+(st&&st[0]==='⏳'?'var(--text-2)':col)+'">'+p.toFixed(1)+'%</b><div style="font-size:10.5px;color:var(--text-3);font-weight:500">'+x.r+' / '+x.q.toLocaleString()+'장</div>'}
+function cohHead(){const as=cohAsof(),L=cohLastSale();let b=cohD(as,-14);if(b>L)b=L;return [COH.start,b]}
+function cohRate(ch){const H=cohHead();if(H[1]<H[0])return null;const x=cohSum(ch==='통합'?cohChs():[ch],H[0],H[1]);return x}
+function cohortCard(){const chs=cohChs();if(!chs.length)return '';const W=cohWeeks(),H=cohHead(),as=cohAsof();
+  const rows=(RD[curChan]&&RD[curChan].combined?['통합'].concat(chs):[curChan]).filter(c=>c==='통합'||COH.sq[c]);
+  const th='<th class="n">채널</th><th style="background:rgba(17,17,17,.04)">'+cohMD(H[0])+'–'+cohMD(H[1])+' 주문<div style="font-weight:500;font-size:10.5px;color:var(--text-3)"> · 2주+ 지난 주문 합계</div></th>'+W.map(w=>{const st=cohStat(w[1]);return '<th>'+st[0]+' '+cohMD(w[0])+(w[1]!==w[0]?'–'+cohMD(w[1]):'')+'<div style="font-weight:500;font-size:10.5px;color:var(--text-3)"> · '+st[1]+'</div></th>'}).join('');
+  const tr=rows.map(c=>{const cs=c==='통합'?chs:[c];const dot=c==='통합'?'':'<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+((typeof CH_COL!=='undefined'&&CH_COL[c])||'#777')+';margin-right:7px"></span>';
+    return '<tr><td class="n"'+(c==='통합'?' style="font-weight:800"':'')+'>'+dot+c+(COH.note[c]?' <span title="'+COH.note[c]+'" style="color:var(--text-3);cursor:help">ⓘ</span>':'')+'</td><td style="background:rgba(17,17,17,.04)">'+cohCell(cohSum(cs,H[0],H[1]))+'</td>'+W.map(w=>'<td>'+cohCell(cohSum(cs,w[0],w[1]),cohStat(w[1]))+'</td>').join('')+'</tr>'}).join('');
+  const notes=rows.filter(c=>COH.note[c]).map(c=>'<b>'+c+'</b> '+COH.note[c]).join(' · ');
+  return '<div class="card coh-card"><h3>주문일 기준 반품률</h3><div class="cs">같은 주문끼리 나눔 = 그 주에 <b>주문한</b> 수량 중 '+cohMD(as)+' 완료분까지 반품된 수량 ÷ 그 주 판매 수량(판매 대시보드, 취소 제외) · <b>월 탭과 상관없음</b> · ✓ 3주+ 지남(거의 다 들어옴) · ◐ 2~3주 · ⏳ 2주 미만이라 반품이 아직 들어오는 중(낮게 나옴, 회색) · 예약발송 상품은 더 늦게 들어옴 · 🟠20%↑ 🔴30%↑ · '+(RD['W컨셉']?'반품 원본(W컨셉 11/2~9 없음) 때문에 전 채널 ':'')+cohMD(COH.start)+' 주문부터 · 판매는 '+cohMD(cohLastSale())+'까지(짧은 마지막 주는 다음 업데이트 때)'+(notes?'<br>'+notes:'')+'</div><div style="overflow-x:auto"><table><tr>'+th+'</tr>'+tr+'</table></div></div>'}
+// 채널 표: 매출·매출 대비 빼고 주문일 기준 반품률
+if(typeof chanCard==='function'&&typeof CH_ORDER!=='undefined'){chanCard=function(S){
+  const bc=S.byCh||{}; const tq=S.qty||1; const H=cohHead();
+  const rows=CH_ORDER.filter(c=>RD[c]).map(c=>{const v=bc[c]||{qty:0,amt:0,cnt:0}; const P=chScope(c); const top=(P&&P.top&&P.top.length)?P.top.slice().sort((a,b)=>b.qty-a.qty)[0]:null;
+    const pct=v.qty/tq*100; const e=(v.estAmt!=null)?v.estAmt:null; const cr=COH.sq[c]?cohSum([c],H[0],H[1]):null;
+    return '<tr><td class="n"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+CH_COL[c]+';margin-right:7px"></span>'+c+'</td><td>'+v.qty+'장</td><td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="cbarwrap" style="width:90px"><div class="cbar" style="width:'+pct+'%;background:'+CH_COL[c]+'"></div></div>'+pct.toFixed(0)+'%</div></td><td>'+won(v.amt)+'</td><td style="color:var(--text-3);font-weight:500;font-size:11.5px">'+CH_BASIS[c]+'</td>'+(scope==='전체'?'<td>'+(e!=null?won(e):'-')+'</td>':'')+'<td>'+(cr?cohCell(cr):'-')+'</td><td>'+v.cnt+'건</td><td class="n" style="text-align:left;font-weight:500">'+(top?top.name+' <span style="color:var(--text-3)">'+top.qty+'장</span>':'-')+'</td></tr>';}).join('');
+  return '<div class="card"><h3>채널별 반품</h3><div class="cs">'+scopeLabel()+' · 수량 비중 기준 · 금액은 채널별 기준이 달라 직접 비교 주의 · <b>주문일 기준 반품률</b> = '+cohMD(H[0])+'–'+cohMD(H[1])+' 주문분 중 반품된 비율(월 탭과 상관없음, 아래 카드에 주차별)</div><div style="overflow-x:auto"><table><tr><th class="n">채널</th><th>반품 수량</th><th>수량 비중</th><th>반품 금액</th><th>금액 기준</th>'+(scope==='전체'?'<th>실결제 환산</th>':'')+'<th>주문일 기준 반품률</th><th>건수</th><th class="n" style="text-align:left">최다 반품 상품</th></tr>'+rows+'</table></div></div>';
+}}
+// KPI: 매출 대비 문구 빼기
+if(typeof renderKPI==='function'){const _rk=renderKPI;renderKPI=function(S,C){_rk(S,C);if(scope!=='전체'||S.estAmt==null)return;const el=document.querySelectorAll('#kpis .kpi .sub2')[1];if(!el)return;
+  el.innerHTML=RD[curChan].combined?'채널별 기준 합계 '+won(S.amt):(S.estAmt!==S.amt?((RD[curChan]||{}).basis||'판매가')+' 기준 '+won(S.amt):((RD[curChan]||{}).basis||'')+' 기준')}}
+if(typeof render==='function'){const _rc=render;render=function(){const r=_rc.apply(this,arguments);try{const v=document.getElementById('views');if(v){const o=v.querySelector('.coh-card');if(o)o.remove();const h=cohortCard();if(h){const t=document.createElement('div');t.innerHTML=h;const n=t.firstChild;const ref=[...v.querySelectorAll('.card')].find(c=>{const x=c.querySelector('h3');return x&&x.textContent==='채널별 반품'});if(ref)ref.insertAdjacentElement('afterend',n);else v.insertBefore(n,v.firstChild)}}}catch(e){console.warn('cohort',e)}return r}}
+try{render()}catch(e){}
+</script><style id="mfix">
 /* 폰: 넓은 표 → 카드 (12/4) */
 @media(max-width:760px){
  html body table.mct{display:block;width:100%!important;min-width:0!important;border:0}
@@ -638,38 +672,4 @@ function card(){var v=document.getElementById('views');if(!v||!Object.keys(PM).l
   var f=v.querySelector('.card');if(f&&f.nextSibling)v.insertBefore(c,f.nextSibling);else v.appendChild(c)}
 if(typeof render==='function'){var _rd=render;render=function(){var r=_rd.apply(this,arguments);try{card()}catch(e){}return r}}
 fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PM=j||{};if(Object.keys(PM).length&&typeof render==='function')try{render()}catch(e){}}).catch(function(){})})();
-</script><script id="cohort-js">
-const COH={start:'2026-11-09',sq:{"무신사":{"2026-11-09":19,"2026-11-10":31,"2026-11-11":22,"2026-11-12":17,"2026-11-13":19,"2026-11-14":25,"2026-11-15":15,"2026-11-16":19,"2026-11-17":17,"2026-11-18":18,"2026-11-19":28,"2026-11-20":16,"2026-11-21":8,"2026-11-23":169,"2026-11-24":46,"2026-11-25":62,"2026-11-26":79,"2026-11-27":72,"2026-11-28":72,"2026-11-22":100,"2026-11-29":125,"2026-11-30":50,"2026-12-01":52,"2026-12-02":334,"2026-12-03":16,"2026-12-04":9,"2026-12-05":18,"2026-12-06":14,"2026-12-07":42}},note:{'자사몰':'네이버페이 결제 반품은 아직 빠짐(네이버페이 센터 파일 받으면 반영)','퀸잇':'반품 날짜는 접수일이지만 여기선 주문일로 묶어 영향 없음'}};
-function cohChs(){return (typeof CH_ORDER!=='undefined'?CH_ORDER:Object.keys(RD)).filter(c=>RD[c]&&!RD[c].combined&&COH.sq[c])}
-function cohD(d,k){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
-function cohMD(d){return (+d.slice(5,7))+'/'+(+d.slice(8))}
-function cohAsof(){let a='';cohChs().forEach(c=>{const ds=(RD[c].all||{}).days||[];if(ds.length&&ds[ds.length-1]>a)a=ds[ds.length-1]});return a}
-function cohLastSale(){let a='';cohChs().forEach(c=>Object.keys(COH.sq[c]).forEach(d=>{if(d>a)a=d}));return a}
-function cohSum(chs,a,b){let r=0,q=0;chs.forEach(c=>{const BO=RD[c].byOrd||{},SQ=COH.sq[c]||{};for(let d=a;d<=b;d=cohD(d,1)){r+=(BO[d]||{}).qty||0;q+=SQ[d]||0}});return {r:r,q:q}}
-function cohWeeks(){const L=cohLastSale(),W=[];let a=COH.start;while(a<=L){let b=cohD(a,6);if(b>L)b=L;W.push([a,b]);a=cohD(b,1)}if(W.length>1){const z=W[W.length-1];if(Math.round((new Date(z[1])-new Date(z[0]))/864e5)<2)W.pop()}return W}
-function cohStat(b){const g=Math.round((new Date(cohAsof()+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);return g>=21?['✓','3주+ 지남',g]:g>=14?['◐','2~3주',g]:['⏳','반품 들어오는 중',g]}
-function cohCell(x,st){if(!x.q)return '<span style="color:var(--text-3)">-</span>';const p=x.r/x.q*100,col=p>=30?'#d0524a':p>=20?'#d98b3a':'var(--text-1)';
-  return '<b style="color:'+(st&&st[0]==='⏳'?'var(--text-2)':col)+'">'+p.toFixed(1)+'%</b><div style="font-size:10.5px;color:var(--text-3);font-weight:500">'+x.r+' / '+x.q.toLocaleString()+'장</div>'}
-function cohHead(){const as=cohAsof(),L=cohLastSale();let b=cohD(as,-14);if(b>L)b=L;return [COH.start,b]}
-function cohRate(ch){const H=cohHead();if(H[1]<H[0])return null;const x=cohSum(ch==='통합'?cohChs():[ch],H[0],H[1]);return x}
-function cohortCard(){const chs=cohChs();if(!chs.length)return '';const W=cohWeeks(),H=cohHead(),as=cohAsof();
-  const rows=(RD[curChan]&&RD[curChan].combined?['통합'].concat(chs):[curChan]).filter(c=>c==='통합'||COH.sq[c]);
-  const th='<th class="n">채널</th><th style="background:rgba(17,17,17,.04)">'+cohMD(H[0])+'–'+cohMD(H[1])+' 주문<div style="font-weight:500;font-size:10.5px;color:var(--text-3)"> · 2주+ 지난 주문 합계</div></th>'+W.map(w=>{const st=cohStat(w[1]);return '<th>'+st[0]+' '+cohMD(w[0])+(w[1]!==w[0]?'–'+cohMD(w[1]):'')+'<div style="font-weight:500;font-size:10.5px;color:var(--text-3)"> · '+st[1]+'</div></th>'}).join('');
-  const tr=rows.map(c=>{const cs=c==='통합'?chs:[c];const dot=c==='통합'?'':'<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+((typeof CH_COL!=='undefined'&&CH_COL[c])||'#777')+';margin-right:7px"></span>';
-    return '<tr><td class="n"'+(c==='통합'?' style="font-weight:800"':'')+'>'+dot+c+(COH.note[c]?' <span title="'+COH.note[c]+'" style="color:var(--text-3);cursor:help">ⓘ</span>':'')+'</td><td style="background:rgba(17,17,17,.04)">'+cohCell(cohSum(cs,H[0],H[1]))+'</td>'+W.map(w=>'<td>'+cohCell(cohSum(cs,w[0],w[1]),cohStat(w[1]))+'</td>').join('')+'</tr>'}).join('');
-  const notes=rows.filter(c=>COH.note[c]).map(c=>'<b>'+c+'</b> '+COH.note[c]).join(' · ');
-  return '<div class="card coh-card"><h3>주문일 기준 반품률</h3><div class="cs">같은 주문끼리 나눔 = 그 주에 <b>주문한</b> 수량 중 '+cohMD(as)+' 완료분까지 반품된 수량 ÷ 그 주 판매 수량(판매 대시보드, 취소 제외) · <b>월 탭과 상관없음</b> · ✓ 3주+ 지남(거의 다 들어옴) · ◐ 2~3주 · ⏳ 2주 미만이라 반품이 아직 들어오는 중(낮게 나옴, 회색) · 예약발송 상품은 더 늦게 들어옴 · 🟠20%↑ 🔴30%↑ · '+(RD['W컨셉']?'반품 원본(W컨셉 11/2~9 없음) 때문에 전 채널 ':'')+cohMD(COH.start)+' 주문부터 · 판매는 '+cohMD(cohLastSale())+'까지(짧은 마지막 주는 다음 업데이트 때)'+(notes?'<br>'+notes:'')+'</div><div style="overflow-x:auto"><table><tr>'+th+'</tr>'+tr+'</table></div></div>'}
-// 채널 표: 매출·매출 대비 빼고 주문일 기준 반품률
-if(typeof chanCard==='function'&&typeof CH_ORDER!=='undefined'){chanCard=function(S){
-  const bc=S.byCh||{}; const tq=S.qty||1; const H=cohHead();
-  const rows=CH_ORDER.filter(c=>RD[c]).map(c=>{const v=bc[c]||{qty:0,amt:0,cnt:0}; const P=chScope(c); const top=(P&&P.top&&P.top.length)?P.top.slice().sort((a,b)=>b.qty-a.qty)[0]:null;
-    const pct=v.qty/tq*100; const e=(v.estAmt!=null)?v.estAmt:null; const cr=COH.sq[c]?cohSum([c],H[0],H[1]):null;
-    return '<tr><td class="n"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+CH_COL[c]+';margin-right:7px"></span>'+c+'</td><td>'+v.qty+'장</td><td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="cbarwrap" style="width:90px"><div class="cbar" style="width:'+pct+'%;background:'+CH_COL[c]+'"></div></div>'+pct.toFixed(0)+'%</div></td><td>'+won(v.amt)+'</td><td style="color:var(--text-3);font-weight:500;font-size:11.5px">'+CH_BASIS[c]+'</td>'+(scope==='전체'?'<td>'+(e!=null?won(e):'-')+'</td>':'')+'<td>'+(cr?cohCell(cr):'-')+'</td><td>'+v.cnt+'건</td><td class="n" style="text-align:left;font-weight:500">'+(top?top.name+' <span style="color:var(--text-3)">'+top.qty+'장</span>':'-')+'</td></tr>';}).join('');
-  return '<div class="card"><h3>채널별 반품</h3><div class="cs">'+scopeLabel()+' · 수량 비중 기준 · 금액은 채널별 기준이 달라 직접 비교 주의 · <b>주문일 기준 반품률</b> = '+cohMD(H[0])+'–'+cohMD(H[1])+' 주문분 중 반품된 비율(월 탭과 상관없음, 아래 카드에 주차별)</div><div style="overflow-x:auto"><table><tr><th class="n">채널</th><th>반품 수량</th><th>수량 비중</th><th>반품 금액</th><th>금액 기준</th>'+(scope==='전체'?'<th>실결제 환산</th>':'')+'<th>주문일 기준 반품률</th><th>건수</th><th class="n" style="text-align:left">최다 반품 상품</th></tr>'+rows+'</table></div></div>';
-}}
-// KPI: 매출 대비 문구 빼기
-if(typeof renderKPI==='function'){const _rk=renderKPI;renderKPI=function(S,C){_rk(S,C);if(scope!=='전체'||S.estAmt==null)return;const el=document.querySelectorAll('#kpis .kpi .sub2')[1];if(!el)return;
-  el.innerHTML=RD[curChan].combined?'채널별 기준 합계 '+won(S.amt):(S.estAmt!==S.amt?((RD[curChan]||{}).basis||'판매가')+' 기준 '+won(S.amt):((RD[curChan]||{}).basis||'')+' 기준')}}
-if(typeof render==='function'){const _rc=render;render=function(){const r=_rc.apply(this,arguments);try{const v=document.getElementById('views');if(v){const o=v.querySelector('.coh-card');if(o)o.remove();const h=cohortCard();if(h){const t=document.createElement('div');t.innerHTML=h;const n=t.firstChild;const ref=[...v.querySelectorAll('.card')].find(c=>{const x=c.querySelector('h3');return x&&x.textContent==='채널별 반품'});if(ref)ref.insertAdjacentElement('afterend',n);else v.insertBefore(n,v.firstChild)}}}catch(e){console.warn('cohort',e)}return r}}
-try{render()}catch(e){}
 </script></body></html>
