@@ -100,12 +100,12 @@ def sc(c):
     v=R.get(c)
     if c=='queenit':
         q=R.get('queenit')
-        return f"예약 관련 상품만 상세 확인 ({len(q.get('checked') or [])}개 · 상세 '출고일' 표시)" if q else '상세 확인 못 함'
+        return f"예약 관련 상품만 상세 확인 ({len(q.get('checked') or [])}개 · 옵션별 '출고일' 표시)" if q else '상세 확인 못 함'
     if c=='zigzag':
         return (f"전 상품 상세 {(R.get('zigzag') or {}).get('scanned')}개 (옵션 일부 발송일 포함)" if (R.get('zigzag') or {}).get('scanned') else f"예약 걸린 상품만 상세 확인 ({len(ZZ)}개)") if ZZ else '확인 못 함'
     if not v: return '이번엔 확인 못 함 (스캔 실패)'
     f=len(v.get('fails') or []); s=v.get('scanned',0)
-    base={'wconcept':'전 상품 상세','29cm':'전 상품 상세','musinsa':'전 상품 상세','ssf':'전 상품 상세','lotteon':'공식 상품 상세(주문제작·상품명 태그)','own':'상품명 태그 + 옵션명 예약 표기'}[c]
+    base={'wconcept':'전 상품 상세(옵션별 출고일 포함)','29cm':'전 상품 상세','musinsa':'전 상품 상세','ssf':'전 상품 상세','lotteon':'공식 상품 상세(주문제작·상품명 태그)','own':'상품명 태그 + 옵션명 예약 표기'}[c]
     return f"{base} {s}개"+(f" · {f}개 응답 실패" if f else '')+(f" · 새 상품 {len(v.get('new') or [])}개" if v.get('new') else '')
 out={'asof':ASOF,'scan':{c:sc(c) for c in CH},'items':items}
 json.dump(out,open(OUT,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
