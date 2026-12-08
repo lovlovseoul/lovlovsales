@@ -885,4 +885,37 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-<script src="pbsticky.js?v=1208" defer></script></body></html>
+<script src="pbsticky.js?v=1208" defer></script><script id="sstock-js">
+(function(){
+var S=null;fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){S=j;tick()}).catch(function(){});
+function nk(n){return String(n||'').replace(/\s+/g,'')}
+function nk2(n){return nk(String(n||'').replace(/[_\s]*\([^)]*,[^)]*\)/g,'').replace(/_\d?COLOR$/i,''))}
+function md(x){x=String(x||'');return x?(+x.slice(5,7))+'/'+(+x.slice(8,10))+(x.length>10?' '+x.slice(11,16):''):''}
+function find(n){var k=nk(n),k2=nk2(n),f=null;for(var x in S.P){if(nk(x)===k)return S.P[x];if(!f&&nk2(x)===k2)f=S.P[x]}return f}
+function tick(){
+ var res=document.getElementById('ps-res');if(!S||!res||res.hidden)return;
+ var hd=res.querySelector('.ps-head'),h3=hd&&hd.querySelector('h3');if(!h3)return;
+ var n=h3.textContent.trim(),old=res.querySelector('.rsk');if(old&&old.getAttribute('data-n')===n)return;if(old)old.remove();
+ var p=find(n),h;
+ if(!p||!p.o||!p.o.length)h='<div class="rsk" data-n="'+n.replace(/"/g,'&quot;')+'"><span class="rsk-h">재고 연결 안 됨 — 재고 시트에 같은 상품명이 없어요</span></div>';
+ else{var st=0,sj=0,ins={};p.o.forEach(function(o){st+=Math.max(o.st||0,0);sj+=o.sj||0;(o.in||[]).forEach(function(x){if(!x.stale&&x.eta)ins[x.eta]=(ins[x.eta]||0)+(x.q||0)})});
+  var av=st-sj,nx=Object.keys(ins).sort()[0];
+  h='<div class="rsk" data-n="'+n.replace(/"/g,'&quot;')+'"><div class="rsk-h">재고 '+md(S.asof)+' 기준 · '+md(S.salesTo)+' 판매까지 차감 · <a href="#" class="rsk-go">옵션별 재고 ↓</a></div><span>현재고 <b>'+st.toLocaleString()+'</b></span><span>미송 <b'+(sj?' class="rsk-neg"':'')+'>'+sj.toLocaleString()+'</b></span><span>가용 <b'+(av<0?' class="rsk-neg"':'')+'>'+av.toLocaleString()+'</b></span><span>다음 입고 <b>'+(nx?md(nx)+' '+ins[nx]+'장'+(nx<(S.salesTo||'')?' <i class="rsk-neg">예정일 지남</i>':''):'없음')+'</b></span></div>'}
+ hd.insertAdjacentHTML('afterend',h);
+ var g=res.querySelector('.rsk-go');if(g)g.onclick=function(e){e.preventDefault();var b=res.querySelector('.stk-box');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})};
+}
+var mo=new MutationObserver(function(){try{tick()}catch(e){}});
+function start(){var res=document.getElementById('ps-res');if(res)mo.observe(res,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});else setTimeout(start,500)}
+start();
+})();
+</script>
+<style id="sstock-css">
+#ps-res .rsk{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:10px 0 4px;padding:9px 12px;border:1px solid rgba(0,0,0,.1);border-radius:10px;font-size:12.5px}
+#ps-res .rsk-h{flex-basis:100%;font-size:11px;color:var(--text-3,#888)}
+#ps-res .rsk-h a{color:inherit;text-decoration:underline}
+#ps-res .rsk b{font-size:14px;margin-left:2px}
+#ps-res .rsk-neg{color:#C0392B;font-style:normal}
+html.dark #ps-res .rsk{border-color:rgba(255,255,255,.14)}
+html.dark #ps-res .rsk-neg{color:#FF8A80}
+</style>
+</body></html>
