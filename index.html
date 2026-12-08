@@ -2542,7 +2542,7 @@ newsCard=function(){try{if(localStorage.getItem('pbNews')===NEWSV)return ''}catc
 var _sl35=staleList;staleList=function(){var L=_sl35(),H=DATA.home||{},R=H.ret||{},rk=DATA.rank;
  var w=R['로브로브|W컨셉'],ks=Object.keys(R),old=ks.filter(function(k){return dAge(R[k])>=3}),wa=dAge(w);
  if(w){var x={k:'ret',t:'반품',v:md(w)+' 완료분까지',bad:wa>=3,why:wa>=3?(wa-1)+'일째 안 들어옴 — W 반품 완료 내역 받으면 반영':''};x.ttl=ks.map(function(k){return k.replace('로브로브|','').replace('|',' ')+' '+md(R[k])}).join(' · ');
-  if(!x.bad&&old.length)x.why='늦은 채널: '+old.map(function(k){return k.replace('로브로브|','').replace('|',' ')+' '+md(R[k])}).join(' · ');
+  if(!x.bad&&old.length)x.why='반품 파일 3일↑ 안 받은 채널: '+old.map(function(k){return k.replace('로브로브|','').replace('|',' ')+' '+md(R[k])}).join(' · ');
   var i=L.map(function(z){return z.k}).indexOf('inb');L.splice(i+1,0,x)}
  if(rk&&rk.fallback){var r=L.filter(function(z){return z.k==='rank'})[0];if(r){r.v+=' (무신사만)';r.bad=true;r.why='W컨셉·29CM 수집 멈춤 — 노트북 크롬 연결 확인 · 무신사는 클라우드로 채움'}}
  return L};
