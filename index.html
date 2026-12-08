@@ -987,6 +987,13 @@ html.dark .hr36{color:#8fb0ff;background:rgba(143,176,255,.14)}
 html.dark .ib-noro .nr36{border-top-color:rgba(255,255,255,.08)}html.dark .ib-noro .c36{background:rgba(255,255,255,.08)}
 @media(max-width:760px){.ib-noro .nr36{flex-direction:column;gap:4px}.ib-noro .nr36 .q{text-align:left;max-width:none}}
 .ib-noro .nr36 .t b span.c36{display:inline-block;margin-top:0;color:var(--ink2)}
+.pm37{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.pm37i{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:9px 12px;border-radius:12px;background:rgba(17,17,17,.045);font-size:13px;line-height:1.5}
+.pm37i b{font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:#E9E6E1;color:#3A352F}
+.pm37i.stop{background:rgba(180,35,24,.07)}.pm37i.stop b{background:#B42318;color:#fff}
+.pm37i.warn{background:rgba(224,169,59,.12)}.pm37i.warn b{background:#E0A93B;color:#2A1F05}
+.pm37i span{flex:1 1 220px}.pm37i em{font-style:normal;font-size:11.5px;color:var(--text-3,#8a8580)}
+html.dark .pm37i{background:rgba(255,255,255,.06)}html.dark .pm37i b{background:#3a3631;color:#eee}html.dark .pm37i.stop{background:rgba(240,90,70,.12)}html.dark .pm37i.stop b{background:#D9534F;color:#fff}html.dark .pm37i.warn{background:rgba(224,169,59,.14)}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body{overflow:auto}
@@ -2623,6 +2630,16 @@ var _ibR36=ibRender;ibRender=function(){_ibR36.apply(this,arguments);try{
  el.innerHTML='<div class="ch"><h2>판매 후 미진행 · 리오더 안 함</h2><span class="pill">'+rows.length+'</span></div><p class="sm muted" style="margin:-4px 0 10px">입고 예정 없이 남은 재고만 팔고 끝내는 상품 — 리오더 계산·리오더 볼 상품에서 빠짐. 입출고 시트 비고와 같은 내용</p>'
   +rows.map(function(r){return '<div class="nr36"><div class="t"><b>'+esc20(r.n)+(r.c?' <span class="c36">'+esc20(r.c)+'</span>':'')+'</b><span>'+esc20(r.b)+' · '+esc20(r.m)+' · '+esc20(r.src)+'</span></div><div class="q"><b>'+(r.av?r.av.toLocaleString()+'<small>장 남음</small>':'<span class="z">소진</span>')+'</b>'+(r.sz.length?'<span>'+esc20(r.sz.slice(0,6).join(' · '))+(r.sz.length>6?' …':'')+'</span>':'')+(r.sj?'<span class="w">미송 '+r.sj+'</span>':'')+'</div></div>'}).join('');
  W.appendChild(el)}catch(e){console.warn('ib noro',e)}};
+
+// 스노우퍼 블루종: 지퍼 불량 반복 → 재고 판매 후 판매중단 또는 원웨이 지퍼로 변경 (국주 12/8)
+NORO.push(['스노우퍼 블루종','','지퍼 불량 반복(LIGHT BEIGE) — 지금 재고 판매 후 판매중단, 또는 원웨이 지퍼로 바꿔 재생산','국주 12/8']);
+// 상품 MD 메모 (pmemo.json, 반품 페이지와 같은 파일) — 상품 서랍 맨 위에 표시 (12/8)
+var PMEMO={};fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PMEMO=j||{}}).catch(function(){});
+function pmemoOf(n){var k=nz(n),o=[];Object.keys(PMEMO).forEach(function(x){if(nz(x)===k)o=o.concat(PMEMO[x])});return o}
+function pm37Put(name){var L=pmemoOf(name);var dr=document.getElementById('prdr');if(!L.length||!dr)return;var hd=dr.querySelector('.hd');if(!hd||dr.querySelector('.pm37')||dr.querySelector('.ro28.off'))return;
+ var el=document.createElement('div');el.className='pm37';el.innerHTML=L.map(function(m){return '<div class="pm37i '+(m.k||'info')+'"><b>'+esc20(m.k==='stop'?'MD 결정':m.k==='warn'?'MD 메모':'메모')+'</b><span>'+esc20(m.t)+'</span><em>'+esc20(m.s||'')+'</em></div>'}).join('');
+ hd.insertAdjacentElement('afterend',el)}
+var _openProd37=openProd;openProd=function(name){var r=_openProd37.apply(this,arguments);try{pm37Put(name);setTimeout(function(){pm37Put(name)},400);setTimeout(function(){pm37Put(name)},1500)}catch(e){console.warn('pmemo',e)}return r};
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();

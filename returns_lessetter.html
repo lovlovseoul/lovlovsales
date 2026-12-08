@@ -644,4 +644,21 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-<script src="pbsticky.js?v=1208" defer></script></body></html>
+<script src="pbsticky.js?v=1208" defer></script><script id="pmemo-js">
+(function(){var PM={};var nz=function(s){return String(s||'').toLowerCase().replace(/\[.*?\]/g,'').replace(/[\s_\-()]/g,'')};
+function of(n){var k=nz(n),o=[];Object.keys(PM).forEach(function(x){if(nz(x)===k)o=o.concat(PM[x])});return o}
+function lab(m){return m.k==='stop'?'MD 결정':'MD 메모'}
+function col(m){return m.k==='stop'?'#B42318':m.k==='warn'?'#B7791F':'#5b5650'}
+var e2=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+if(typeof topCard==='function'){var _tc=topCard;topCard=function(S){var h=_tc.apply(this,arguments);try{(S.top||[]).forEach(function(t){var L=of(t.name);if(!L.length)return;
+  var tag='<div class="pm-r" style="margin:3px 0 0 22px;font-size:11px;line-height:1.45;color:'+col(L[0])+';white-space:normal"><b style="font-weight:800">'+lab(L[0])+'</b> '+e2(L[0].t)+'</div>';
+  h=h.split('</span>'+t.name+'</td>').join('</span>'+t.name+tag+'</td>')})}catch(e){}return h}}
+if(typeof showPop==='function'){var _sp=showPop;showPop=function(t,ev){_sp.apply(this,arguments);try{var L=of(t.name);if(!L.length)return;var pop=document.getElementById('pop');var h4=pop.querySelector('.psub')||pop.querySelector('h4');
+  var d=document.createElement('div');d.innerHTML=L.map(function(m){return '<div style="margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(17,17,17,.05);font-size:12.5px;line-height:1.5"><b style="color:'+col(m)+'">'+lab(m)+'</b> '+e2(m.t)+' <span style="color:var(--text-3);font-size:11px">'+e2(m.s||'')+'</span></div>'}).join('');h4.insertAdjacentElement('afterend',d)}catch(e){}}}
+function card(){var v=document.getElementById('views');if(!v||!Object.keys(PM).length)return;var o=v.querySelector('.pm-card');if(o)o.remove();
+  var rows=[];Object.keys(PM).forEach(function(n){PM[n].forEach(function(m){rows.push('<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line,rgba(127,127,127,.18))"><b style="font-size:11px;font-weight:800;color:#fff;background:'+col(m)+';padding:1px 8px;border-radius:999px">'+lab(m)+'</b><b style="font-size:13px">'+e2(n)+'</b><span style="flex:1 1 240px;font-size:12.5px;line-height:1.5;color:var(--text-2)">'+e2(m.t)+'</span><span style="font-size:11px;color:var(--text-3)">'+e2(m.s||'')+'</span></div>')})});
+  var c=document.createElement('div');c.className='card pm-card';c.innerHTML='<h3>상품 MD 메모</h3><div class="cs">반품 볼 때 같이 알아야 할 결정·배경 — 그룹웨어 상품 서랍에도 같은 내용</div>'+rows.join('');
+  var f=v.querySelector('.card');if(f&&f.nextSibling)v.insertBefore(c,f.nextSibling);else v.appendChild(c)}
+if(typeof render==='function'){var _rd=render;render=function(){var r=_rd.apply(this,arguments);try{card()}catch(e){}return r}}
+fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PM=j||{};if(Object.keys(PM).length&&typeof render==='function')try{render()}catch(e){}}).catch(function(){})})();
+</script></body></html>
