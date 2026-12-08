@@ -672,7 +672,8 @@ function card(){var v=document.getElementById('views');if(!v||!Object.keys(PM).l
   var f=v.querySelector('.card');if(f&&f.nextSibling)v.insertBefore(c,f.nextSibling);else v.appendChild(c)}
 if(typeof render==='function'){var _rd=render;render=function(){var r=_rd.apply(this,arguments);try{card()}catch(e){}return r}}
 fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PM=j||{};if(Object.keys(PM).length&&typeof render==='function')try{render()}catch(e){}}).catch(function(){})})();
-</script><script id="rstock-js">
+</script>
+<script id="rstock-js">
 (function(){
 var BR=/lessetter/.test(location.pathname)||document.title.indexOf('레세터')>=0?'레세터':'로브로브';
 var S=null;fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){S=j}).catch(function(){});
@@ -680,7 +681,7 @@ var KO={'크림 베이지':'CREAM BEIGE','오트밀 베이지':'OATMEAL BEIGE','
 function ck(c){c=String(c||'').split(' / ')[0].trim();c=KO[c]||c;return c.toUpperCase().replace(/\s+/g,'').replace('GRAY','GREY')}
 function nk(n){return String(n||'').replace(/\s+/g,'')}
 function e2(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function md(x){x=String(x||'');return x?x.slice(5,10).replace('-','/')+(x.length>10?' '+x.slice(11,16):''):''}
+function md(x){x=String(x||'');return x?(+x.slice(5,7))+'/'+(+x.slice(8,10))+(x.length>10?' '+x.slice(11,16):''):''}
 function find(n){if(!S)return null;var k=nk(n);for(var x in S.P){var p=S.P[x];if(nk(x)===k&&(p.b||BR)===BR)return p}return null}
 function add(t){
  var pop=document.getElementById('pop');if(!pop||!S||pop.querySelector('.rsk'))return;

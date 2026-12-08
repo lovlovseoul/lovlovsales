@@ -209,7 +209,7 @@ function openP(n){var p=list().filter(function(x){return x.n===n})[0]||J.P.filte
  +'<div class="sec"><h4>고객 글 ('+p.det.length+'건, 최근 순)</h4>'+(p.det.length?p.det.map(function(x){return '<div class="det"><div class="dm">'+esc(x.d.slice(5).replace('-','/'))+' · '+esc(x.c)+' · '+esc(x.o)+' · <span class="'+(DEF[x.r]?'redc':'')+'">'+esc(x.r)+'</span></div>'+esc(x.t)+'</div>'}).join(''):'<div class="mu" style="font-size:12.5px">고객이 쓴 글 없음 (무신사·자사몰 일부는 사유 칸만 있음)</div>')+'</div>';
  var dr=$('#dr');dr.innerHTML=h;dr.classList.add('on');$('#dim').classList.add('on');dr.scrollTop=0;dr._p=p;
 }
-function mdd(x){x=String(x||'');return x?x.slice(5,10).replace('-','/')+(x.length>10?' '+x.slice(11,16):''):''}
+function mdd(x){x=String(x||'');return x?(+x.slice(5,7))+'/'+(+x.slice(8,10))+(x.length>10?' '+x.slice(11,16):''):''}
 function stkLine(p){var s=p.stk,A=J.stkAsof||{};if(!s)return '<div class="stkl"><span class="mu">재고 연결 안 됨 — 재고 시트에 같은 상품명이 없어요</span></div>';var av=s.st-s.sj,nx=s.nx;
  return '<div class="stkl"><span class="mu">재고 '+mdd(A.asof)+' 기준 · '+mdd(A.to)+' 판매까지 차감</span><span>현재고 <b>'+s.st.toLocaleString()+'</b></span><span>미송 <b class="'+(s.sj?'redc':'')+'">'+s.sj.toLocaleString()+'</b></span><span>가용 <b class="'+(av<0?'redc':'')+'">'+av.toLocaleString()+'</b></span><span>다음 입고 <b>'+(nx?mdd(nx[0])+' '+nx[1]+'장'+(nx[0]<(A.to||'')?' <em class="redc" style="font-style:normal;font-size:11px">예정일 지남</em>':''):'없음')+'</b></span></div>'}
 function optT(p,oc){var sc=p.stk?p.stk.col:null,rows=oc.slice();if(sc)Object.keys(sc).forEach(function(c){if(rows.indexOf(c)<0)rows.push(c)});
