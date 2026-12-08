@@ -87,7 +87,8 @@ for nm,chs in hits.items():
             if zo or (zd and (datetime.date.fromisoformat(zd[-1]['d'])-TODAY).days>5):
                 x=(zo or zd)[-1]; it['ch'][c]={'s':'rv','d':x['d'],'t':x.get('txt',''),'i':str(x['id'])}
             else:
-                x=(zd or z)[0]; it['ch'][c]={'s':'gen' if zd else 'unk','t':(x.get('txt') or '')+(' (기본 리드타임)' if zd else ''),'i':str(x['id'])}
+                x=(zd or z)[0]; ok=bool(zd) or ('발송' in (x.get('txt') or '') and '문구 없음' not in (x.get('txt') or ''))  # 12/8: '지금 주문 시 내일(수) 이내 발송예정'처럼 날짜 없이 바로 발송이면 일반
+                it['ch'][c]={'s':'gen' if ok else 'unk','t':(x.get('txt') or '')+(' (기본 리드타임)' if zd else ''),'i':str(x['id'])}
             continue
         v=R.get(c)
         if not v or all(p in (v.get('fails') or []) for p in mine): it['ch'][c]={'s':'unk','i':mine[0]}; continue
