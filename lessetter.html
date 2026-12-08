@@ -891,7 +891,8 @@ var S=null;fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).
 function nk(n){return String(n||'').replace(/\s+/g,'')}
 function nk2(n){return nk(String(n||'').replace(/[_\s]*\([^)]*,[^)]*\)/g,'').replace(/_\d?COLOR$/i,''))}
 function md(x){x=String(x||'');return x?(+x.slice(5,7))+'/'+(+x.slice(8,10))+(x.length>10?' '+x.slice(11,16):''):''}
-function find(n){var k=nk(n),k2=nk2(n),f=null;for(var x in S.P){if(nk(x)===k)return S.P[x];if(!f&&nk2(x)===k2)f=S.P[x]}return f}
+var BR=/lessetter/.test(location.pathname)?'레세터':'로브로브';
+function find(n){var k=nk(n),k2=nk2(n),f=null;for(var x in S.P){var p=S.P[x];if(p.b&&p.b!==BR)continue;if(nk(x)===k)return p;if(!f&&nk2(x)===k2)f=p}return f}
 function tick(){
  var res=document.getElementById('ps-res');if(!S||!res||res.hidden)return;
  var hd=res.querySelector('.ps-head'),h3=hd&&hd.querySelector('h3');if(!h3)return;
@@ -904,6 +905,25 @@ function tick(){
  hd.insertAdjacentHTML('afterend',h);
  var g=res.querySelector('.rsk-go');if(g)g.onclick=function(e){e.preventDefault();var b=res.querySelector('.stk-box');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})};
 }
+var KO={'크림 베이지':'CREAM BEIGE','오트밀 베이지':'OATMEAL BEIGE','미스티 베이지':'MISTY BEIGE','멜란지 그레이':'MELANGE GREY','라이트 베이지':'LIGHT BEIGE','애쉬 그레이':'ASH GREY','클라우디 크림':'CLOUDY CREAM','라이트 블루':'LIGHT BLUE','스카이 블루':'SKY BLUE','카키 브라운':'KHAKI BROWN','블랙':'BLACK','브라운':'BROWN','아이보리':'IVORY','카키':'KHAKI','그레이':'GREY','네이비':'NAVY','크림':'CREAM','오트밀':'OATMEAL','와인':'WINE','카멜':'CAMEL','레드':'RED','차콜':'CHARCOAL','베이지':'BEIGE','화이트':'WHITE','블루':'BLUE','퍼플':'PURPLE','버터':'BUTTER','모카':'MOCHA','핑크':'PINK','그린':'GREEN'};
+function ck(c){c=String(c||'').split(' · ')[0].split(' / ')[0].trim();c=KO[c]||c;return c.toUpperCase().replace(/\s+/g,'').replace('GRAY','GREY')}
+function e2(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function line(p){var st=0,sj=0,ins={};p.o.forEach(function(o){st+=Math.max(o.st||0,0);sj+=o.sj||0;(o.in||[]).forEach(function(x){if(!x.stale&&x.eta)ins[x.eta]=(ins[x.eta]||0)+(x.q||0)})});var av=st-sj,nx=Object.keys(ins).sort()[0];
+ return '<div class="rsk"><div class="rsk-h">재고 '+md(S.asof)+' 기준 · '+md(S.salesTo)+' 판매까지 차감</div><span>현재고 <b>'+st.toLocaleString()+'</b></span><span>미송 <b'+(sj?' class="rsk-neg"':'')+'>'+sj.toLocaleString()+'</b></span><span>가용 <b'+(av<0?' class="rsk-neg"':'')+'>'+av.toLocaleString()+'</b></span><span>다음 입고 <b>'+(nx?md(nx)+' '+ins[nx]+'장'+(nx<(S.salesTo||'')?' <i class="rsk-neg">예정일 지남</i>':''):'없음')+'</b></span></div>'}
+function aug(pop){   // 판매 팝업(컬러별): 위 재고 한 줄 + 컬러별 아래 '컬러별 재고' 표 + 맨 아래 상품 서랍 열기 (12/9 반품 팝업과 같은 모양)
+ var h4=pop.querySelector('h4');if(!h4)return;var n=h4.textContent.trim(),p=find(n),sub=pop.querySelector('.cpsub')||h4;
+ if(!p||!p.o||!p.o.length){sub.insertAdjacentHTML('afterend','<div class="rsk"><span class="rsk-h">재고 연결 안 됨 — 재고 시트에 같은 상품명이 없어요</span></div>')}
+ else{sub.insertAdjacentHTML('afterend',line(p));
+  var col={},ord=[];p.o.forEach(function(o){var k=ck(o.c);if(!col[k]){col[k]={n:o.c,st:0,sj:0};ord.push(k)}col[k].st+=Math.max(o.st||0,0);col[k].sj+=o.sj||0});
+  var labs=[].slice.call(pop.querySelectorAll('.seclab')),i=-1;labs.forEach(function(l,j){if(i<0&&l.textContent.trim()==='컬러별')i=j});
+  var sold={},so=[];if(i>=0){var el=labs[i].nextElementSibling;while(el&&!el.classList.contains('seclab')){if(el.classList.contains('crow')){var nm=el.querySelector('.cline span');var q=parseInt((el.querySelector('.cq')||{}).textContent,10)||0;if(nm){var k=ck(nm.textContent);sold[k]=(sold[k]||0)+q;if(so.indexOf(k)<0)so.push(k);if(!col[k]){col[k]={n:nm.textContent.trim(),st:null,sj:null}}}}el=el.nextElementSibling}}
+  var rows=so.concat(ord.filter(function(k){return so.indexOf(k)<0}));
+  var tb='<div class="seclab">컬러별 재고</div><table class="rsk-t"><tr><th>컬러</th><th>판매</th><th>현재고</th><th>미송</th></tr>'+rows.map(function(k){var c=col[k];return '<tr><td>'+e2(c.n)+'</td><td>'+(sold[k]||'<span class="z">0</span>')+'</td><td>'+(c.st==null?'<span class="z">-</span>':c.st.toLocaleString())+'</td><td>'+(c.sj?'<b class="rsk-neg">'+c.sj+'</b>':'<span class="z">'+(c.st==null?'-':'0')+'</span>')+'</td></tr>'}).join('')+'</table>';
+  if(i>=0&&labs[i+1])labs[i+1].insertAdjacentHTML('beforebegin',tb);else pop.insertAdjacentHTML('beforeend',tb)}
+ if(window.parent!==window){pop.insertAdjacentHTML('beforeend','<button type="button" class="rsk-open">상품 서랍 열기 →</button>');pop.querySelector('.rsk-open').onclick=function(ev){ev.stopPropagation();try{window.parent.postMessage({pbProd:n},location.origin)}catch(e){}}}
+ var top=parseFloat(pop.style.top)||8;pop.style.top=Math.max(8,Math.min(top,innerHeight-pop.offsetHeight-12))+'px';
+}
+setInterval(function(){if(!S)return;var pop=document.querySelector('.colorpop');if(pop&&!pop.hidden&&!pop.querySelector('.rsk')&&pop.querySelector('h4')){try{aug(pop)}catch(e){}}},250);
 var mo=new MutationObserver(function(){try{tick()}catch(e){}});
 function start(){var res=document.getElementById('ps-res');if(res)mo.observe(res,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});else setTimeout(start,500)}
 start();
@@ -917,5 +937,20 @@ start();
 #ps-res .rsk-neg{color:#C0392B;font-style:normal}
 html.dark #ps-res .rsk{border-color:rgba(255,255,255,.14)}
 html.dark #ps-res .rsk-neg{color:#FF8A80}
+.colorpop .rsk{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:baseline;margin:2px 0 4px;padding:8px 10px;border:1px solid rgba(0,0,0,.1);border-radius:10px;font-size:12px}
+.colorpop .rsk-h{flex-basis:100%;font-size:10.5px;color:#9AA3AD}
+.colorpop .rsk b{font-size:13.5px;margin-left:2px}
+.colorpop .rsk-neg{color:#C0392B;font-style:normal}
+.colorpop .rsk-t{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}
+.colorpop .rsk-t th{font-size:10.5px;color:#9AA3AD;font-weight:600;text-align:right;padding:3px 4px;border-bottom:1px solid #DCDFE4}
+.colorpop .rsk-t td{text-align:right;padding:4px;border-bottom:1px solid #F0F1F3;font-variant-numeric:tabular-nums}
+.colorpop .rsk-t th:first-child,.colorpop .rsk-t td:first-child{text-align:left}
+.colorpop .rsk-t .z{color:#C5CAD1}
+.colorpop .rsk-open,#pop .rsk-open{display:block;width:100%;margin-top:12px;padding:9px 0;border:0;border-radius:999px;background:#1A1D21;color:#fff;font:600 12.5px/1 inherit;cursor:pointer}
+html.dark .colorpop .rsk{border-color:rgba(255,255,255,.14)}
+html.dark .colorpop .rsk-neg{color:#FF8A80}
+html.dark .colorpop .rsk-t th{border-color:rgba(255,255,255,.12)}
+html.dark .colorpop .rsk-t td{border-color:rgba(255,255,255,.07)}
+html.dark .colorpop .rsk-open,html.dark #pop .rsk-open{background:#ECECEA;color:#1A1D21}
 </style>
 </body></html>

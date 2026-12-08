@@ -675,7 +675,8 @@ function card(){var v=document.getElementById('views');if(!v||!Object.keys(PM).l
   var f=v.querySelector('.card');if(f&&f.nextSibling)v.insertBefore(c,f.nextSibling);else v.appendChild(c)}
 if(typeof render==='function'){var _rd=render;render=function(){var r=_rd.apply(this,arguments);try{card()}catch(e){}return r}}
 fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PM=j||{};if(Object.keys(PM).length&&typeof render==='function')try{render()}catch(e){}}).catch(function(){})})();
-</script><script id="rstock-js">
+</script>
+<script id="rstock-js">
 (function(){
 var BR=/lessetter/.test(location.pathname)||document.title.indexOf('레세터')>=0?'레세터':'로브로브';
 var S=null;fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){S=j}).catch(function(){});
@@ -701,6 +702,7 @@ function add(t){
  var labs=[].slice.call(pop.querySelectorAll('.seclab')),i=-1;labs.forEach(function(l,j){if(l.textContent.trim()==='옵션별')i=j});
  var wrap='<div class="seclab">옵션별 재고</div>'+tb;
  if(i>=0&&labs[i+1])labs[i+1].insertAdjacentHTML('beforebegin',wrap);else pop.insertAdjacentHTML('beforeend',wrap);
+ if(window.parent!==window&&!pop.querySelector('.rsk-open')){pop.insertAdjacentHTML('beforeend','<button type="button" class="rsk-open">상품 서랍 열기 →</button>');pop.querySelector('.rsk-open').onclick=function(ev){ev.stopPropagation();try{window.parent.postMessage({pbProd:t.name},location.origin)}catch(e){}}}
  var top=parseFloat(pop.style.top)||8;pop.style.top=Math.max(8,Math.min(top,innerHeight-pop.offsetHeight-12))+'px';
 }
 if(typeof showPop==='function'){var _o=showPop;showPop=function(t,e){_o.apply(this,arguments);try{add(t)}catch(err){}}}
@@ -719,5 +721,7 @@ html.dark .rsk{border-color:rgba(255,255,255,.14)}
 html.dark .rsk-neg{color:#FF8A80}
 html.dark .rsk-t th{border-color:rgba(255,255,255,.12)}
 html.dark .rsk-t td{border-color:rgba(255,255,255,.07)}
+#pop .rsk-open{display:block;width:100%;margin-top:12px;padding:9px 0;border:0;border-radius:999px;background:#1A1D21;color:#fff;font:600 12.5px/1 inherit;cursor:pointer}
+html.dark #pop .rsk-open{background:#ECECEA;color:#1A1D21}
 </style>
 </body></html>
