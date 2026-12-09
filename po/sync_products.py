@@ -27,7 +27,7 @@ add = []
 for c, L in ids.items():
     for pid, nm, col in L:
         pid = str(pid)
-        if pid in have.get(c, set()) or not nm or nm.startswith('('): continue
+        if pid in have.get(c, set()) or pid in D.get('gone', {}).get(c, {}) or not nm or nm.startswith('('): continue  # gone = 공개 목록에서 빠져 뺀 것 (sync_listing.py)
         p = byk.get(key(nm))
         if not p:
             p = {'k': key(nm), 'name': nm, 'en': '', 'ch': {}}

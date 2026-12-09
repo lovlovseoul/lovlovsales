@@ -12,5 +12,5 @@ const optMs=async id=>{try{const j=await fetch('https://goods-detail.musinsa.com
 const hits=[],fails=[];let gone=0;const q=[...all];
 await Promise.all(Array.from({length:4},async()=>{while(q.length){const id=q.shift();window.__prog=(all.length-q.length)+'/'+all.length;try{const r=await fetch('/products/'+id);if(r.status===404){gone++;continue;}const h=await r.text();const t=g(h,'deliveryDueType');if(!t){fails.push(id);continue;}if(t==='RESERVATION')hits.push([id,g(h,'deliveryDueDay')||g(h,'willReleaseDate'),'예약배송 · '+md(g(h,'deliveryDueDay'))+' 이내 발송']);else{const L=await optMs(id);if(L.length)hits.push([id,L.map(x=>x[1]).sort()[0],'옵션별 예약배송 · '+L.map(x=>x[0]+' '+md(x[1])).join(', ')+' 이내 발송']);}}catch(e){fails.push(id);}await W(150);}}));
 function md(d){if(!d||d==='null')return '날짜 없음';const p=d.slice(0,10).split('-');return (+p[1])+'/'+(+p[2]);}
-window.__po=JSON.stringify({ch:'musinsa',listed:M.size,scanned:all.length,gone,fails,hits,new:NEW});
+window.__po=JSON.stringify({ch:'musinsa',listed:M.size,scanned:all.length,gone,fails,hits,new:NEW,miss:IDS.filter(x=>!M.has(x))});
 }catch(e){window.__po=JSON.stringify({err:String(e)});}})();'started'

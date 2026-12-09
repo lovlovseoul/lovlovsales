@@ -18,5 +18,5 @@ await Promise.all(Array.from({length:3},async()=>{while(q.length){const id=q.shi
   if(!tags&&ds.length&&ds[ds.length-1]<TODAY)stale.push(row);else hits.push(row);}  // 옵션명에 지난 날짜만 남은 건 예약으로 안 셈(stale: 옵션명 정리 필요)
  await W(200);}}));
 const NEW=[...M.keys()].filter(x=>!IDS.includes(x)).map(x=>[x,M.get(x).slice(0,70)]);
-window.__po=JSON.stringify({ch:'own',listed:M.size,scanned:M.size,gone:0,fails,hits,stale,new:NEW});
+window.__po=JSON.stringify({ch:'own',listed:M.size,scanned:M.size,gone:0,fails,hits,stale,new:NEW,miss:IDS.filter(x=>!M.has(x))});
 }catch(e){window.__po=JSON.stringify({err:String(e)});}})();'started'
