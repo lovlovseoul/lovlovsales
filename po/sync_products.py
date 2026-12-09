@@ -36,7 +36,7 @@ for c, L in ids.items():
         p['ch'].setdefault(c, []).append({'n': promo(nm) + ('_' + col if col else ''), 'c': colx, 'p': '', 'd': '', 'so': False, 'i': pid, 'x': []})
         have.setdefault(c, set()).add(pid); add.append((c, nm, col))
 s = s[:i + 5] + json.dumps(D, ensure_ascii=False) + ';' + s[j:]
-s = re.sub(r"const ASOF='[^']*';", "const ASOF='" + ASOF[:10] + "';", s, count=1)
+s = re.sub(r"const ASOF='[^']*';", "const ASOF='" + ASOF[:16] + "';", s, count=1)  # 12/10: 시간까지 표기
 open(HTML, 'w', encoding='utf-8').write(s)
 print('PROMO_STRIPPED', fixed); print('ADDED', len(add)); [print(' ', *a) for a in add]
 print('PRODUCTS', len(D['P']))
