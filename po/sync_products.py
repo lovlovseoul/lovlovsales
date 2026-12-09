@@ -9,11 +9,20 @@ s = open(HTML, encoding='utf-8').read()
 i = s.find('DATA='); j = s.find('\n', i)
 D = json.loads(s[i + 5:j].rstrip().rstrip(';'))
 key = lambda n: re.sub(r'\s+', '', n or '')
+# 12/10: 행사 소구 문구([30%쿠폰]·[직잭팟 특가]·[BEST]·[12/16 예약배송] 등)는 상품명에서 뺀다. [n차 리오더]·[OO PICK]·[컬러추가]·[단독]·[직진] 등 실제 상품명 문구는 유지
+PROMO = re.compile(r'\s*[\[(【]([^\])】]*(쿠폰|특가|잭팟|%|BEST|베스트|예약\s*배송|예약\s*발송|순차\s*발송|세일|SALE|할인|타임\s*딜|무료\s*배송|적립)[^\])】]*)[\])】]\s*', re.I)
+promo = lambda n: re.sub(r'\s+', ' ', PROMO.sub(' ', n or '')).strip()
 byk = {p['k']: p for p in D['P']}
 have = {}
 for p in D['P']:
     for c, L in p['ch'].items():
         for x in L: have.setdefault(c, set()).add(str(x['i']))
+fixed = 0
+for p in D['P']:
+    for L in p['ch'].values():
+        for x in L:
+            y = promo(x['n'])
+            if y != x['n']: x['n'] = y; fixed += 1
 add = []
 for c, L in ids.items():
     for pid, nm, col in L:
@@ -24,10 +33,10 @@ for c, L in ids.items():
             p = {'k': key(nm), 'name': nm, 'en': '', 'ch': {}}
             D['P'].append(p); byk[p['k']] = p
         colx = '' if re.search(r'colou?r|col\)|\d', col or '', re.I) else (col or '')
-        p['ch'].setdefault(c, []).append({'n': nm + ('_' + col if col else ''), 'c': colx, 'p': '', 'd': '', 'so': False, 'i': pid, 'x': []})
+        p['ch'].setdefault(c, []).append({'n': promo(nm) + ('_' + col if col else ''), 'c': colx, 'p': '', 'd': '', 'so': False, 'i': pid, 'x': []})
         have.setdefault(c, set()).add(pid); add.append((c, nm, col))
 s = s[:i + 5] + json.dumps(D, ensure_ascii=False) + ';' + s[j:]
 s = re.sub(r"const ASOF='[^']*';", "const ASOF='" + ASOF[:10] + "';", s, count=1)
 open(HTML, 'w', encoding='utf-8').write(s)
-print('ADDED', len(add)); [print(' ', *a) for a in add]
+print('PROMO_STRIPPED', fixed); print('ADDED', len(add)); [print(' ', *a) for a in add]
 print('PRODUCTS', len(D['P']))
