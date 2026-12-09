@@ -123,7 +123,7 @@ html.dark .dec select,html.dark .dec textarea,html.dark .ctl input{background:#1
 html.dark .tg{background:#2a2d32;color:#cfd4dc}html.dark .tg.bad{background:#3a2020;color:#ff9b8f}
 html.dark .bdg.me{background:#2a2d32;color:#d0d5dd;border-color:#3a3d44}html.dark .bdg.noro{background:#3a2622;color:#ffb4a6}
 html.dark .dec button{background:#eee;color:#111}html.dark .btog button.on{background:#eee;color:#111}
-</style></head><body>
+</style><style id="pb-perf">html body .card,html body .ps,html body .v4-side,html body .v4-ref,html body .v7-search,html body .v7-date,html body .sbox,html body .stats>*,html body .tbl,html body .tw,html body .seg,html body .months,html body .scope{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style></head><body>
 <div class="wrap">
 <div class="top"><header><h1>제품 이슈</h1><div class="sub" id="asof"></div></header>
 <div class="btog" id="btog"><button data-b="로브로브" class="on">로브로브</button><button data-b="레세터">레세터</button></div></div>
@@ -350,4 +350,12 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-<script src="pbsticky.js?v=1208" defer></script></body></html>
+<script src="pbsticky.js?v=1208" defer></script><script id="pb-perf-js">(function(){var L=null,last='';
+function sync(){var b=document.body;if(!b)return;b.style.removeProperty('background');b.style.removeProperty('background-color');var cs=getComputedStyle(b),img=cs.backgroundImage,col=cs.backgroundColor,key=img+'|'+col;
+if(!L){L=document.createElement('div');L.id='pb-bg';L.setAttribute('aria-hidden','true');L.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background-repeat:no-repeat';b.insertBefore(L,b.firstChild)}
+if(key!==last){L.style.backgroundImage=img;L.style.backgroundColor=col;L.style.backgroundSize=cs.backgroundSize;L.style.backgroundPosition=cs.backgroundPosition;last=key}
+b.style.setProperty('background','transparent','important')}
+var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;sync()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-th','style']});
+})();</script></body></html>

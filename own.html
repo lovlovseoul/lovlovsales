@@ -88,7 +88,7 @@ html body th{font-weight:500;color:#9C9C98;letter-spacing:0;background:transpare
 html body tr:hover td{background:rgba(255,255,255,.5)}
 html body thead th,html body th{position:relative}
 </style>
-</head>
+<style id="pb-perf">html body .card,html body .ps,html body .v4-side,html body .v4-ref,html body .v7-search,html body .v7-date,html body .sbox,html body .stats>*,html body .tbl,html body .tw,html body .seg,html body .months,html body .scope{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style></head>
 <body><div class="wrap">
 <nav class="view"><a href="ranking.html">상품 랭킹</a><a href="keywords.html">검색어</a><a href="own.html" class="on">로브로브·레세터</a></nav>
 <header><h1>로브로브·레세터 랭킹</h1><div class="sub" id="take">불러오는 중…</div></header>
@@ -362,4 +362,12 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-</body></html>
+<script id="pb-perf-js">(function(){var L=null,last='';
+function sync(){var b=document.body;if(!b)return;b.style.removeProperty('background');b.style.removeProperty('background-color');var cs=getComputedStyle(b),img=cs.backgroundImage,col=cs.backgroundColor,key=img+'|'+col;
+if(!L){L=document.createElement('div');L.id='pb-bg';L.setAttribute('aria-hidden','true');L.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background-repeat:no-repeat';b.insertBefore(L,b.firstChild)}
+if(key!==last){L.style.backgroundImage=img;L.style.backgroundColor=col;L.style.backgroundSize=cs.backgroundSize;L.style.backgroundPosition=cs.backgroundPosition;last=key}
+b.style.setProperty('background','transparent','important')}
+var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;sync()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-th','style']});
+})();</script></body></html>
