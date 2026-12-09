@@ -2659,7 +2659,7 @@ var _bh37=briefHTML;briefHTML=function(){var h=_bh37();if(!h||!DATA.L)return h;
 // ================= 12/10 국주: 홈 '이번 달 매출' LOVLOV = 작년 같은 기간(전 판매처) 대비 · LESSETTER는 전월 대비 그대로 =================
 function lySum37(a,b){var s=0,n=0,d=a;while(d<=b){var v=lyAmt37(d);if(v!=null){s+=v;n++}d=addD(d,1)}return n?s:null}
 var _ah37=A.home;A.home=function(){_ah37();LOAD.then(function(){var el=$('#hSales'),L=monthStat(DATA.L);if(!el||!L||!L.last)return;
- var a=L.last.slice(0,8)+'01',ya=ly37(a),yl=ly37(L.last),pa=lySum37(a,L.last),y=+ya.slice(0,4),m=+ya.slice(5,7),dim=new Date(y,m,0).getDate(),full=lySum37(ya,ya.slice(0,8)+String(dim).padStart(2,'0'));
+ var a=L.last.slice(0,8)+'01',ya=ly37(a),yl=ly37(L.last),pa=lySum37(a,L.last),y=+ya.slice(0,4),m=+ya.slice(5,7),dim=new Date(y,m,0).getDate(),full=lySum37(a,a.slice(0,8)+String(dim).padStart(2,'0'));
  var box=el.querySelector('.kpi2>div'),d=box&&box.querySelector('.d');if(!d)return;
  if(pa){var dp=(L.amt-pa)/pa*100;d.innerHTML='<span class="dl '+(dp>=0?'up':'dn')+'">'+(dp>=0?'▲':'▼')+' '+Math.abs(dp).toFixed(1)+'%</span> 작년 '+md(ya)+(yl!==ya?'–'+(+yl.slice(8)):'')+' 대비 ('+fm(pa)+')'}
  else d.innerHTML='<span class="sm">작년 같은 기간 매출 없음</span>';
