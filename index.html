@@ -2647,6 +2647,15 @@ function iss37(name){var dr=document.getElementById('prdr');if(!dr||dr.querySele
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.iss37');if(!b)return;e.stopPropagation();e.preventDefault();var g=b.getAttribute('data-go').split('/');go(g[0],g[1]);var shut=function(){var dr=document.getElementById('prdr');if(dr)dr.classList.remove('on');[].forEach.call(document.querySelectorAll('.scrim.on'),function(x){x.classList.remove('on')})};shut();requestAnimationFrame(function(){requestAnimationFrame(shut)});setTimeout(shut,120)},true);
 var _openProd37=openProd;openProd=function(name){var r=_openProd37.apply(this,arguments);try{iss37(name);pm37Put(name);setTimeout(function(){pm37Put(name)},400);setTimeout(function(){pm37Put(name)},1500)}catch(e){console.warn('pmemo',e)}return r};
 
+// ================= 12/10 국주 확정: 홈 '어제 하루' 로브로브 실결제 = 전년 전 판매처 동기(작년 같은 날짜) 대비 =================
+// 작년 값: home.json LY (2025-11·12 = 전 판매처 정정, 그 외 W컨셉 원본 — 그때 다른 판매처 거의 없음). 2026-08 이후 날짜의 작년은 판매 대시보드 전 채널(DATA.L)
+function ly37(d){var y=(+d.slice(0,4)-1)+d.slice(4);return y.slice(5)==='02-29'?y.slice(0,5)+'02-28':y}
+function lyAmt37(d){var y=ly37(d),J=(DATA.home&&DATA.home.LY)||{};if(J[y]!=null)return J[y];var M=DATA.L&&DATA.L[y.slice(0,7)],x=M&&M.combined.dayTotals[y];return x&&x.amt?x.amt:null}
+var _bh37=briefHTML;briefHTML=function(){var h=_bh37();if(!h||!DATA.L)return h;
+ var a=lastDay(DATA.L),d=a.d,t=((a.M.combined.dayTotals||{})[d]||{}).amt||0,y=ly37(d),la=lyAmt37(d);
+ var x=la?emv(pct(t,la),'작년 '+md(y)+'('+wdOf(y)+') 대비')+'<span class="cmpx">작년 같은 날 전 판매처 '+fm(la)+'</span>':'<span class="cmpx">작년 같은 날 매출 없음</span>';
+ return h.replace(/(로브로브 실결제<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+x+p3})};
+
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
 </script>

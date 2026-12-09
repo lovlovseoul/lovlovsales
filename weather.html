@@ -110,7 +110,7 @@ html body thead th,html body th{position:relative}
 <button class="vtab on" data-v="day">일별</button><button class="vtab" data-v="wk">주별</button><button class="vtab" data-v="mon">월별</button><button class="vtab" data-v="yr">년별</button>
 </div>
 <div id="view"></div>
-<div class="foot">출처: Open-Meteo Historical Weather API(ERA5 재분석) + Forecast API, 서울 37.57N 126.97E. W컨셉 매출: ~2026-07 W컨셉 주문원본(취소 제외, 직원구매 미제외) / 2026-08~ 판매 대시보드 기준(직원·체험단 제외). 로브로브 전체(2026-08~)·레세터(2026-10~)는 판매 대시보드 일 합계.</div>
+<div class="foot">출처: Open-Meteo Historical Weather API(ERA5 재분석) + Forecast API, 서울 37.57N 126.97E. W컨셉 매출: ~2026-07 W컨셉 주문원본(취소 제외, 직원구매 미제외) / 2026-08~ 판매 대시보드 기준(직원·체험단 제외). 전 판매처(기본) = 로브로브 모든 판매처 일 합계: 2026-08~ 판매 대시보드, 2025-11·12 작년 전 판매처 정정값(W 결제 후 취소·무신사 배송 전 취소 뺌), 그 외 W컨셉 주문원본. 레세터(2026-10~)는 레세터 판매 일 합계.</div>
 </div>
 <div class="tip" id="tip"></div>
 <script id="numfmt">window.__man=function(v){if(v==null||isNaN(v))return '–';var a=Math.abs(v),g=v<0?'−':'';return g+(a>=1e8?(+(a/1e8).toFixed(2))+'억':a>=1e4?Math.round(a/1e4).toLocaleString()+'만':Math.round(a).toLocaleString())};(function(){var RX=/([−\-]?)₩\s?(\d{1,3}(?:,\d{3}){2,})/g,T;function run(){if(!document.body)return;var w=document.createTreeWalker(document.body,4),n,L=[];while(n=w.nextNode())if(n.nodeValue.indexOf('₩')>=0)L.push(n);L.forEach(function(n){var el=n.parentElement;if(!el||el.closest('td,th,table,input,textarea,svg,[data-nofmt]'))return;if(parseFloat(getComputedStyle(el).fontSize)>=20)return;var t=n.nodeValue,nt=t.replace(RX,function(m,s,d){var v=+d.replace(/,/g,'');return v<1e6?m:(s?'−':'')+__man(v)});if(nt!==t){if(!el.title)el.title=t.trim();n.nodeValue=nt}})}new MutationObserver(function(){clearTimeout(T);T=setTimeout(run,150)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});window.addEventListener('load',run)})();</script>
@@ -129,7 +129,7 @@ const won=x=>x==null?'–':__man(x);
 const ICON=c=>c==null?'':c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
 const WTXT=c=>c==null?'':c===0?'맑음':c<=2?'구름조금':c===3?'흐림':c<=48?'안개':c<=57?'이슬비':c<=67?'비':c<=77?'눈':c<=82?'소나기':c<=86?'눈':'뇌우';
 let D={},S={},SA={},TODAY=iso(new Date());
-const SKN={W:'W컨셉',L:'로브로브 전체',S:'레세터'};
+const SKN={L:'전 판매처',W:'W컨셉',S:'레세터'};
 const tip=document.getElementById('tip');
 function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
 function hideTip(){tip.style.opacity=0}
@@ -179,7 +179,7 @@ function chart({xs,series,bars,h=260,yfmt=v=>v+'°',labels,tipf,zero=true,barsfm
 }
 
 /* ---------- views ---------- */
-const st={v:'day',month:TODAY.slice(0,7),sales:true,season:null,sk:location.hash==='#les'?'S':'W'};
+const st={v:'day',month:TODAY.slice(0,7),sales:true,season:null,sk:location.hash==='#les'?'S':'L'};
 const KSEL=()=>`<select id="selK" title="겹쳐볼 매출">${Object.keys(SKN).map(k=>`<option value="${k}" ${k===st.sk?'selected':''}>${SKN[k]}</option>`).join('')}</select>`;
 const months=()=>{const out=[];let d=P(START);const end=P(TODAY);while(d<=end){out.push(iso(d).slice(0,7));d.setMonth(d.getMonth()+1)}return out.reverse()};
 const seasonOf=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return m>=9?y:y-1};
@@ -263,15 +263,15 @@ function viewYr(){
 function render(){
   const v=document.getElementById('view');
   let html=st.v==='day'?viewDay():st.v==='wk'?viewWk():st.v==='mon'?viewMon():viewYr();
-  if(st.sk!=='W'){const n=SKN[st.sk];html=html.replace(/W컨셉 매출 겹쳐보기/g,'매출 겹쳐보기').replace(/(올해 |작년 같은 날 |>)W컨셉 매출/g,'$1'+n+' 매출').replace(/W컨셉 (이번 달|월) 합계/g,n+' $1 합계').replace(/W매출/g,n+' 매출').replace(/작년 W매출/g,'작년 '+n);if(st.sk!=='W')html=html.replace('<div class="ctrl">','<div class="ctrl"><span class="muted" style="font-size:11px;order:9;flex-basis:100%">'+n+' 매출은 '+(st.sk==='S'?'2026-10':'2026-08')+'부터 — 작년 같은 날 비교는 비어 있어요</span>')}
+  if(st.sk!=='W'){const n=SKN[st.sk];html=html.replace(/W컨셉 매출 겹쳐보기/g,'매출 겹쳐보기').replace(/(올해 |작년 같은 날 |>)W컨셉 매출/g,'$1'+n+' 매출').replace(/W컨셉 (이번 달|월) 합계/g,n+' $1 합계').replace(/W매출/g,n+' 매출').replace(/작년 W매출/g,'작년 '+n);if(st.sk!=='W')html=html.replace('<div class="ctrl">','<div class="ctrl"><span class="muted" style="font-size:11px;order:9;flex-basis:100%">'+(st.sk==='S'?n+' 매출은 2026-10부터 — 작년 같은 날 비교는 비어 있어요':'전 판매처 = 로브로브 모든 판매처 합계 · 작년: 2025-11·12는 전 판매처(결제 후 취소 정정), 그 전은 W컨셉 원본(그때 다른 판매처 거의 없음)')+'</span>')}
   v.innerHTML=html;
   const sm=document.getElementById('selM');if(sm)sm.onchange=e=>{st.month=e.target.value;save();render()};
   const ss=document.getElementById('selS');if(ss)ss.onchange=e=>{st.season=+e.target.value;render()};
   const sk=document.getElementById('selK');if(sk)sk.onchange=e=>{st.sk=e.target.value;S=SA[st.sk]||{};st.sales=true;save();render()};
   ['chkS','chkS2'].forEach(id=>{const c=document.getElementById(id);if(c)c.onchange=e=>{st.sales=e.target.checked;save();render()}});
 }
-function save(){try{localStorage.setItem('wx_st',JSON.stringify({v:st.v,sales:st.sales,sk:st.sk}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('wx_st')||'{}');if(o.v)st.v=o.v;if(o.sales!=null)st.sales=o.sales;if(o.sk&&location.hash!=='#les')st.sk=o.sk}catch(e){}
+function save(){try{localStorage.setItem('wx_st2',JSON.stringify({v:st.v,sales:st.sales,sk:st.sk}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('wx_st2')||'{}');if(o.v)st.v=o.v;if(o.sales!=null)st.sales=o.sales;if(o.sk&&location.hash!=='#les')st.sk=o.sk}catch(e){}
 document.querySelectorAll('.vtab').forEach(b=>{b.classList.toggle('on',b.dataset.v===st.v);b.onclick=()=>{st.v=b.dataset.v;document.querySelectorAll('.vtab').forEach(x=>x.classList.toggle('on',x===b));save();render()}});
 load().then(()=>{renderWeek();render()}).catch(e=>{document.getElementById('week').innerHTML='<div class="err">날씨 데이터를 불러오지 못했어: '+e.message+'</div>';console.error(e)});
 </script>
