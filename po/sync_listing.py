@@ -7,7 +7,7 @@
 # 하는 일
 #   1) 목록에 있는데 탭에 없는 상품번호 → 그 상품 칸에 추가 (상품명으로 묶음, 없으면 새 상품) + ids.json 에도 추가
 #   2) 탭에 있는데 목록에 없는 상품번호 → 탭에서 뺌 (판매중지·미노출) + ids.json 에서도 뺌 + DATA.gone 에 기록
-#      안전장치: 이번 목록 수가 탭의 그 채널 등록 수의 80% 미만이면 수집 실패로 보고 빼지 않음
+#      안전장치: 목록 수가 기존 95% 미만이거나 한 번에 max(6, 3%)개 넘게 빠지면 수집 실패로 보고 빼지 않음(보류 로그)
 #   3) 새 등록명은 행사 소구 문구([30%쿠폰]·특가·BEST·예약배송 등) 제거해서 넣음
 #   4) 채널 칸이 하나도 안 남은 상품은 목록에서 뺌
 import json, re, sys, os, glob
@@ -47,7 +47,10 @@ for f in sorted(glob.glob(os.path.join(RD, 'res_*.json'))):
     miss = {str(x) for x in R['miss']}
     cur = {str(x['i']): (p, x) for p in D['P'] for x in p['ch'].get(ch, [])}
     nids = len(ids.get(ch, []))
-    ok = R.get('listed', 0) >= 0.8 * nids
+    # 안전장치: 목록이 덜 긁혔을 때(백그라운드 탭 스크롤 멈춤 등) 멀쩡한 상품을 빼지 않도록
+    #   목록 수가 기존의 95% 이상이고, 한 번에 빠지는 수가 max(6, 기존의 3%) 이하일 때만 뺌
+    nmiss = len(miss & set(cur))
+    ok = R.get('listed', 0) >= 0.95 * nids and nmiss <= max(6, int(nids * 0.03))
     add = rem = 0
     # 1) 추가
     for pid, nm in [(str(a), b or '') for a, b in R.get('new', [])]:
@@ -78,7 +81,7 @@ for f in sorted(glob.glob(os.path.join(RD, 'res_*.json'))):
             rem += 1; log.append(f'  - {ch} {pid} {x["n"]}')
         chk[ch] = T
     else:
-        log.append(f'  ! {ch}: 목록 {R.get("listed",0)}개 < 기존 {nids}개의 80% → 수집 실패로 보고 빼기 안 함')
+        log.append(f'  ! {ch}: 목록 {R.get("listed",0)}개 / 기존 {nids}개, 빠질 것 {nmiss}개 → 수집이 덜 됐을 수 있어 빼기 보류 (확인 필요)')
     print(f'{ch}: 목록 {R.get("listed",0)} / 기존 {nids} → 추가 {add} · 뺌 {rem}' + ('' if ok else ' (빼기 보류)'))
 # 4) 빈 상품 제거
 emp = [p['name'] for p in D['P'] if not p['ch']]
