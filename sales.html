@@ -1040,4 +1040,12 @@ html.dark .colorpop .rsk-t th{border-color:rgba(255,255,255,.12)}
 html.dark .colorpop .rsk-t td{border-color:rgba(255,255,255,.07)}
 html.dark .colorpop .rsk-open,html.dark #pop .rsk-open{background:#ECECEA;color:#1A1D21}
 </style>
-</body></html>
+<script id="pb-perf-js">(function(){var L=null,last='';
+function sync(){var b=document.body;if(!b)return;b.style.removeProperty('background');b.style.removeProperty('background-color');var cs=getComputedStyle(b),img=cs.backgroundImage,col=cs.backgroundColor,key=img+'|'+col;
+if(!L){L=document.createElement('div');L.id='pb-bg';L.setAttribute('aria-hidden','true');L.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background-repeat:no-repeat';b.insertBefore(L,b.firstChild)}
+if(key!==last){L.style.backgroundImage=img;L.style.backgroundColor=col;L.style.backgroundSize=cs.backgroundSize;L.style.backgroundPosition=cs.backgroundPosition;last=key}
+b.style.setProperty('background','transparent','important')}
+var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;sync()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-th','style']});
+})();</script></body></html>
