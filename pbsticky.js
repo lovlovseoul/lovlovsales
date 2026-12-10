@@ -13,7 +13,12 @@ var CFG={
  'preorder.html':{sec:'.card',top:''},
  'products.html':{sec:'.tbl',top:''},
  'ranking.html':{sec:'section.card',top:''},
- 'issues.html':{sec:'.card',top:''}
+ 'issues.html':{sec:'.card',top:''},
+ // 12/11 국주: 다른 탭은 표 머리글(기준바)만 고정 — 섹션 제목 등 다른 건 안 붙임
+ 'weather.html':{sec:'.card',top:'',thOnly:1},
+ 'stock.html':{sec:'.card',top:'',thOnly:1},
+ 'keywords.html':{sec:'.card,section',top:'',thOnly:1},
+ 'own.html':{sec:'.card,section',top:'',thOnly:1}
 };
 var cfg=CFG[F]||(F.indexOf('index')===0?CFG['index.html']:null);if(!cfg)return;
 var HEADS=['.top','.ch','.hedt','.ib-dh','.chead','.ps-head','.cardh','.card-h'];
@@ -95,7 +100,7 @@ function scan(){
   var chart=[].some.call(sec.querySelectorAll('svg,canvas'),function(g){return !g.closest('table')&&g.getBoundingClientRect().height>110});
   var st0=sec.getBoundingClientRect().top,cH=0;[].forEach.call(sec.children,function(ch){if(vis(ch))cH=Math.max(cH,ch.getBoundingClientRect().bottom-st0)});
   var tall=(cfg.always&&sec.matches(cfg.always))||(!chart&&cH>vh*1.2);
-  if(!blocked&&tall){H=headOf(sec);
+  if(!blocked&&tall&&!cfg.thOnly){H=headOf(sec);
    if(H){var scs=getComputedStyle(sec);
     if(!H.__pbs){H.__pbs=1;var hcs=getComputedStyle(H);H.__pl=parseFloat(hcs.paddingLeft)||0;H.__pr=parseFloat(hcs.paddingRight)||0;H.__orig=[H.style.top,H.style.marginLeft,H.style.marginRight,H.style.paddingLeft,H.style.paddingRight]}
     HS.add(H);

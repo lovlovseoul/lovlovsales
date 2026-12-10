@@ -97,7 +97,7 @@ html body thead th,html body th{position:relative}
 <div class="brandrow"><a href="sales.html">로브로브</a><a href="lessetter.html">레세터</a><a href="weather.html" class="on">날씨</a></div>
 <header>
 <h1>서울 날씨</h1>
-<div class="sub">서울(종로) 일별 기온 · 과거는 관측 재분석값, 오늘 이후는 예보 · 데이터 Open-Meteo (기상청 공식 관측값과 1~2° 차이 날 수 있음) · 요일지수 = W컨셉 일매출 요일별 평균 대비 (1.00=평균)</div>
+<div class="sub">서울(종로) 일별 기온 · 과거는 관측 재분석값, 오늘 이후는 예보 · 데이터 Open-Meteo (기상청 공식 관측값과 1~2° 차이 날 수 있음) · 요일지수 = 로브로브 전 판매처 일매출의 요일별 평소 비율 (최근 12주 주 평균 대비 중앙값 · 1.00 = 그 주 평균, 행사 영향 줄인 값<span id="dowNote"></span>)</div>
 </header>
 
 <div class="card" style="margin-top:18px">
@@ -110,13 +110,13 @@ html body thead th,html body th{position:relative}
 <button class="vtab on" data-v="day">일별</button><button class="vtab" data-v="wk">주별</button><button class="vtab" data-v="mon">월별</button><button class="vtab" data-v="yr">년별</button>
 </div>
 <div id="view"></div>
-<div class="foot">출처: Open-Meteo Historical Weather API(ERA5 재분석) + Forecast API, 서울 37.57N 126.97E. W컨셉 매출: ~2026-07 W컨셉 주문원본(취소 제외, 직원구매 미제외) / 2026-08~ 판매 대시보드 기준(직원·체험단 제외). 전 판매처(기본) = 로브로브 모든 판매처 일 합계: 2026-08~ 판매 대시보드, 2025-11·12 작년 전 판매처 정정값(W 결제 후 취소·무신사 배송 전 취소 뺌), 그 외 W컨셉 주문원본. 레세터(2026-10~)는 레세터 판매 일 합계.</div>
+<div class="foot">출처: 날씨 = Open-Meteo Historical Weather API(ERA5 재분석) + Forecast API, 서울 37.57N 126.97E. 매출 = 실결제(취소 차감 · 반품 미차감). 로브로브 전 판매처(기본) = 로브로브 모든 판매처 일 합계: 2026-08~ 판매 대시보드, 2025-08~12 작년 판매처별 파일(2025-11·12 W 결제 후 취소·무신사 배송 전 취소 뺀 정정값), 그 전은 W컨셉 주문원본만(다른 판매처 없음). 레세터 포함 = + 레세터 무신사(2026-10~). W컨셉만 보기 = ~2026-07 W컨셉 주문원본(직원구매 미제외) / 2026-08~ 판매 대시보드(직원·체험단 제외). 요일지수 = 로브로브 전 판매처 최근 12주.</div>
 </div>
 <div class="tip" id="tip"></div>
 <script id="numfmt">window.__man=function(v){if(v==null||isNaN(v))return '–';var a=Math.abs(v),g=v<0?'−':'';return g+(a>=1e8?(+(a/1e8).toFixed(2))+'억':a>=1e4?Math.round(a/1e4).toLocaleString()+'만':Math.round(a).toLocaleString())};(function(){var RX=/([−\-]?)₩\s?(\d{1,3}(?:,\d{3}){2,})/g,T;function run(){if(!document.body)return;var w=document.createTreeWalker(document.body,4),n,L=[];while(n=w.nextNode())if(n.nodeValue.indexOf('₩')>=0)L.push(n);L.forEach(function(n){var el=n.parentElement;if(!el||el.closest('td,th,table,input,textarea,svg,[data-nofmt]'))return;if(parseFloat(getComputedStyle(el).fontSize)>=20)return;var t=n.nodeValue,nt=t.replace(RX,function(m,s,d){var v=+d.replace(/,/g,'');return v<1e6?m:(s?'−':'')+__man(v)});if(nt!==t){if(!el.title)el.title=t.trim();n.nodeValue=nt}})}new MutationObserver(function(){clearTimeout(T);T=setTimeout(run,150)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});window.addEventListener('load',run)})();</script>
 <script>
 const LAT=37.5714,LON=126.9658,START='2023-08-01';
-const DOWI=[1.11,0.99,0.90,0.92,0.80,0.79,1.17]; // 월..일
+let DOWI=[1.07,1.01,1.01,0.89,0.81,0.81,1.21],DOWN='';   // 월..일 — 12/11: 로브로브 전 판매처 최근 12주(주 평균 대비 요일 매출 중앙값)로 다시 계산 (mkDOW)
 const DN=['월','화','수','목','금','토','일'];
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -133,6 +133,10 @@ const SKN={L:'로브로브 전 판매처',A:'레세터 포함 전 판매처',W:'
 const ALL=()=>st.sk==='L'||st.sk==='A';
 const pc=(a,b)=>a&&b?(a-b)/b*100:null;
 const PC=(a,b)=>{const x=pc(a,b);return x==null?'<span class="muted">–</span>':`<span class="${x>=0?'gu':'gd'}">${x>=0?'▲':'▼'} ${Math.abs(x).toFixed(1)}%</span>`};
+function mkDOW(){const L=SA.L||{},ks=Object.keys(L).sort();if(!ks.length)return;let e=ks[ks.length-1];while(dow(e)!==6)e=add(e,-1);const R=[[],[],[],[],[],[],[]];let n=0,first='';
+ for(let w=0;w<12;w++){const sun=add(e,-7*w),ds=[0,1,2,3,4,5,6].map(i=>add(sun,i-6)),v=ds.map(d=>L[d]);if(v.some(x=>x==null))continue;const m=v.reduce((a,b)=>a+b,0)/7;if(m<=0)continue;v.forEach((x,i)=>R[i].push(x/m));n++;first=ds[0]}
+ if(n<4)return;const med=a=>{const s=a.slice().sort((x,y)=>x-y),k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};DOWI=R.map(med);DOWN=`${n}주 · ${+first.slice(5,7)}/${+first.slice(8)}–${+e.slice(5,7)}/${+e.slice(8)}`;
+ const sb=document.getElementById('dowNote');if(sb)sb.textContent=' · '+DOWN}
 function mkA(){const A={},L=SA.L||{},S2=SA.S||{};for(const d in L)A[d]=L[d];for(const d in S2)A[d]=(A[d]||0)+S2[d];SA.A=A}
 const tip=document.getElementById('tip');
 function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
@@ -147,7 +151,7 @@ async function load(){
   const put=(src,fc)=>{const t=src.daily.time;t.forEach((d,i)=>{const o={mx:src.daily.temperature_2m_max[i],mn:src.daily.temperature_2m_min[i],mean:src.daily.temperature_2m_mean[i],pr:src.daily.precipitation_sum[i],sn:src.daily.snowfall_sum[i],wc:src.daily.weather_code[i],fc};if(src.daily.precipitation_probability_max)o.pp=src.daily.precipitation_probability_max[i];if(o.mn==null&&o.mx==null)return;if(fc&&D[d]&&!D[d].fc&&d<TODAY)return;D[d]=Object.assign(D[d]||{},o)})};
   put(a,false);put(f,true);
   for(const d in D){if(D[d].mean==null&&D[d].mn!=null)D[d].mean=(D[d].mn+D[d].mx)/2}
-  try{SA=await fetch('wsales.json?v='+Date.now()).then(r=>r.json());mkA();S=SA[st.sk]||SA.W||{}}catch(e){S={}}
+  try{SA=await fetch('wsales.json?v='+Date.now()).then(r=>r.json());mkA();mkDOW();S=SA[st.sk]||SA.W||{}}catch(e){S={}}
 }
 const drop=d=>{const p=D[add(d,-1)];return p&&D[d]&&D[d].mn!=null&&p.mn!=null?D[d].mn-p.mn:null};
 
@@ -269,7 +273,7 @@ function viewYr(){
 function render(){
   const v=document.getElementById('view');
   let html=st.v==='day'?viewDay():st.v==='wk'?viewWk():st.v==='mon'?viewMon():viewYr();
-  if(st.sk!=='W'){const n=SKN[st.sk];html=html.replace(/W컨셉 매출 겹쳐보기/g,'매출 겹쳐보기').replace(/(올해 |작년 같은 날 |>)W컨셉 매출/g,'$1'+n+' 매출').replace(/W컨셉 (이번 달|월) 합계/g,n+' $1 합계').replace(/W매출/g,n+' 매출').replace(/작년 W매출/g,'작년 '+n);if(st.sk!=='W')html=html.replace('<div class="ctrl">','<div class="ctrl"><span class="muted" style="font-size:11px;order:9;flex-basis:100%">'+(st.sk==='S'?n+' 매출은 2026-10부터 — 작년 같은 날 비교는 비어 있어요':'로브로브 전 판매처 = 로브로브 모든 판매처 합계 · 레세터 포함 = + 레세터(2026-10~) · 작년엔 레세터가 없어서 작년 = 로브로브 전 판매처(2025-11·12는 결제 후 취소 정정, 그 전은 W컨셉 원본). 이번 달 작년 대비는 어제까지 같은 날짜끼리')+'</span>')}
+  if(st.sk!=='W'){const n=SKN[st.sk];html=html.replace(/W컨셉 매출 겹쳐보기/g,'매출 겹쳐보기').replace(/(올해 |작년 같은 날 |>)W컨셉 매출/g,'$1'+n+' 매출').replace(/W컨셉 (이번 달|월) 합계/g,n+' $1 합계').replace(/W매출/g,n+' 매출').replace(/작년 W매출/g,'작년 '+n);if(st.sk!=='W')html=html.replace('<div class="ctrl">','<div class="ctrl"><span class="muted" style="font-size:11px;order:9;flex-basis:100%">'+(st.sk==='S'?n+' 매출은 2026-10부터 — 작년 같은 날 비교는 비어 있어요':'로브로브 전 판매처 = 로브로브 모든 판매처 합계 · 레세터 포함 = + 레세터(2026-10~) · 작년엔 레세터가 없어서 작년 = 로브로브 전 판매처(2025-08~12 판매처별 파일, 11·12월은 결제 후 취소 정정 · 그 전은 W컨셉만). 이번 달 작년 대비는 어제까지 같은 날짜끼리')+'</span>')}
   v.innerHTML=html;
   const sm=document.getElementById('selM');if(sm)sm.onchange=e=>{st.month=e.target.value;save();render()};
   const ss=document.getElementById('selS');if(ss)ss.onchange=e=>{st.season=+e.target.value;render()};
@@ -402,4 +406,4 @@ b.style.setProperty('background','transparent','important')}
 var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;sync()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
 new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-th','style']});
-})();</script></body></html>
+})();</script><script src="pbsticky.js?v=1211" defer></script></body></html>
