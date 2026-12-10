@@ -4,7 +4,7 @@
 window.__po=null;window.__prog='';(async()=>{try{
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 const IDS=(await fetch('https://raw.githubusercontent.com/lovlovseoul/lovlovsales/main/po/ids.json?'+Date.now()).then(r=>r.json())).ids['29cm'].map(x=>x[0]);
-const S=new Map();const grab=()=>document.querySelectorAll('a[href*="/catalog/"]').forEach(a=>{const m=a.href.match(/catalog\/(\d+)/);if(m&&!S.has(m[1]))S.set(m[1],(a.getAttribute('title')||'').replace(/\s+/g,' ').trim().slice(0,70));});
+const S=new Map();/* 12/10: 29CM 상품 주소가 /catalog/ → /products/ 로 바뀜 → 둘 다, 29cm 주소만 */const grab=()=>document.querySelectorAll('a[href*="/catalog/"],a[href*="/products/"]').forEach(a=>{if(!/29cm\.co\.kr$/.test(new URL(a.href).host))return;const m=a.href.match(/(?:catalog|products)\/(\d+)/);if(!m)return;const nm=(a.getAttribute('title')||a.innerText||'').replace(/\s+/g,' ').trim();if(!S.has(m[1]))S.set(m[1],'');if(!S.get(m[1])&&nm&&!/^\d+%|^[\d,]+원?$/.test(nm))S.set(m[1],nm.slice(0,70));});
 await W(2500);for(let p=1;p<=15;p++){for(let i=0;i<10;i++){window.scrollBy(0,2500);await W(250);}await W(600);grab();const nx=[...document.querySelectorAll('button,a')].find(b=>b.textContent.trim()===String(p+1));if(!nx)break;nx.click();await W(2200);window.scrollTo(0,0);}
 const all=[...new Set([...IDS,...S.keys()])];const NEW=[...S.keys()].filter(x=>!IDS.includes(x)).map(x=>[x,S.get(x)]);
 const g=(h,k)=>{const m=h.match(new RegExp('\\\\?"'+k+'\\\\?":\\\\?("([^"\\\\]*)|[\\d.]+|null|true|false)'));return m?(m[2]!==undefined?m[2]:m[1]):'';};

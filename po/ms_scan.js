@@ -4,7 +4,7 @@
 window.__po=null;window.__prog='';(async()=>{try{
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 const IDS=(await fetch('https://raw.githubusercontent.com/lovlovseoul/lovlovsales/main/po/ids.json?'+Date.now()).then(r=>r.json())).ids.musinsa.map(x=>x[0]);
-const M=new Map();const grab=()=>document.querySelectorAll('a[href*="/products/"]').forEach(a=>{const m=a.href.match(/products\/(\d+)/);if(!m)return;let c=a;for(let k=0;k<6&&c&&!/%|원/.test(c.innerText||'');k++)c=c.parentElement;const t=((c&&c.innerText)||a.innerText||'').replace(/\s+/g,' ').trim().replace(/^(무신사 무진장 )?로브로브 /,'').replace(/\s+\d{1,2}%.*|\s+[\d,]+원.*/,'');if(!M.has(m[1])||t.length<(M.get(m[1])||'').length&&t)M.set(m[1],t.slice(0,70));});
+const M=new Map();const grab=()=>document.querySelectorAll('a[href*="/products/"]').forEach(a=>{if(!/(^|\.)musinsa\.com$/.test(new URL(a.href).host))return;/* 12/10: 무신사 검색에 29CM 상품(29cm.co.kr/products/) 섞여 나옴 → 무신사 주소만 */const m=a.href.match(/products\/(\d+)/);if(!m)return;let c=a;for(let k=0;k<6&&c&&!/%|원/.test(c.innerText||'');k++)c=c.parentElement;const t=((c&&c.innerText)||a.innerText||'').replace(/\s+/g,' ').trim().replace(/^(무신사 무진장 )?로브로브 /,'').replace(/\s+\d{1,2}%.*|\s+[\d,]+원.*/,'');if(!M.has(m[1])||t.length<(M.get(m[1])||'').length&&t)M.set(m[1],t.slice(0,70));});
 await W(2500);let last=0,same=0;for(let i=0;i<200&&same<8;i++){grab();window.scrollBy(0,700);await W(450);if(M.size===last)same++;else{same=0;last=M.size;}}grab();
 const all=[...new Set([...IDS,...M.keys()])];const NEW=[...M.keys()].filter(x=>!IDS.includes(x)).map(x=>[x,M.get(x)]);
 const g=(h,k)=>{const m=h.match(new RegExp('"'+k+'":("([^"]*)"|[\\d.]+|null|true|false)'));return m?(m[2]!==undefined?m[2]:m[1]):'';};
