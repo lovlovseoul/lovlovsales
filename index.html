@@ -2680,6 +2680,78 @@ var _dl36=dueList;dueList=function(){var L=_dl36();miList().forEach(function(m){
 var _ai36=A.inbound;A.inbound=function(){_ai36.apply(this,arguments);var n=0,t=setInterval(function(){var w=$('#ibWrap');n++;if(n>40){clearInterval(t);return}if(!w||!DATA.stock||w.querySelector('.skel'))return;clearInterval(t);var o=$('#miBox');if(o)o.remove();var h=miBox();if(h)w.insertAdjacentHTML('afterbegin',h)},250)};
 var _op36=openProd;openProd=function(name){_op36(name);var dr=$('#prdr');if(!dr)return;var L=miList().filter(function(m){return m.p===name});if(!L.length)return;var b=dr.querySelector('.bd');if(!b)return;var o=b.querySelector('.mi36');if(o)o.remove();
  b.insertAdjacentHTML('afterbegin','<div class="u31 mi36" style="border-color:var(--dn)"><b class="dn">입고 누락 의심</b>'+L.map(function(m){return '<div class="sm" style="margin-top:4px">'+miLine(m)+'</div>'}).join('')+'</div>')};
+// ================= v41 (12/11 국주) — 홈 정리: 지난 '바뀐 것' 숨김 · 재고+리오더 한 카드 · 경쟁 상품 접기 · 검색어 TOP3 · 반품 어제 · 받을 파일 =================
+(function(){
+var E41=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var cs41=document.createElement('style');cs41.id='v41css';cs41.textContent=
+'#hStock.m41{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:28px;align-content:start}'+
+'#hStock.m41>.hedt,#hStock.m41>.ch{grid-column:1/-1}#hStock.m41>.r41{border-left:1px solid rgba(17,17,17,.08);padding-left:24px;min-width:0}'+
+'#hStock.m41>.r41>.ch{margin-top:0}#hStock.m41>.r41>.ch h2{font-size:14.5px}#hStock.m41>.l41{min-width:0}'+
+'html.dark #hStock.m41>.r41{border-color:rgba(255,255,255,.09)}'+
+'#hRank .kc .kr:nth-child(n+5){display:none}#hRank>.sm.muted,#hRank>.kw{display:none}'+
+'#hComp .prods.c41{display:none}#hComp .tg41{margin:10px 0 2px;font-size:12.5px;border:1px solid rgba(17,17,17,.12);background:transparent;border-radius:999px;padding:5px 12px;color:inherit;cursor:pointer}'+
+'html.dark #hComp .tg41{border-color:rgba(255,255,255,.16)}'+
+'.x41 .kp{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin:2px 0 10px}.x41 .kp b{font-size:22px;letter-spacing:-.02em}.x41 .kp span{font-size:12.5px;opacity:.62;margin-left:4px}'+
+'.x41 .chs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.x41 .chs i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(17,17,17,.05)}'+
+'.x41 .chs i.ok{background:rgba(22,163,74,.1);color:#15803D}.x41 .chs i.bad{background:rgba(214,59,47,.1);color:#C0392B;font-weight:600}.x41 .chs i.mu{opacity:.55}'+
+'html.dark .x41 .chs i{background:rgba(255,255,255,.07)}html.dark .x41 .chs i.ok{background:rgba(124,197,154,.14);color:#7CC59A}html.dark .x41 .chs i.bad{background:rgba(240,120,100,.16);color:#F09A85}'+
+'.x41 .lb{font-size:11.5px;opacity:.55;margin-top:8px;font-weight:600}.x41 .al{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:5px 0;border-top:1px solid rgba(17,17,17,.06);cursor:pointer}'+
+'.x41 .al:first-of-type{border-top:0}.x41 .al b{font-weight:600}.x41 .al em{font-style:normal;font-size:12px;opacity:.7}.x41 .al .br{font-size:11px;opacity:.5}.x41 .pd{font-size:12.5px;color:#C0392B;margin-top:6px}'+
+'html.dark .x41 .al{border-color:rgba(255,255,255,.07)}html.dark .x41 .pd{color:#F09A85}'+
+'@media(max-width:760px){#hStock.m41{grid-template-columns:1fr}#hStock.m41>.r41{border-left:0;padding-left:0;border-top:1px solid rgba(17,17,17,.08);padding-top:14px;margin-top:12px}}';
+document.head.appendChild(cs41);
+// 홈 보기 순서: 반품·받을 파일 카드 (재고 카드 다음), 리오더는 재고 카드 안으로
+['all','md'].forEach(function(k){var o=HV[k].o;if(o.indexOf('hRet')<0){var i=o.indexOf('hRo')>=0?o.indexOf('hRo'):o.indexOf('hStock');o.splice(i+1,0,'hRet','hFiles')}});
+if(HV.lg.o.indexOf('hRet')<0){HV.lg.o.splice(HV.lg.o.indexOf('hStock')+1,0,'hRet');HV.lg.h.push('hFiles')}
+HV.ds.h.push('hRet','hFiles');
+var HX41=null;
+function news41(){var n=$('#hNews');if(!n)return;var p=n.querySelector('.ch .pill'),m=p&&p.textContent.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return;var now=new Date(),d=new Date(now.getFullYear(),+m[1]-1,+m[2]);if(d>now)d.setFullYear(d.getFullYear()-1);if((now-d)/864e5>2.5)n.remove()}   // 새 변경 있는 날부터 이틀만
+var MO41=null;
+function merge41(){var s=$('#hStock'),r=$('#hRo');if(!s)return;
+ if(s.classList.contains('m41')&&r&&s.contains(r)&&s.querySelector(':scope>.l41'))return;
+ if(MO41)MO41.disconnect();
+ if(!r){if(typeof roHome!=='function')return;s.insertAdjacentHTML('beforeend','<div id="hRo">'+roHome()+'</div>');r=$('#hRo')}
+ s.classList.remove('s5');s.classList.add('s12','m41');var sh=$('#hSales');if(sh&&sh.classList.contains('s7')){sh.classList.remove('s7');sh.classList.add('s12')}
+ var l=s.querySelector(':scope>.l41');if(!l){l=document.createElement('div');l.className='l41'}
+ [].slice.call(s.children).forEach(function(c){if(c===l||c===r||c.classList.contains('hedt')||c.classList.contains('ch'))return;l.appendChild(c)});
+ var h2=s.querySelector(':scope>.ch h2');if(h2)h2.textContent='재고 · 리오더';
+ r.classList.remove('c','s12','hhid');r.classList.add('r41');var he=r.querySelector(':scope>.hedt');if(he)he.remove();delete r.dataset.hk;
+ s.appendChild(l);s.appendChild(r);
+ MO41=new MutationObserver(function(){setTimeout(merge41,0)});MO41.observe(s,{childList:true});}
+function comp41(){var c=$('#hComp');if(!c)return;var p=c.querySelector('.prods');if(!p||p.dataset.v41)return;p.dataset.v41=1;var op=!!window.__c41;p.classList.toggle('c41',!op);
+ p.insertAdjacentHTML('beforebegin','<button type="button" class="tg41" data-c41="1">'+(op?'경쟁 브랜드 상품 접기':'경쟁 브랜드 상품 '+p.children.length+'개 보기')+'</button>')}
+function rank41(){var p=document.querySelector('#hRank .ch .pill');if(p&&/TOP 5/.test(p.textContent))p.textContent=p.textContent.replace('TOP 5','TOP 3')}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-c41]');if(!b)return;window.__c41=!window.__c41;var p=$('#hComp .prods');if(p){p.classList.toggle('c41',!window.__c41);b.textContent=window.__c41?'경쟁 브랜드 상품 접기':'경쟁 브랜드 상품 '+p.children.length+'개 보기'}});
+function obs41(id,fn){var el=$(id);if(!el||el.dataset.o41)return;el.dataset.o41=1;fn();new MutationObserver(function(){fn()}).observe(el,{childList:true,subtree:true})}
+function won41(v){return fm(v)+(v>=1e4?'':'원')}
+function ret41(j){var el=$('#hRet');if(!el)return;var a=j.ret['로브로브']||{},b=j.ret['레세터']||{};
+ var h='<div class="ch"><h2>반품 · 어제</h2><span class="pill">'+md(j.day)+' 반품 완료</span><a class="more" href="#returns">반품 '+ic('arrow')+'</a></div><div class="x41">'+
+ '<div class="kp"><div><b>'+(a.q||0)+'</b><span>장 로브로브 · '+won41(a.a||0)+'</span></div><div><b>'+(b.q||0)+'</b><span>장 레세터 · '+won41(b.a||0)+'</span></div></div>'+
+ ((a.by||[]).length?'<div class="chs">'+a.by.map(function(x){return '<i>'+E41(x[0])+' '+x[1]+'</i>'}).join('')+'</div>':'')+
+ ((a.top||[]).length?'<div class="sm muted">많이 돌아온 상품 · '+a.top.map(function(x){return E41(x[0])+' '+x[1]+'장'}).join(' · ')+'</div>':'')+
+ ((j.alerts||[]).length?'<div class="lb">반품 경보 '+j.alertN+'개 상품 · 위험 큰 순</div>'+j.alerts.map(function(x){return '<div class="al" data-go="issues/'+E41(x.p)+'"><span>'+(x.lv>1?'🔴':'🟠')+'</span><div><b>'+E41(x.p)+'</b> <span class="br">'+E41(x.b)+'</span><br><em>'+x.f.map(E41).join(' · ')+' · 반품 '+x.q+'/'+x.s+'장</em></div></div>'}).join(''):'')+
+ '<div class="sm muted" style="margin-top:8px">금액은 채널마다 기준이 달라요(W 1차 할인가 · 롯데온 정상가 · 나머지 실결제·환불액)</div></div>';
+ el.innerHTML=(el.querySelector('.hedt')?el.querySelector('.hedt').outerHTML:'')+h}
+function files41(j){var el=$('#hFiles');if(!el)return;var F=j.files||{},bad=0;
+ var ch=function(L){return L.map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41(x.ch)+'</i>';if(x.st==='chk'){bad++;return '<i class="bad" title="평소엔 매일 팔리는데 0원 — 파일이 빠졌는지 확인">⚠ '+E41(x.ch)+' 0원</i>'}return '<i class="mu" title="판매 없음">'+E41(x.ch)+' 판매 없음</i>'}).join('')};
+ var rt=(F.ret||[]).map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+'</i>';bad++;return '<i class="bad" title="반품 파일을 '+md(x.to)+'까지만 받음">⚠ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+' '+md(x.to)+'까지</i>'}).join('');
+ var stk=DATA.stock&&DATA.stock.asof,old=stk&&(Date.now()-new Date(stk.replace(' ','T')+':00+09:00'))>36e5*30;if(old)bad++;
+ var pd=(F.pending||[]);bad+=pd.length;
+ var h='<div class="ch"><h2>받을 파일</h2><span class="pill">'+md(j.day)+' 마감 기준'+(bad?' · 확인 '+bad+'건':' · 다 받음')+'</span></div><div class="x41">'+
+ '<div class="lb">판매 · 로브로브</div><div class="chs">'+ch((F.sales||{})['로브로브']||[])+'</div>'+
+ '<div class="lb">판매 · 레세터</div><div class="chs">'+ch((F.sales||{})['레세터']||[])+'</div>'+
+ '<div class="lb">반품 완료 파일</div><div class="chs">'+rt+'</div>'+
+ '<div class="lb">현재고 (이지어드민)</div><div class="chs"><i class="'+(old?'bad':'ok')+'">'+(old?'⚠ ':'✓ ')+(stk?E41(stk.slice(5).replace('-','/'))+' 파일':'없음')+'</i></div>'+
+ pd.map(function(x){return '<div class="pd">⚠ '+E41(x.t)+'</div>'}).join('')+'</div>';
+ el.innerHTML=(el.querySelector('.hedt')?el.querySelector('.hedt').outerHTML:'')+h}
+var _ah41=A.home;A.home=function(){_ah41();var g=$('#page .grid');if(!g)return;news41();
+ if(!$('#hRet')){var at=$('#hStock')||g.lastElementChild;var ph='<div class="c s6" id="hRet"><div class="ch"><h2>반품 · 어제</h2></div><div class="sm muted">불러오는 중…</div></div><div class="c s6" id="hFiles"><div class="ch"><h2>받을 파일</h2></div><div class="sm muted">불러오는 중…</div></div>';if(at&&at.parentElement===g)at.insertAdjacentHTML('afterend',ph);else g.insertAdjacentHTML('beforeend',ph)}
+ try{hApply()}catch(e){}
+ HX41=HX41||fetch('homeext.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+ Promise.all([HX41,LOAD]).then(function(r){var j=r[0];if(!j){['#hRet','#hFiles'].forEach(function(s){var e=$(s);if(e)e.remove()});return}ret41(j);files41(j)});
+ LOAD.then(function(){setTimeout(function(){merge41();obs41('#hComp',comp41);obs41('#hRank',rank41)},300)})};
+})();
+
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
 </script>

@@ -203,7 +203,9 @@ function itemFlags(it,opts){
   if(ds.length>1)F.push(['w',`채널마다 날짜 다름 (${ds.map(md).join(' · ')})`]);
   const mis=opts.reduce((a,o)=>a+Math.max(0,-o.av),0);
   if(rv.length&&plain.length)F.push([mis>0?'r':'w',`${plain.map(([k])=>CHN[k]).join('·')}는 예약 표기 없이 판매 중${mis>0?' (미송 있음)':''}`]);
-  if(mis>0){opts.filter(o=>o.av<0).forEach(o=>{const c=cover(o);if(!c.ok)F.push(['r',`${o.c} ${c.txt}`]);else if(c.und&&rv.length)F.push(['w',`${o.c} 미송 ${-o.av} 중 일부는 입고일 미정 오더로 메워야 함 (예약 ${md(ds[0])})`]);else if(c.eta&&ds.length&&c.eta>ds[0])F.push(['r',`${o.c} 입고(${md(c.eta)})가 발송일(${md(ds[0])})보다 늦음`]);});}
+  const N2=s=>String(s||'').toUpperCase().replace(/GREY/g,'GRAY').replace(/[^0-9A-Z가-힣]/g,''),SZ=s=>{const m=String(s||'').match(/\(([^)]*)\)/);return N2(m?m[1]:s)};
+  const dOf=o=>{const L=[];rv.forEach(([k])=>{const v=it.ch[k];if(/옵션별/.test(v.t||'')){const y=String(v.d).slice(0,4);String(v.t).replace(/^.*?옵션별[^·]*·\s*/,'').replace(/\s*이내.*$/,'').split(/,\s*/).forEach(p=>{const m=p.match(/^\s*(.+?)\s+(\d{1,2})\/(\d{1,2})\s*$/);if(!m)return;const i=m[1].indexOf('/'),c=i<0?m[1]:m[1].slice(0,i),s=i<0?'':m[1].slice(i+1);if(N2(c)===N2(o.c)&&(!s||SZ(s)===SZ(o.s)))L.push(y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0'))})}else L.push(v.d)});L.sort();return L[0]||ds[0]};   // 12/11 옵션별 예발
+  if(mis>0){opts.filter(o=>o.av<0).forEach(o=>{const c=cover(o);const od=dOf(o);if(!c.ok)F.push(['r',`${o.c} ${c.txt}`]);else if(c.und&&rv.length)F.push(['w',`${o.c} 미송 ${-o.av} 중 일부는 입고일 미정 오더로 메워야 함 (예약 ${md(od)})`]);else if(c.eta&&od&&c.eta>od)F.push(['r',`${o.c}${o.s&&!/^FREE$/i.test(o.s)?' '+o.s:''} 입고(${md(c.eta)})가 발송일(${md(od)})보다 늦음`]);});}
   if(it.les){const e=it.ch.musinsa||{};
     if(e.s!=='rv'&&mis>0)F.push(['r',`미송 ${mis}인데 무신사 예약 표기 없이 판매 중 — 예약 설정 필요`]);
     if(e.s==='rv'&&/옵션별/.test(e.t||''))opts.filter(o=>o.av<0&&o.sj>0&&!rvCols(e.t).includes(String(o.c).toUpperCase())).forEach(o=>F.push(['r',`${o.c} 미송 ${-o.av}인데 이 컬러는 예약 아님 (${String(e.t).replace(/^옵션별 예약배송 · /,'')}만 예약)`]));
@@ -215,6 +217,7 @@ function itemFlags(it,opts){
 }
 function cellA(e,k){
   if(!e||e.s==='na')return '<span class="c na">미등록</span>';
+  if(e.s==='rv'&&/옵션별/.test(e.t||'')){const L=String(e.t).replace(/^.*?옵션별[^·]*·\s*/,'').replace(/\s*이내.*$/,'').split(/,\s*/).map(x=>x.trim()).filter(Boolean);if(L.length)return `<span class="c rv" title="옵션별 예약 — ${esc(e.t)}">${L.map(x=>esc(x)).join('<br>')}</span>`}   // 12/11 옵션별 예발: 옵션마다 날짜
   if(e.s==='rv')return `<span class="c rv">${e.d?md(e.d):'예약'}</span>`;
   if(e.s==='gen')return '<span class="c gen">일반</span>';
   if(e.s==='none')return '<span class="c none">표기 없음</span>';
