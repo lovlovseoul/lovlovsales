@@ -137,7 +137,8 @@ html body thead th,html body th{position:relative}
 
  <div class="note" id="note"></div>
 </div>
-<script>
+<script>function cutLbl(s){if(!s)return '';var f=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))};if(s.cutFrom&&s.cutFrom!==s.asof){var t=f(s.cutFrom)+' '+(+s.cutFrom.slice(11,13))+'시 이후';if(s.cutTo&&String(s.cutTo).slice(0,10)!==s.cutFrom.slice(0,10))t+='~'+f(String(s.cutTo));return t+' 판매 차감'}var e=s.salesTo||s.cutTo;return e?'이후 '+f(String(e))+' 판매 차감':''}
+
 const CH=[['wconcept','W컨셉'],['29cm','29CM'],['musinsa','무신사'],['zigzag','지그재그'],['lotteon','롯데온'],['ssf','SSF'],['queenit','퀸잇'],['own','자사몰']];
 const CHN=Object.fromEntries(CH);
 const LINK={wconcept:'https://www.wconcept.co.kr/Product/{}','29cm':'https://product.29cm.co.kr/catalog/{}',musinsa:'https://www.musinsa.com/products/{}',zigzag:'https://zigzag.kr/catalog/products/{}',lotteon:'https://www.lotteon.com/p/product/{}',ssf:'https://www.ssfshop.com/LOVLOV/{}/good',queenit:'https://web.queenit.kr/product/{}',own:'https://lovlovseoul.com/product/detail.html?product_no={}'};
@@ -225,7 +226,7 @@ function build(){
   document.getElementById('aTitle').textContent=LES?'레세터 무신사 예약 발송일':'채널별 예약 발송일';
   const stale=STK?daysAgo(STK.asof):null;
   const fr=[LES?`<span>무신사 발송일 ${esc((PRE.les||{}).asof||'-')}</span>`:`<span>채널 발송일 ${esc(PRE.asof||'-')}</span>`];
-  fr.push(STK?`<span class="${stale>=1?'old':''}">재고(이지어드민) ${esc(STK.asof)}${STK.cutQty!=null?` − 이후 ${+String(STK.cutTo).slice(5,7)}/${+String(STK.cutTo).slice(8,10)} 판매 차감`:''}${stale>=1?` · ${stale}일 전`:''}</span>`:'<span class="old">재고 파일 없음</span>');
+  fr.push(STK?`<span class="${stale>=1?'old':''}">재고(이지어드민) ${esc(STK.asof)}${STK.cutQty!=null?` · ${cutLbl(STK)}`:''}${stale>=1?` · ${stale}일 전`:''}</span>`:'<span class="old">재고 파일 없음</span>');
   if(STK&&STK.inbAsof)fr.push(`<span class="${daysAgo(STK.inbAsof)>=3?'old':''}">입고 일정 ${esc(STK.inbAsof)}</span>`);
   document.getElementById('fresh').innerHTML=fr.join('');
 
