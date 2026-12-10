@@ -9,5 +9,7 @@ const toD=s=>{const m=(s||'').match(/(\d{1,2})\.\s*(\d{1,2})\s*\(/);if(!m)return
 const TODAY=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const checked=[],fails=[];const q=[...IDS];
 await Promise.all(Array.from({length:3},async()=>{while(q.length){const id=q.shift();window.__prog=(IDS.length-q.length)+'/'+IDS.length;try{const h=await fetch('/catalog/products/'+id).then(r=>r.text());const s=dec((h.match(/"send_date_text"\s*:\s*"([^"]*)"/)||[])[1]||'');const g=dec((h.match(/"item_guide_text"\s*:\s*"([^"]*)"/)||[])[1]||'');if(!s&&!g){fails.push(id);continue;}let d=toD(s),txt=s;const gd=toD(g);if(gd&&gd>=TODAY){d=gd;txt=g.replace(/^\*/,'')+' (기본 '+s+')';}checked.push({id,d,txt:txt.slice(0,90)});}catch(e){fails.push(id);}await W(150);}}));
+// 12/10: 지그재그 상세 HTML 에서 send_date_text 가 빠짐(화면에서만 그려짐) → 다 실패하면 err 로 알려서 후보만 zz_read.js(화면 글자 읽기)로 보게
+if(!checked.length&&fails.length>10){window.__po=JSON.stringify({err:'지그재그 상세 HTML에 발송 문구 없음(구조 변경) — stage1 zz 후보를 zz_read.js 로 한 개씩 읽어'});return;}
 window.__po=JSON.stringify({ch:'zigzag',scanned:IDS.length,checked,fails});
 }catch(e){window.__po=JSON.stringify({err:String(e)});}})();'started'
