@@ -200,3 +200,97 @@ def sheet_rsv_by_ko(raw, ix, today):
         ko = ix.get(A(name))
         if ko and str(txt).strip(): m[ko] = parse_rsv(txt, today)
     return m
+
+
+# ================= 12/11 국주 요청: 입고 누락 감지 =================
+# 흐름상 입고된 것 같은데(시트 비고 'MM/DD 물류 입고완료(N)') 이지어드민 재고가 안 늘었으면 → A: 이지어드민 입고 등록 누락 의심
+# 이지어드민 재고는 늘었는데 시트엔 그 옵션 오더가 아직 미입고(실입고량 빈칸)면 → B: 시트 입고 기입 누락 의심
+# 이지어드민 스냅샷 이력은 stock.json 'stLog'(refresh_inb 가 새 스냅샷마다 쌓음, 최근 12개)
+def find_opts(P, ix, name, color, size):
+    ko = ix.get(A(name)); p = P.get(ko)
+    if not p: return ko, []
+    G = lambda c: c.replace('GREY', 'GRAY')
+    ca = A(color); sz = ns(size) if str(size).strip() else ''
+    sz = SIZE_ALIAS.get((ko, sz), sz)
+    cand = [x for x in p['o'] if G(A(x['c'])) == G(ca)]
+    if not cand and ca in ('MGREY', 'GREY'): cand = [x for x in p['o'] if A(x['c']) == 'MELANGEGREY']
+    hit = [x for x in cand if sz and ns(x['s']) == sz]
+    if not hit and sz:
+        alt = [x for x in cand if re.sub(r'^\d', '', ns(x['s'])) == sz]
+        if len(alt) == 1: hit = alt
+    if not hit and sz in ('', 'FREE'): hit = cand
+    return ko, hit
+
+def okey(ko, x): return ko + '|' + x['c'] + '|' + x['s']
+
+def raw_st(x): return x.get('st', 0) - ((x.get('adj') or {}).get('q', 0))
+
+def log_snapshot(J, only=None, keep=8):
+    """현재 이지어드민 스냅샷(asof)을 stLog 에 추가 (같은 asof 면 그대로). 용량 때문에 입출고 시트에 있는 상품(only)만"""
+    lg = J.setdefault('stLog', [])
+    a = J.get('asof', '')
+    if lg and lg[-1]['a'] == a: return lg
+    v = {}; ks = sorted(k for k in J['P'] if only is None or k in only)
+    for ko in ks:
+        p = J['P'][ko]
+        for x in p['o']:
+            st, sj = raw_st(x), x.get('sj', 0)
+            if st or sj: v[okey(ko, x)] = [st, sj]
+    lg.append({'a': a, 'k': ks, 'v': v}); del lg[:-keep]
+    return lg
+
+NOTE_ARR = re.compile(r'(\d{1,2})\s*/\s*(\d{1,2})\s*일?[^()/]*?입고\s*완료\s*\(\s*(\d+)\s*\)')
+
+def miss_inbound(J, arr_rows, ix, today):
+    P = J['P']; lg = J.get('stLog', []); out = []
+    if not lg: return out
+    asof = dt.date.fromisoformat(J['asof'][:10])
+    def snap_before(d):
+        c = [s for s in lg if dt.date.fromisoformat(s['a'][:10]) < d]
+        return c[-1] if c else None
+    seenA = set(); ev = []   # ev: (ko, 컬러, 날짜) 입고 기록 전부 — B 판단에서 제외용
+    # A: 시트(물류 비고)엔 입고, 이지어드민엔 안 늘어남
+    for r in arr_rows:
+        if (r.get('note') or '').startswith('↑'): continue   # 윗줄 비고 물려받은 줄은 그 줄(ARR)에서 따로 봄
+        nt = (r.get('note') or '').strip()
+        for m in NOTE_ARR.finditer(nt):
+            mo, dd, n = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            try: d = dt.date(today.year if mo <= today.month + 1 else today.year - 1, mo, dd)
+            except ValueError: continue
+            if not (today - dt.timedelta(days=14) <= d <= today): continue
+            ko, hit = find_opts(P, ix, r['name'], r['color'], r['size'])
+            if not hit: continue
+            ev += [(ko, x['c'], x['s'], d) for x in hit]
+            if d > asof - dt.timedelta(days=1): continue   # 이지어드민 스냅샷이 입고 다음날 이후여야 판단
+            if n < 10: continue   # 10장 미만은 판매·반품 오차에 묻혀서 판단 안 함
+            s0 = snap_before(d)
+            if not s0 or ko not in s0.get('k', []): continue
+            days = max(1, (asof - dt.date.fromisoformat(s0['a'][:10])).days)
+            v7 = P[ko].get('v7', 0) or 0; recv = 0.0
+            for x in hit:
+                st0, sj0 = s0['v'].get(okey(ko, x), [0, 0])
+                recv += (raw_st(x) - st0) + max(0, sj0 - x.get('sj', 0)) + v7 * (x.get('sh', 0) or 0) * days * 1.5
+            if recv < 0.5 * n:
+                k = (ko, r['color'], r['size'], d)
+                if k in seenA: continue
+                seenA.add(k)
+                adj = sum((x.get('adj') or {}).get('q', 0) for x in hit)
+                out.append({'t': 'A', 'b': P[ko].get('b', ''), 'p': ko, 'c': hit[0]['c'], 's': r['size'] or '', 'q': n, 'd': d.isoformat(),
+                            'rd': r.get('round', ''), 'est': round(recv), 'snap': s0['a'], 'asof': J['asof'], 'adj': adj, 'note': nt[:120]})
+    # B: 이지어드민은 늘었는데 시트엔 아직 미입고
+    if len(lg) >= 2:
+        s0, s1 = lg[-2], lg[-1]
+        d0, d1 = dt.date.fromisoformat(s0['a'][:10]), dt.date.fromisoformat(s1['a'][:10])
+        if (d1 - d0).days <= 7:
+            for ko, p in P.items():
+                for x in p['o']:
+                    op = [i for i in x.get('in', []) if not i.get('got')]
+                    if not op or ko not in s0.get('k', []) or ko not in s1.get('k', []): continue
+                    st0, sj0 = s0['v'].get(okey(ko, x), [0, 0]); st1, sj1 = s1['v'].get(okey(ko, x), [raw_st(x), x.get('sj', 0)])
+                    jump = (st1 - st0) + max(0, sj0 - sj1)
+                    oq = min(i['q'] for i in op)
+                    if jump >= max(10, 0.3 * oq):
+                        if any(e[0] == ko and e[1] == x['c'] and e[2] == x['s'] and d0 <= e[3] <= d1 + dt.timedelta(days=1) for e in ev): continue
+                        out.append({'t': 'B', 'b': p.get('b', ''), 'p': ko, 'c': x['c'], 's': x['s'], 'q': jump, 'd': s1['a'][:10],
+                                    'snap': s0['a'], 'asof': s1['a'], 'open': [[i.get('rd', ''), i['q'], i.get('eta')] for i in op]})
+    return out

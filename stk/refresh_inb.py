@@ -2,12 +2,15 @@
 # usage: python3 stk/refresh_inb.py stock.json inbound.tsv rsv.tsv preorder.json "YYYY-MM-DD HH:MM" out.json
 import sys, json, csv, datetime as dt
 sys.path.insert(0, 'stk')
-import inb_lib as L
+import inb_lib as L, re
+입고완료 = lambda r: bool(re.search(r'입고\s*완료\s*\(', str(r.get('note') or '')))
 S, INB, RSV, POJ, NOW, OUT = sys.argv[1:7]
 J = json.load(open(S, encoding='utf-8'))
 P = J['P']; today = dt.date.fromisoformat(NOW[:10])
 ix = L.name_index(P, J.get('NA', {}))
 rows = list(csv.DictReader(open(INB, encoding='utf-8'), delimiter='\t'))
+arr = [r for r in rows if str(r.get('sheet', '')).startswith('ARR')]   # 12/11 입고 완료 기록(물류 비고) — 입고 누락 감지용
+rows = [r for r in rows if not str(r.get('sheet', '')).startswith('ARR')]
 old = {(ko, x['c'], x['s']): sum(i['q'] for i in x.get('in', []) if not i['stale']) for ko, p in P.items() for x in p['o']}
 un = L.attach_inbound(P, rows, today, ix)
 raw = L.read_rsv_tsv(RSV, today)
@@ -15,6 +18,10 @@ try: po = json.load(open(POJ, encoding='utf-8'))['items']
 except Exception: po = []
 AL, ER = L.compute(P, today, L.sheet_rsv_by_ko(raw, ix, today), po)
 J.update({'alerts': AL, 'errs': ER, 'inbAsof': NOW, 'rsvRaw': raw})
+L.log_snapshot(J, {L.find_opts(P, ix, r['name'], r['color'], r['size'])[0] for r in rows + arr} - {None})
+# 입고 누락 감지: ARR 줄(입고 완료된 줄 비고) + 미입고 줄 비고(파샬 입고완료) 둘 다 증거로
+MI = L.miss_inbound(J, arr + [r for r in rows if 입고완료(r)], ix, today)
+J['missIn'] = MI
 json.dump(J, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ROWS', len(rows), 'UNMATCHED', len(un)); [print('  ', u) for u in un]
 for ko, p in P.items():
@@ -25,3 +32,6 @@ rk = [a for a in AL if a['risk']]
 print('ALERTS', len(AL), 'RISK', sum(a['risk'][0] == '위험' for a in rk), 'WARN', sum(a['risk'][0] == '주의' for a in rk))
 for a in AL:
     if a['risk']: print('RISK', a['b'], a['risk'][0], a['p'], a['c'], a['s'], '가용', a['av'], '입고', a['inq'], '→', a['aa'], '|', a['risk'][1])
+for m in MI:
+    if m['t'] == 'A': print('MISSIN A', m['b'], m['p'], m['c'], m['s'], f"시트 {m['d']} 물류 입고완료 {m['q']}장 → 이지어드민 {m['snap'][5:16]}→{m['asof'][5:16]} 늘어난 몫 약 {m['est']}장" + (f" (그룹웨어 임시 반영 +{m['adj']})" if m.get('adj') else ''))
+    else: print('MISSIN B', m['b'], m['p'], m['c'], m['s'], f"이지어드민 {m['snap'][5:16]}→{m['asof'][5:16]} +{m['q']}장, 시트는 미입고:", m['open'])

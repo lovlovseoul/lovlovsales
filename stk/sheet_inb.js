@@ -5,12 +5,14 @@ const LOV='__LOV__', LES='__LES__';
 const csv=async(id,gid)=>{const s=await (await fetch('/spreadsheets/d/'+id+'/export?format=csv&gid='+gid)).text();const rows=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else{if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}}row.push(f);rows.push(row);return rows};
 const T=x=>(x||'').replace(/\s+/g,' ').trim();const N=x=>{const v=parseFloat(T(x).replace(/,/g,''));return isNaN(v)?null:v};
 const out=[],rsv=[];
+/* 최근 14일 안 날짜가 붙은 '입고완료(N)' 기록만 */const TD=new Date();const recent=t=>{const re=/(\d{1,2})\s*\/\s*(\d{1,2})[^()\/]*?입고\s*완료\s*\(\s*\d+\s*\)/g;let m;while((m=re.exec(t))){let y=TD.getFullYear();const mo=+m[1],d=+m[2];if(mo>TD.getMonth()+2)y--;const dd=(TD-new Date(y,mo-1,d))/864e5;if(dd>=-1&&dd<=14)return true}return false};
 const run=async(id,gid,sheet,les)=>{const R=await csv(id,gid);let H=null,NB=[],cur={};
 for(const r of R){const ei=r.findIndex(x=>/입고\s*예정/.test(x));if(ei>=0&&r.some(x=>T(x)=='상품명')){H={};NB=[];r.forEach((x,j)=>{x=T(x);if(!(x in H))H[x]=j;if(/비고/.test(x))NB.push(j)});H.eta=ei;cur={};continue}if(!H)continue;
 const g=k=>{const j=H[k];return j==null?'':T(r[j])};const qc=H['실입고량']!=null?'실입고량':'입고량';
 if(g('상품명')){cur={name:g('상품명'),fac:g('생산처'),color:''};if(g('예약발송일'))rsv.push(cur.name+'\t'+g('예약발송일'))}
 if(!cur.name)continue;if(g('생산처'))cur.fac=g('생산처');if(g('컬러'))cur.color=g('컬러');
 /* 12/11: 비고 칸(숨은 물류 비고 포함) 같이 읽기 — 예: '130장 먼저 70장 추후 입고 예정 / 12/09 물류 파샬 입고완료(130)'. 윗줄에서 물려받은 비고는 앞에 ↑ */const nt=NB.map(j=>T(r[j])).filter(Boolean).join(' / ');if(g('차수')){cur.rd=g('차수');cur.od=g('오더날짜');cur.eta=T(r[H.eta]);cur.st=g('현황');cur.note=nt}else{if(g('오더날짜')){/* 12/8: 차수 없이 오더날짜만 새로 적힌 줄 = 새 오더 → 위 줄 예정일·현황(입고완료 등) 물려받지 않게 */if(g('오더날짜')!==cur.od){cur.eta='';cur.st='';cur.note=''}cur.od=g('오더날짜')}if(T(r[H.eta]))cur.eta=T(r[H.eta]);if(g('현황'))cur.st=g('현황');if(nt)cur.note=nt}
+/* 12/11: 입고 누락 감지용 — 자기 줄 비고에 'MM/DD … 입고완료(N)' 있으면 입고 완료된 줄도 ARR 로 따로 내보냄 */if(nt&&recent(nt))out.push(['ARR:'+sheet,cur.name,cur.color,g('사이즈'),0,'',cur.od||'',cur.fac||'',cur.rd||'',nt.replace(/[\t\n]/g,' ').slice(0,160),g(qc)].join('\t'));
 const oq=N(g('발주량')),iq=N(g(qc));if(!oq||oq<=0)continue;let rem;if(les){rem=oq-(iq||0);if(rem<=0)continue}else{if(iq!=null&&g(qc)!='-'){/* 11/27: 일부만 입고(파샬)된 차수는 남은 수량을 입고 예정으로 (예: 모엘 2차 85 중 35 입고, '파샬 나머지 12/11 예상') */if(iq<oq&&/파샬|나머지|잔량|잔여|미입고/.test((cur.eta||'')+' '+(cur.st||''))){rem=oq-iq}else continue}else rem=oq}
 if(/완료|취소|보류|중단/.test((cur.eta||'')+' '+(cur.st||'')))continue;
 out.push([sheet,cur.name,cur.color,g('사이즈'),rem,cur.eta||'미정',cur.od||'',cur.fac||'',cur.rd||'',(nt||(cur.note?'↑'+cur.note:'')).replace(/[\t\n]/g,' ').slice(0,160),g(qc)].join('\t'))}};
