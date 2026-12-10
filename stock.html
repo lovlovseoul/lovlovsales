@@ -231,8 +231,8 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
  <div class="chips" id="chips"></div>
  <div class="stats" id="stats"></div>
  <div class="card" id="tbl"><h2>상품별 재고 <small id="cnt"></small></h2>
-  <div class="sub">현재고 = 이지어드민 정상재고 · 미송 = 송장 중 재고로 못 보낸 수량 · 가용 = 현재고 − 송장(재고 시점 이후 판매 반영) · 입고 예정 = 입출고 시트 미입고 오더</div>
-  <div class="tw"><table><thead><tr><th class="l">상품 · 옵션</th><th>현재고</th><th>미송</th><th>가용</th><th class="l">입고 예정</th><th class="hide-m">일평균 판매<br><small>최근 7일 / 28일</small></th><th class="l hide-m">예약발송 · 알림</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="sub">현재고 = 이지어드민 정상재고 · 미송 = 송장 중 재고로 못 보낸 수량 · 가용 = 현재고 − 송장(재고 시점 이후 판매 반영) · 입고 예정 = 입출고 시트 미입고 오더, 날짜는 <b>물류 입고(납기) 예정일</b>(공장 출고·입항일 아님, 괄호 안은 특이사항)</div>
+  <div class="tw"><table><thead><tr><th class="l">상품 · 옵션</th><th>현재고</th><th>미송</th><th>가용</th><th class="l">입고 예정<br><small>물류 납기일 기준</small></th><th class="hide-m">일평균 판매<br><small>최근 7일 / 28일</small></th><th class="l hide-m">예약발송 · 알림</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="more" id="more"></div></div>
 </div>
 <script>
@@ -299,7 +299,7 @@ window.go=s=>{$('#q').value=decodeURIComponent(s||'');OPEN.clear();render()};
   try{S=await fetch('stock.json'+v).then(r=>r.json())}catch(e){$('#tb').innerHTML='<tr><td colspan="7" class="empty">stock.json 을 못 불러왔어요</td></tr>';return}
   try{PO=await fetch('preorder.json'+v).then(r=>r.json())}catch(e){}
   const old=S.asof&&(Date.now()-new Date(S.asof.replace(' ','T')+':00+09:00'))>36e5*24;
-  $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>판매 차감 ${esc(S.salesTo||'')}까지</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'');
+  $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>판매 차감 ${esc(S.salesTo||'')}까지</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트 · 물류 납기일 기준)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'');
   const h=decodeURIComponent((location.hash||'').slice(1));if(h)$('#q').value=h;
   chips();render();$('#q').focus();
 })();
