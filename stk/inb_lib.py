@@ -38,7 +38,7 @@ def parse_rsv(text, today):
         if k not in out or d < out[k]: out[k] = d
     # 12/10: 사이즈만 따로 날짜 — 'BLACK 12/15 (1(L)만 12/17)' → 'BLACK@1(L)' 12/17 (앞에 나온 컬러 기준)
     t = str(text)
-    for m in re.finditer(r'(\d\([A-Za-z0-9]+\))\s*만?\s*(\d{1,2})/(\d{1,2})', t):
+    for m in re.finditer(r'(\d\([A-Za-z0-9]+\)(?=\s*만?\s*\d)|(?<![A-Za-z])(?:[2-4]?X{0,2}[SML]|FREE|SHORT ?[SML]?|LONG ?[SML]?)(?=\s*만\s*\d))\s*만?\s*(\d{1,2})/(\d{1,2})', t):   # 12/11: 'L만 12/17' 같은 일반 사이즈도
         cs = re.findall(r'([A-Za-z][A-Za-z ./]*?)\s*\d{1,2}/\d{1,2}', t[:m.start()])
         if not cs: continue
         try: d = dt.date(today.year + (1 if int(m[2]) < today.month - 6 else 0), int(m[2]), int(m[3]))
@@ -103,18 +103,55 @@ def attach_inbound(P, rows, today, ix):
             hit[0].setdefault('in', []).append(rec)
     return unmatched
 
+def _sz(v):
+    v = str(v or ''); m = re.search(r'\(([^)]*)\)', v); return A(m.group(1) if m else v)
+
+def opt_dates(t, today):
+    """'옵션별 예약배송 · BLACK/1(L) 12/17, BLACK/2(XL) 12/15 이내 발송' → {('BLACK','L'):date, ...} (12/11 옵션별 예발)
+    사이즈 없는 'DARK GRAY 12/4' → ('DARKGRAY',''). 옵션별 문구가 아니면 None"""
+    t = str(t or '')
+    if '옵션별' not in t: return None
+    body = re.sub(r'^.*?옵션별[^·]*·\s*', '', t); body = re.sub(r'\s*이내.*$', '', body)
+    out = {}
+    for part in re.split(r',\s*', body):
+        m = re.match(r'\s*(.+?)\s+(\d{1,2})/(\d{1,2})\s*$', part)
+        if not m: continue
+        c, _, sz = m[1].partition('/')
+        try: d = dt.date(today.year + (1 if int(m[2]) < today.month - 6 else 0), int(m[2]), int(m[3]))
+        except ValueError: continue
+        out[(A(c).replace('GREY', 'GRAY'), _sz(sz) if sz else '')] = d
+    return out
+
+def po_items(pj):
+    """preorder.json → rsv_for 용 목록 (로브로브 items + 레세터 무신사 les.list, 12/11)"""
+    it = list((pj or {}).get('items') or [])
+    for e in ((pj or {}).get('les') or {}).get('list') or []:
+        it.append({'name': e.get('name'), 'opt': e.get('color') or '', 'ch': {'musinsa': {'s': e.get('s'), 'd': e.get('d') or '', 't': e.get('t') or ''}}})
+    return it
+
 def rsv_for(ko, color, sheet_rsv, po_items, today, size=None):
     """예약발송일: 시트 '예약발송일' 칸 + 예약발송 현황(preorder.json) 채널 중 가장 빠른 날"""
     best = None; src = []
     m = sheet_rsv.get(ko)
     if m:
         G = lambda c: c.replace('GREY', 'GRAY')
-        d = (size and next((v for k, v in m.items() if '@' in k and G(k) == G(A(color)) + '@' + A(size)), None)) or m.get(A(color)) or m.get(A(color).replace('GRAY', 'GREY')) or m.get(A(color).replace('GREY', 'GRAY')) or m.get('')
+        d = (size and next((v for k, v in m.items() if '@' in k and (G(k) == G(A(color)) + '@' + A(size) or (G(k.split('@')[0]) == G(A(color)) and _sz(k.split('@')[1]) == _sz(size)))), None)) or m.get(A(color)) or m.get(A(color).replace('GRAY', 'GREY')) or m.get(A(color).replace('GREY', 'GRAY')) or m.get('')
         if d: best = d; src.append('시트')
     for it in po_items or []:
         if it.get('name') != ko: continue
         if it.get('opt') and A(it['opt']) != A(color): continue
-        ds = [dt.date.fromisoformat(v['d']) for v in it.get('ch', {}).values() if v.get('s') == 'rv' and v.get('d')]
+        ds = []
+        for v in it.get('ch', {}).values():
+            if v.get('s') != 'rv' or not v.get('d'): continue
+            od = opt_dates(v.get('t'), today)
+            if od:   # 옵션별 예약: 이 옵션(컬러·사이즈) 날짜만, 목록에 없으면 이 채널에선 일반배송
+                ck = A(color).replace('GREY', 'GRAY')
+                d = od.get((ck, _sz(size))) if size else None
+                if d is None: d = od.get((ck, ''))
+                if d is None and size and not any(k[0] == ck for k in od): d = None
+                if d is not None: ds.append(d)
+                continue
+            ds.append(dt.date.fromisoformat(v['d']))
         if ds:
             d = min(ds)
             if best is None or d < best: best = d

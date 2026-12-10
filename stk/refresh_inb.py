@@ -14,7 +14,7 @@ rows = [r for r in rows if not str(r.get('sheet', '')).startswith('ARR')]
 old = {(ko, x['c'], x['s']): sum(i['q'] for i in x.get('in', []) if not i['stale']) for ko, p in P.items() for x in p['o']}
 un = L.attach_inbound(P, rows, today, ix)
 raw = L.read_rsv_tsv(RSV, today)
-try: po = json.load(open(POJ, encoding='utf-8'))['items']
+try: po = L.po_items(json.load(open(POJ, encoding='utf-8')))
 except Exception: po = []
 AL, ER = L.compute(P, today, L.sheet_rsv_by_ko(raw, ix, today), po)
 J.update({'alerts': AL, 'errs': ER, 'inbAsof': NOW, 'rsvRaw': raw})

@@ -5,7 +5,7 @@
 #  ③ 옵션 비중(sh)도 마감일까지 28일 판매로 다시 계산 → inb_lib.compute 로 알림·출고 위험 재계산
 # usage: python3 stk/adj_stock.py stock.json colors.json lessetter.html preorder.json cut_lov.json cut_les.json "YYYY-MM-DD HH:MM"(오늘) out.json
 #   cut json = {"items":{채널:[{n,c:[..],s,q}]}} (delta.py CUT 버전 출력) — 직진배송(지그재그 물류센터 재고)은 넣지 않음
-import sys, json, re, datetime as dt
+import sys, os, json, re, datetime as dt
 from collections import defaultdict
 sys.path.insert(0, 'stk'); import inb_lib as L
 SJ, CJ, LH, POJ, CUT1, CUT2, NOW, OUT = sys.argv[1:9]
@@ -113,7 +113,8 @@ for ko, p in P.items():
         for x, kk in zip(p['o'], keys): x['sh'] = round(sh.get(kk, 0), 4)
     if abs(old[0] - p['v7']) >= 1: chg.append((ko, old[0], p['v7']))
 
-# ① 스냅샷 이후 판매 차감
+# ① 스냅샷 이후 판매 차감 (12/11: 실제 차감 시작 = 직전 물류 수집 시각 — delta.py/cut_les가 그 시각부터 뽑음)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from collect_time import last_collect
 cutq = defaultdict(float); miss = []
 for f in (CUT1, CUT2):
     for ch, its in json.load(open(f, encoding='utf-8'))['items'].items():
@@ -125,7 +126,8 @@ for f in (CUT1, CUT2):
             for c in cols:
                 q = it['q'] / len(cols)
                 cand = [x for x in p['o'] if L.A(x['c']) == L.A(c)] or p['o']
-                hit = [x for x in cand if L.ns(x['s']) == L.ns(it['s'])] or cand
+                _sz = lambda v: L.ns((re.search(r'\((.*?)\)', str(v)) or [None, v])[1])   # '1(L)' = 'L' (레세터 숫자 사이즈, 12/11)
+                hit = [x for x in cand if L.ns(x['s']) == L.ns(it['s'])] or [x for x in cand if _sz(x['s']) == _sz(it['s'])] or cand
                 ts = sum(x['sh'] for x in hit)
                 for x in hit: cutq[(nm, x['c'], x['s'])] += q * (x['sh'] / ts if ts else 1 / len(hit))
 tot_cut = 0
@@ -139,10 +141,10 @@ for ko, p in P.items():
 
 today = dt.date.fromisoformat(NOW[:10])
 ix = L.name_index(P, J.get('NA', {}))
-try: po = json.load(open(POJ, encoding='utf-8'))['items']
+try: po = L.po_items(json.load(open(POJ, encoding='utf-8')))
 except Exception: po = []
 AL, ER = L.compute(P, today, L.sheet_rsv_by_ko(J.get('rsvRaw', {}), ix, today), po)
-J.update({'alerts': AL, 'errs': ER, 'salesTo': lastL, 'cutFrom': J['asof'], 'cutTo': lastL, 'cutQty': tot_cut,
+J.update({'alerts': AL, 'errs': ER, 'salesTo': lastL, 'cutFrom': last_collect(J['asof']), 'cutTo': lastL, 'cutQty': tot_cut,
           'vel': 'base', 'evDays': {'로브로브': evL, '레세터': evS}})
 json.dump(J, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('cut total', tot_cut, '| unmatched', len(miss), miss[:15])
