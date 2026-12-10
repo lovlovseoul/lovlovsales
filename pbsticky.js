@@ -65,7 +65,8 @@ function relax(box){ // box: overflow가 있는 조상. 진짜 세로 스크롤 
  if(box.__pbsInner)return;
  box.style.overflow=box.__pbsOv;box.style.overflowX=box.__pbsOvX;box.style.overflowY=box.__pbsOvY;
  var cs=getComputedStyle(box);
- var vScroll=(cs.overflowY==='auto'||cs.overflowY==='scroll')&&(cs.maxHeight!=='none'||cs.height!=='auto'&&box.scrollHeight>box.clientHeight+2)&&box.scrollHeight>box.clientHeight+2;
+ // 12/11: max-height 있는 세로 스크롤 박스는 지금 짧아도(데이터 그리기 전) 스크롤 박스로 둠 — 전엔 clip돼서 표가 잘림(날씨 일별 표)
+ var vScroll=(cs.overflowY==='auto'||cs.overflowY==='scroll')&&(cs.maxHeight!=='none'||cs.height!=='auto'&&box.scrollHeight>box.clientHeight+2);
  if(vScroll){box.__pbsInner=1;return}
  if(box.scrollWidth>box.clientWidth+2){
   // 넓은 표만 따로 가로 스크롤 박스로 감싸고 바깥은 clip
