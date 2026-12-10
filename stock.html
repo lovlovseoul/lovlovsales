@@ -203,7 +203,9 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
 .srch input{flex:1;min-width:220px;font:inherit;font-size:14px;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);outline:none}
 .srch input:focus{border-color:var(--ink3)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.fr{display:flex;flex-direction:column;gap:7px}.fr .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr .row>i{font-style:normal;font-size:11.5px;opacity:.55;min-width:30px;font-weight:600}.fr .rst{font-size:11.5px;opacity:.6;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:2px 4px}
+.fr{display:flex;flex-direction:column;gap:7px}.fr .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr .row>i{font-style:normal;font-size:11.5px;opacity:.55;min-width:30px;font-weight:600}.fr .qn{width:92px;height:30px;box-sizing:border-box;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;background:var(--card);color:inherit;font-family:inherit}.fr .qn:focus{outline:2px solid rgba(17,17,17,.25)}.fr .qu{font-size:12px;opacity:.6;margin:0 4px 0 -2px}.fr .qh{font-size:11.5px;opacity:.6;margin-left:4px}
+html.dark .fr .qn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#ECECEA}
+.fr .rst{font-size:11.5px;opacity:.6;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:2px 4px}
 @media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}}
 .chip{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;color:var(--ink2)}
 .chip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
@@ -239,9 +241,10 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
 </div>
 <script>function cutLbl(s){if(!s)return '';var f=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))};if(s.cutFrom&&s.cutFrom!==s.asof){var t=f(s.cutFrom)+' '+(+s.cutFrom.slice(11,13))+'시 이후';if(s.cutTo&&String(s.cutTo).slice(0,10)!==s.cutFrom.slice(0,10))t+='~'+f(String(s.cutTo));return t+' 판매 차감'}var e=s.salesTo||s.cutTo;return e?'이후 '+f(String(e))+' 판매 차감':''}
 
-let S=null,PO=null,BR='all',F='',SEA='',MIN=0,SORT='st',OPEN=new Set(),LIM=60;
-try{const v=JSON.parse(localStorage.getItem('stkView')||'null');if(v){BR=v.BR||BR;F=v.F||'';SEA=v.SEA||'';MIN=+v.MIN||0;SORT=v.SORT||'st'}}catch(e){}
-function saveV(){try{localStorage.setItem('stkView',JSON.stringify({BR,F,SEA,MIN,SORT}))}catch(e){}}
+let S=null,PO=null,BR='all',F='',SEA='',QN='',QX='',QM='ge',SORT='st',OPEN=new Set(),LIM=60;
+try{const v=JSON.parse(localStorage.getItem('stkView')||'null');if(v){BR=v.BR||BR;F=v.F||'';SEA=v.SEA||'';QN=v.QN!=null?String(v.QN):(+v.MIN?String(v.MIN):'');QM=v.QM||'ge';QX=v.QX!=null?String(v.QX):'';SORT=v.SORT||'st'}}catch(e){}
+const nearTol=n=>Math.max(10,Math.round(Math.abs(n)*0.2));   // '비슷한' = ±20% (최소 ±10장)
+function saveV(){try{localStorage.setItem('stkView',JSON.stringify({BR,F,SEA,QN,QX,QM,SORT}))}catch(e){}}
 const seaK=t=>{const m=String(t).match(/^(\d{2})(SS|FW)$/);return m?(+m[1])*10+(m[2]==='FW'?5:0):-1};
 const $=s=>document.querySelector(s);
 const N=x=>(x==null?'':Number(x).toLocaleString('ko-KR'));
@@ -251,9 +254,17 @@ const norm=s=>String(s||'').toUpperCase().replace(/GREY/g,'GRAY').replace(/[^0-9
 function miss(o){return Math.max(0,-(o.av||0))}
 function inbTxt(L){if(!L||!L.length)return '';return L.map(x=>N(x.q)+'장 '+(x.eta?md(x.eta):(x.raw||'미정'))+(x.rd?' ('+x.rd+')':'')).join(' · ')}
 function alertsOf(n,o){return (S.alerts||[]).filter(a=>a.p===n&&(!o||(a.c===o.c&&a.s===o.s)))}
-function rsvOf(n,o){const a=alertsOf(n,o).find(a=>a.rsv);if(a)return md(a.rsv);
-  if(PO){for(const it of PO.items||[]){if(it.name!==n)continue;if(it.opt&&o&&norm(it.opt)!==norm(o.c))continue;const ds=Object.values(it.ch||{}).filter(v=>v.s==='rv'&&v.d).map(v=>v.d).sort();if(ds.length)return md(ds[0])}}
-  return ''}
+// 12/11 옵션별 예발: '옵션별 예약배송 · BLACK/1(L) 12/17, BLACK/2(XL) 12/15' → 옵션(컬러·사이즈)마다 날짜, 목록에 없는 옵션은 그 채널 일반배송
+const szn=s=>{const m=String(s||'').match(/\(([^)]*)\)/);return norm(m?m[1]:s)};
+function optDates(t,y){if(!/옵션별/.test(t||''))return null;const out={};String(t).replace(/^.*?옵션별[^·]*·\s*/,'').replace(/\s*이내.*$/,'').split(/,\s*/).forEach(p=>{const m=p.match(/^\s*(.+?)\s+(\d{1,2})\/(\d{1,2})\s*$/);if(!m)return;const i=m[1].indexOf('/');const c=i<0?m[1]:m[1].slice(0,i),s=i<0?'':m[1].slice(i+1);out[norm(c)+'|'+(s?szn(s):'')]=y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0')});return out}
+function poList(){if(!PO)return [];return (PO.items||[]).concat(((PO.les||{}).list||[]).map(e=>({name:e.name,opt:e.color||'',ch:{musinsa:{s:e.s,d:e.d||'',t:e.t||''}}})))}
+function rsvOf(n,o){return md(rsvIso(n,o))}
+function rsvIso(n,o){const a=alertsOf(n,o).filter(a=>a.rsv).map(a=>a.rsv).sort()[0];if(a)return a;
+  const ds=[];for(const it of poList()){if(it.name!==n)continue;if(it.opt&&o&&norm(it.opt)!==norm(o.c))continue;
+    for(const v of Object.values(it.ch||{})){if(v.s!=='rv'||!v.d)continue;const od=optDates(v.t,String(v.d).slice(0,4));
+      if(od&&o){const d=od[norm(o.c)+'|'+szn(o.s)]||od[norm(o.c)+'|'];if(d)ds.push(d);continue}
+      ds.push(v.d)}}
+  ds.sort();return ds.length?ds[0]:''}
 function rows(){
   const q=norm($('#q').value);const out=[];
   for(const [n,p] of Object.entries(S.P)){
@@ -266,12 +277,13 @@ function rows(){
     if(F==='out'){opts=opts.filter(o=>(o.av||0)<=0);if(!opts.length)continue}
     if(F==='inb'){opts=opts.filter(o=>o.in&&o.in.length);if(!opts.length)continue}
     if(F==='rsv'){opts=opts.filter(o=>rsvOf(n,o));if(!opts.length)continue}
-    if(MIN&&sum(opts,'st')<MIN)continue;
+    if(QM==='rng'){const v=sum(opts,'st');if(QN!==''&&!isNaN(+QN)&&v<+QN)continue;if(QX!==''&&!isNaN(+QX)&&v>+QX)continue}
+    else if(QN!==''&&!isNaN(+QN)){const v=sum(opts,'st'),n=+QN;if(QM==='ge'&&v<n)continue;if(QM==='le'&&v>n)continue;if(QM==='near'&&Math.abs(v-n)>nearTol(n))continue}
     out.push({n,p,opts,score:(nameHit&&q&&norm(n).startsWith(q)?0:1)});
   }
   const cov=r=>{const v=r.p.v7||0,a=sum(r.opts,'av');return a<=0?-1:(v>0?a/v:1e9)};
   const K={st:r=>-sum(r.opts,'st'),stUp:r=>sum(r.opts,'st'),v7:r=>-(r.p.v7||0),miss:r=>-sum(r.opts,'miss'),cov:r=>cov(r)};
-  const k=K[SORT]||K.st;
+  const k=(QM==='near'&&QN!==''&&SORT==='st')?(r=>Math.abs(sum(r.opts,'st')-(+QN))):(K[SORT]||K.st);   // 비슷한 수량: 기본 정렬이면 가까운 순
   out.sort((a,b)=>a.score-b.score||k(a)-k(b)||sum(b.opts,'st')-sum(a.opts,'st'));
   return out}
 function sum(L,k){return L.reduce((a,o)=>a+(k==='miss'?miss(o):(o[k]||0)),0)}
@@ -287,7 +299,8 @@ function render(){
     const nx=o.flatMap(x=>(x.in||[]).filter(y=>y.eta)).sort((a,b)=>a.eta<b.eta?-1:1)[0];
     const pend=o.some(x=>(x.in||[]).some(y=>!y.eta));
     const risk=alertsOf(r.n).filter(a=>a.risk&&a.risk[0]==='위험').length;
-    const rv=rsvOf(r.n,null);
+    const rds=[...new Set(o.map(x=>rsvIso(r.n,x)).filter(Boolean))].sort();
+    const rv=rds.length?md(rds[0])+(rds.length>1?'~'+md(rds[rds.length-1])+' (옵션별)':''):rsvOf(r.n,null);
     h+=`<tr class="p${open?' open':''}" data-n="${esc(r.n)}"><td class="l nm"><b>${open?'▾':'▸'} ${esc(r.n)}</b>${p.b==='레세터'?'<span class="bd les">레세터</span>':''}${p.stop?'<span class="bd stop">판매중단</span>':''}${risk?'<span class="bd risk">출고 위험 '+risk+'</span>':''}<small>${esc(p.en)}${p.tag?' · '+esc(p.tag):''} · 옵션 ${o.length}개</small></td>
      <td class="${cls(sum(o,'st'))}">${N(sum(o,'st'))}</td><td class="${sum(o,'miss')?'neg':'zero'}">${N(sum(o,'miss'))}</td><td class="${cls(sum(o,'av'))}">${N(sum(o,'av'))}</td>
      <td class="l inl">${nx?N(o.flatMap(x=>x.in||[]).filter(y=>y.eta===nx.eta).reduce((a,y)=>a+y.q,0))+'장 '+md(nx.eta):''}${pend?(nx?' · ':'')+'일정 미정 있음':''}</td>
@@ -299,18 +312,21 @@ function render(){
   $('#more').innerHTML=R.length>LIM?`<button class="chip" id="mo">${R.length-LIM}개 더 보기</button>`:'';
   const mo=$('#mo');if(mo)mo.onclick=()=>{LIM+=100;render()};
 }
+function qHint(){if(QM==='rng'){const a=QN!==''&&!isNaN(+QN),b=QX!==''&&!isNaN(+QX);return a&&b?`현재고 ${N(+QN)}~${N(+QX)}장`:a?`현재고 ${N(+QN)}장부터`:b?`현재고 ${N(+QX)}장까지`:'두 칸에 범위를 넣어요 (한 칸만 넣어도 돼요)'}if(QN===''||isNaN(+QN))return '숫자 넣으면 그 수량 기준으로 걸러요';const n=+QN;return QM==='ge'?`현재고 ${N(n)}장 이상`:QM==='le'?`현재고 ${N(n)}장 이하`:`현재고 ${N(n-nearTol(n))}~${N(n+nearTol(n))}장 (±${N(nearTol(n))}) · 가까운 순`}
 function chips(){
   const B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']],X=[['','모든 옵션'],['miss','미송 있음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['inb','입고 예정 있음']];
   const seas=[...new Set(Object.values(S.P).flatMap(p=>String(p.tag||'').split(',').map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>seaK(b)-seaK(a)||a.localeCompare(b));
-  const SE=[['','전체 시즌']].concat(seas.map(s=>[s,s])),M=[[0,'전체'],[50,'50장↑'],[200,'200장↑'],[300,'300장↑']];
+  const SE=[['','전체 시즌']].concat(seas.map(s=>[s,s])),QMS=[['ge','이상'],['le','이하'],['near','비슷한'],['rng','범위']];
   const O=[['st','재고 많은 순'],['stUp','재고 적은 순'],['v7','판매 많은 순'],['miss','미송 많은 순'],['cov','빨리 소진되는 순']];
   const ch=(L,cur,attr)=>L.map(b=>`<button class="chip${String(cur)===String(b[0])?' on':''}" data-${attr}="${b[0]}">${b[1]}</button>`).join('');
-  const dirty=BR!=='all'||F||SEA||MIN||SORT!=='st';
-  $('#chips').innerHTML=`<div class="row"><i>브랜드</i>${ch(B,BR,'b')}${dirty?'<button class="rst" id="rst">초기화</button>':''}</div><div class="row"><i>시즌</i>${ch(SE,SEA,'sea')}</div><div class="row"><i>보기</i>${ch(X,F,'f')}</div><div class="row"><i>현재고</i>${ch(M,MIN,'min')}</div><div class="row"><i>정렬</i>${ch(O,SORT,'sort')}</div>`;
+  const dirty=BR!=='all'||F||SEA||QN!==''||QX!==''||SORT!=='st';
+  $('#chips').innerHTML=`<div class="row"><i>브랜드</i>${ch(B,BR,'b')}${dirty?'<button class="rst" id="rst">초기화</button>':''}</div><div class="row"><i>시즌</i>${ch(SE,SEA,'sea')}</div><div class="row"><i>보기</i>${ch(X,F,'f')}</div><div class="row"><i>현재고</i><input id="qn" class="qn" type="number" inputmode="numeric" min="0" placeholder="${QM==='rng'?'부터':'수량'}" value="${esc(QN)}">${QM==='rng'?'<span class="qu" style="margin:0 2px">~</span><input id="qn2" class="qn" type="number" inputmode="numeric" min="0" placeholder="까지" value="'+esc(QX)+'">':''}<span class="qu">장</span>${ch(QMS,QM,'qm')}${QN!==''||QX!==''?'<button class="rst" id="qx">지우기</button>':''}<span class="qh" id="qh">${qHint()}</span></div><div class="row"><i>정렬</i>${ch(O,SORT,'sort')}</div>`;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#rst')){BR='all';F='';SEA='';MIN=0;SORT='st';saveV();LIM=60;chips();render();return}
-  const c=e.target.closest('.chip[data-b],.chip[data-f],.chip[data-sea],.chip[data-min],.chip[data-sort]');if(c){const d=c.dataset;if(d.b)BR=d.b;if(d.f!=null)F=d.f;if(d.sea!=null)SEA=d.sea;if(d.min!=null)MIN=+d.min;if(d.sort)SORT=d.sort;saveV();LIM=60;chips();render();return}
+document.addEventListener('click',e=>{if(e.target.closest('#qx')){QN='';QX='';saveV();LIM=60;chips();render();return}
+  if(e.target.closest('#rst')){BR='all';F='';SEA='';QN='';QX='';QM='ge';SORT='st';saveV();LIM=60;chips();render();return}
+  const c=e.target.closest('.chip[data-b],.chip[data-f],.chip[data-sea],.chip[data-qm],.chip[data-sort]');if(c){const d=c.dataset;if(d.b)BR=d.b;if(d.f!=null)F=d.f;if(d.sea!=null)SEA=d.sea;if(d.qm)QM=d.qm;if(d.sort)SORT=d.sort;saveV();LIM=60;chips();render();return}
   const t=e.target.closest('tr.p');if(t){const n=t.dataset.n;OPEN.has(n)?OPEN.delete(n):OPEN.add(n);render()}});
+let TQ;document.addEventListener('input',e=>{if(e.target.id!=='qn'&&e.target.id!=='qn2')return;clearTimeout(TQ);TQ=setTimeout(()=>{if(e.target.id==='qn2')QX=e.target.value.trim();else QN=e.target.value.trim();saveV();LIM=60;render();const qh=$('#qh');if(qh)qh.textContent=qHint();const r=$('#rst');if(!r&&QN!==''){/* 초기화 버튼은 다음 클릭 때 */}},250)});
 let T;$('#q').addEventListener('input',()=>{clearTimeout(T);T=setTimeout(()=>{OPEN.clear();LIM=60;render();try{history.replaceState(null,'','#'+encodeURIComponent($('#q').value))}catch(e){}},150)});
 window.go=s=>{$('#q').value=decodeURIComponent(s||'');OPEN.clear();render()};
 (async()=>{const v='?v='+Date.now();
