@@ -2653,7 +2653,7 @@ function ly37(d){var y=(+d.slice(0,4)-1)+d.slice(4);return y.slice(5)==='02-29'?
 function lyAmt37(d){var y=ly37(d),J=(DATA.home&&DATA.home.LY)||{};if(J[y]!=null)return J[y];var M=DATA.L&&DATA.L[y.slice(0,7)],x=M&&M.combined.dayTotals[y];return x&&x.amt?x.amt:null}
 var _bh37=briefHTML;briefHTML=function(){var h=_bh37();if(!h||!DATA.L)return h;
  var a=lastDay(DATA.L),d=a.d,t=((a.M.combined.dayTotals||{})[d]||{}).amt||0,y=ly37(d),la=lyAmt37(d);
- var x=la?emv(pct(t,la),'작년 '+md(y)+'('+wdOf(y)+') 대비')+'<span class="cmpx">작년 같은 날 전 판매처 '+fm(la)+'</span>':'<span class="cmpx">작년 같은 날 매출 없음</span>';
+ var x=la?emv(pct(t,la),'작년 '+md(y)+'('+wdOf(y)+') 대비')+'<span class="cmpx">작년 같은 날 전 판매처 '+fm(la)+' · 반품 미차감</span>':'<span class="cmpx">작년 같은 날 매출 없음</span>';
  return h.replace(/(로브로브 실결제<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+x+p3})};
 
 // ================= 12/10 국주: 홈 '이번 달 매출' LOVLOV = 작년 같은 기간(전 판매처) 대비 · LESSETTER는 전월 대비 그대로 =================
@@ -2661,7 +2661,7 @@ function lySum37(a,b){var s=0,n=0,d=a;while(d<=b){var v=lyAmt37(d);if(v!=null){s
 var _ah37=A.home;A.home=function(){_ah37();LOAD.then(function(){var el=$('#hSales'),L=monthStat(DATA.L);if(!el||!L||!L.last)return;
  var a=L.last.slice(0,8)+'01',ya=ly37(a),yl=ly37(L.last),pa=lySum37(a,L.last),y=+ya.slice(0,4),m=+ya.slice(5,7),dim=new Date(y,m,0).getDate(),full=lySum37(a,a.slice(0,8)+String(dim).padStart(2,'0'));
  var box=el.querySelector('.kpi2>div'),d=box&&box.querySelector('.d');if(!d)return;
- if(pa){var dp=(L.amt-pa)/pa*100;d.innerHTML='<span class="dl '+(dp>=0?'up':'dn')+'">'+(dp>=0?'▲':'▼')+' '+Math.abs(dp).toFixed(1)+'%</span> 작년 '+md(ya)+(yl!==ya?'–'+(+yl.slice(8)):'')+' 대비 ('+fm(pa)+')'}
+ if(pa){var dp=(L.amt-pa)/pa*100;d.innerHTML='<span class="dl '+(dp>=0?'up':'dn')+'">'+(dp>=0?'▲':'▼')+' '+Math.abs(dp).toFixed(1)+'%</span> 작년 '+md(ya)+(yl!==ya?'–'+(+yl.slice(8)):'')+' 대비 ('+fm(pa)+') <span class="sm" title="올해·작년 둘 다 취소만 빼고 반품은 안 뺀 실결제">반품 미차감</span>'}
  else d.innerHTML='<span class="sm">작년 같은 기간 매출 없음</span>';
  var sp=el.querySelector('span[style*="margin-left:auto"]');if(sp&&full)sp.innerHTML='로브로브 '+L.mon+'월 매출 = 작년 '+L.mon+'월 전체(전 판매처 '+fm(full)+')의 <b style="color:#fff;font-weight:500">'+Math.round(L.amt/full*100)+'%</b> · '+L.mon+'월 '+(+L.last.slice(8))+'/'+L.dim+'일 지남'})};
 
