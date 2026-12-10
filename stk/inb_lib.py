@@ -70,6 +70,16 @@ def attach_inbound(P, rows, today, ix):
         except Exception: continue
         eta = parse_eta(r['eta'], today); stale = eta is not None and eta < today - dt.timedelta(days=3)
         rec = {'q': q, 'eta': eta.isoformat() if eta else None, 'raw': str(r['eta'])[:30], 'f': r.get('factory', ''), 'rd': r.get('round', ''), 'stale': stale}
+        if r.get('orderdate'): rec['od'] = str(r['orderdate'])[:10]
+        nt = (r.get('note') or '').strip()
+        if nt:
+            # 12/11: 시트 비고(숨은 물류 로그 포함) '12/09 물류 파샬 입고완료(130)' — 실입고량 칸이 비어 있으면 물류가 받은 수량을 빼고 남은 수량만 입고 예정으로
+            # '↑' = 같은 차수 윗줄에서 물려받은 비고 → 어느 옵션 몫인지 몰라서 빼지 않고 표시만
+            own = not nt.startswith('↑'); nt = nt.lstrip('↑').strip(); rec['note'] = nt[:160]
+            got = sum(int(x) for x in re.findall(r'입고\s*완료\s*\((\d+)\)', nt))
+            if got and own and not str(r.get('iq') or '').strip():
+                rec['got'] = got; q = q - got; rec['q'] = q
+                if q <= 0: continue
         if not p: unmatched.append((r['name'], r['color'], r['size'], q, '상품없음')); continue
         ca = A(r['color']); sz = ns(r['size']) if str(r['size']).strip() else ''
         sz = SIZE_ALIAS.get((ko, sz), sz)
