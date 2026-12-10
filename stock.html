@@ -203,6 +203,8 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
 .srch input{flex:1;min-width:220px;font:inherit;font-size:14px;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);outline:none}
 .srch input:focus{border-color:var(--ink3)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.fr{display:flex;flex-direction:column;gap:7px}.fr .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr .row>i{font-style:normal;font-size:11.5px;opacity:.55;min-width:30px;font-weight:600}.fr .rst{font-size:11.5px;opacity:.6;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:2px 4px}
+@media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}}
 .chip{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;color:var(--ink2)}
 .chip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 #tbl table{min-width:760px}
@@ -228,15 +230,19 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
   <p>이지어드민 현재고 기준 · 상품명(한글/영문)·컬러로 찾기 · 상품을 누르면 옵션별 숫자</p>
   <div class="fresh" id="fresh"></div></div>
  <div class="srch"><input id="q" type="search" placeholder="상품명·영문명·컬러 (예: 포그니, POGNY, GREY)" autocomplete="off"></div>
- <div class="chips" id="chips"></div>
+ <div class="chips fr" id="chips"></div>
  <div class="stats" id="stats"></div>
  <div class="card" id="tbl"><h2>상품별 재고 <small id="cnt"></small></h2>
   <div class="sub">현재고 = 이지어드민 정상재고 · 미송 = 송장 중 재고로 못 보낸 수량 · 가용 = 현재고 − 송장(재고 시점 이후 판매 반영) · 입고 예정 = 입출고 시트 미입고 오더, 날짜는 <b>물류 입고(납기) 예정일</b>(공장 출고·입항일 아님, 괄호 안은 특이사항)</div>
   <div class="tw"><table><thead><tr><th class="l">상품 · 옵션</th><th>현재고</th><th>미송</th><th>가용</th><th class="l">입고 예정<br><small>물류 납기일 기준</small></th><th class="hide-m">일평균 판매<br><small>최근 7일 / 28일</small></th><th class="l hide-m">예약발송 · 알림</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="more" id="more"></div></div>
 </div>
-<script>
-let S=null,PO=null,BR='all',F='',OPEN=new Set(),LIM=60;
+<script>function cutLbl(s){if(!s)return '';var f=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))};if(s.cutFrom&&s.cutFrom!==s.asof){var t=f(s.cutFrom)+' '+(+s.cutFrom.slice(11,13))+'시 이후';if(s.cutTo&&String(s.cutTo).slice(0,10)!==s.cutFrom.slice(0,10))t+='~'+f(String(s.cutTo));return t+' 판매 차감'}var e=s.salesTo||s.cutTo;return e?'이후 '+f(String(e))+' 판매 차감':''}
+
+let S=null,PO=null,BR='all',F='',SEA='',MIN=0,SORT='st',OPEN=new Set(),LIM=60;
+try{const v=JSON.parse(localStorage.getItem('stkView')||'null');if(v){BR=v.BR||BR;F=v.F||'';SEA=v.SEA||'';MIN=+v.MIN||0;SORT=v.SORT||'st'}}catch(e){}
+function saveV(){try{localStorage.setItem('stkView',JSON.stringify({BR,F,SEA,MIN,SORT}))}catch(e){}}
+const seaK=t=>{const m=String(t).match(/^(\d{2})(SS|FW)$/);return m?(+m[1])*10+(m[2]==='FW'?5:0):-1};
 const $=s=>document.querySelector(s);
 const N=x=>(x==null?'':Number(x).toLocaleString('ko-KR'));
 const md=d=>{if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})/);return m?(+m[2])+'/'+(+m[3]):String(d)};
@@ -252,15 +258,21 @@ function rows(){
   const q=norm($('#q').value);const out=[];
   for(const [n,p] of Object.entries(S.P)){
     if(BR!=='all'&&p.b!==BR)continue;
+    if(SEA&&!String(p.tag||'').split(',').map(s=>s.trim()).includes(SEA))continue;
     const nameHit=!q||norm(n).includes(q)||norm(p.en).includes(q)||norm(p.tag).includes(q);
     let opts=p.o;
     if(q&&!nameHit){opts=p.o.filter(o=>norm(o.c).includes(q)||norm(o.c+o.s).includes(q));if(!opts.length)continue}
     if(F==='miss'){opts=opts.filter(o=>miss(o)>0);if(!opts.length)continue}
     if(F==='out'){opts=opts.filter(o=>(o.av||0)<=0);if(!opts.length)continue}
     if(F==='inb'){opts=opts.filter(o=>o.in&&o.in.length);if(!opts.length)continue}
+    if(F==='rsv'){opts=opts.filter(o=>rsvOf(n,o));if(!opts.length)continue}
+    if(MIN&&sum(opts,'st')<MIN)continue;
     out.push({n,p,opts,score:(nameHit&&q&&norm(n).startsWith(q)?0:1)});
   }
-  out.sort((a,b)=>a.score-b.score||sum(b.opts,'st')-sum(a.opts,'st'));
+  const cov=r=>{const v=r.p.v7||0,a=sum(r.opts,'av');return a<=0?-1:(v>0?a/v:1e9)};
+  const K={st:r=>-sum(r.opts,'st'),stUp:r=>sum(r.opts,'st'),v7:r=>-(r.p.v7||0),miss:r=>-sum(r.opts,'miss'),cov:r=>cov(r)};
+  const k=K[SORT]||K.st;
+  out.sort((a,b)=>a.score-b.score||k(a)-k(b)||sum(b.opts,'st')-sum(a.opts,'st'));
   return out}
 function sum(L,k){return L.reduce((a,o)=>a+(k==='miss'?miss(o):(o[k]||0)),0)}
 function cls(v){return v<0?'neg':(v===0?'zero':'')}
@@ -269,7 +281,7 @@ function render(){
   if(q&&R.length&&R.length<=3)R.forEach(r=>OPEN.add(r.n));
   const all=R.flatMap(r=>r.opts);
   $('#stats').innerHTML=[['상품',R.length,'개'],['현재고',sum(all,'st'),'장'],['미송',sum(all,'miss'),'장'],['가용',sum(all,'av'),'장'],['입고 예정',all.reduce((a,o)=>a+(o.in||[]).reduce((b,x)=>b+(x.q||0),0),0),'장']].map(x=>`<div class="st" style="cursor:default"><small>${x[0]}</small><b>${N(x[1])}</b><span>${x[2]}</span></div>`).join('');
-  $('#cnt').textContent=R.length+'개 상품 · '+all.length+'개 옵션'+(q?' · "'+q+'" 검색':'');
+  $('#cnt').textContent=R.length+'개 상품 · '+all.length+'개 옵션'+(q?' · "'+q+'" 검색':'')+(SORT==='cov'?' · 소진 = 가용 ÷ 최근 7일 일평균 판매 (가용 마이너스 먼저)':'')+(SORT==='v7'?' · 판매 = 최근 7일 일평균(행사일 뺀 평시)':'');
   let h='';
   R.slice(0,LIM).forEach(r=>{const p=r.p,o=r.opts,open=OPEN.has(r.n);
     const nx=o.flatMap(x=>(x.in||[]).filter(y=>y.eta)).sort((a,b)=>a.eta<b.eta?-1:1)[0];
@@ -288,10 +300,16 @@ function render(){
   const mo=$('#mo');if(mo)mo.onclick=()=>{LIM+=100;render()};
 }
 function chips(){
-  const B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']],X=[['','모든 옵션'],['miss','미송 있음'],['out','품절·마이너스'],['inb','입고 예정 있음']];
-  $('#chips').innerHTML=B.map(b=>`<button class="chip${BR===b[0]?' on':''}" data-b="${b[0]}">${b[1]}</button>`).join('')+'<span style="width:10px"></span>'+X.map(b=>`<button class="chip${F===b[0]?' on':''}" data-f="${b[0]}">${b[1]}</button>`).join('');
+  const B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']],X=[['','모든 옵션'],['miss','미송 있음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['inb','입고 예정 있음']];
+  const seas=[...new Set(Object.values(S.P).flatMap(p=>String(p.tag||'').split(',').map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>seaK(b)-seaK(a)||a.localeCompare(b));
+  const SE=[['','전체 시즌']].concat(seas.map(s=>[s,s])),M=[[0,'전체'],[50,'50장↑'],[200,'200장↑'],[300,'300장↑']];
+  const O=[['st','재고 많은 순'],['stUp','재고 적은 순'],['v7','판매 많은 순'],['miss','미송 많은 순'],['cov','빨리 소진되는 순']];
+  const ch=(L,cur,attr)=>L.map(b=>`<button class="chip${String(cur)===String(b[0])?' on':''}" data-${attr}="${b[0]}">${b[1]}</button>`).join('');
+  const dirty=BR!=='all'||F||SEA||MIN||SORT!=='st';
+  $('#chips').innerHTML=`<div class="row"><i>브랜드</i>${ch(B,BR,'b')}${dirty?'<button class="rst" id="rst">초기화</button>':''}</div><div class="row"><i>시즌</i>${ch(SE,SEA,'sea')}</div><div class="row"><i>보기</i>${ch(X,F,'f')}</div><div class="row"><i>현재고</i>${ch(M,MIN,'min')}</div><div class="row"><i>정렬</i>${ch(O,SORT,'sort')}</div>`;
 }
-document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-b],.chip[data-f]');if(c){if(c.dataset.b)BR=c.dataset.b;if(c.dataset.f!=null)F=c.dataset.f;LIM=60;chips();render();return}
+document.addEventListener('click',e=>{if(e.target.closest('#rst')){BR='all';F='';SEA='';MIN=0;SORT='st';saveV();LIM=60;chips();render();return}
+  const c=e.target.closest('.chip[data-b],.chip[data-f],.chip[data-sea],.chip[data-min],.chip[data-sort]');if(c){const d=c.dataset;if(d.b)BR=d.b;if(d.f!=null)F=d.f;if(d.sea!=null)SEA=d.sea;if(d.min!=null)MIN=+d.min;if(d.sort)SORT=d.sort;saveV();LIM=60;chips();render();return}
   const t=e.target.closest('tr.p');if(t){const n=t.dataset.n;OPEN.has(n)?OPEN.delete(n):OPEN.add(n);render()}});
 let T;$('#q').addEventListener('input',()=>{clearTimeout(T);T=setTimeout(()=>{OPEN.clear();LIM=60;render();try{history.replaceState(null,'','#'+encodeURIComponent($('#q').value))}catch(e){}},150)});
 window.go=s=>{$('#q').value=decodeURIComponent(s||'');OPEN.clear();render()};
@@ -299,7 +317,7 @@ window.go=s=>{$('#q').value=decodeURIComponent(s||'');OPEN.clear();render()};
   try{S=await fetch('stock.json'+v).then(r=>r.json())}catch(e){$('#tb').innerHTML='<tr><td colspan="7" class="empty">stock.json 을 못 불러왔어요</td></tr>';return}
   try{PO=await fetch('preorder.json'+v).then(r=>r.json())}catch(e){}
   const old=S.asof&&(Date.now()-new Date(S.asof.replace(' ','T')+':00+09:00'))>36e5*24;
-  $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>판매 차감 ${esc(S.salesTo||'')}까지</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트 · 물류 납기일 기준)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'');
+  $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>${esc(cutLbl(S)||('판매 차감 '+(S.salesTo||'')+'까지'))}</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트 · 물류 납기일 기준)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'');
   const h=decodeURIComponent((location.hash||'').slice(1));if(h)$('#q').value=h;
   chips();render();$('#q').focus();
 })();
