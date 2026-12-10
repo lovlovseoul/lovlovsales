@@ -36,6 +36,15 @@ def parse_rsv(text, today):
         except ValueError: continue
         k = pre if pre and not re.fullmatch(r'\d*차?', pre) else ''
         if k not in out or d < out[k]: out[k] = d
+    # 12/10: 사이즈만 따로 날짜 — 'BLACK 12/15 (1(L)만 12/17)' → 'BLACK@1(L)' 12/17 (앞에 나온 컬러 기준)
+    t = str(text)
+    for m in re.finditer(r'(\d\([A-Za-z0-9]+\))\s*만?\s*(\d{1,2})/(\d{1,2})', t):
+        cs = re.findall(r'([A-Za-z][A-Za-z ./]*?)\s*\d{1,2}/\d{1,2}', t[:m.start()])
+        if not cs: continue
+        try: d = dt.date(today.year + (1 if int(m[2]) < today.month - 6 else 0), int(m[2]), int(m[3]))
+        except ValueError: continue
+        out[A(cs[-1]) + '@' + A(m[1])] = d
+        if out.get('') == d: out.pop('')   # '만 12/17' 이 컬러 무관('')으로 잡힌 것 제거
     return out
 
 def name_index(P, extra=None):
@@ -84,12 +93,13 @@ def attach_inbound(P, rows, today, ix):
             hit[0].setdefault('in', []).append(rec)
     return unmatched
 
-def rsv_for(ko, color, sheet_rsv, po_items, today):
+def rsv_for(ko, color, sheet_rsv, po_items, today, size=None):
     """예약발송일: 시트 '예약발송일' 칸 + 예약발송 현황(preorder.json) 채널 중 가장 빠른 날"""
     best = None; src = []
     m = sheet_rsv.get(ko)
     if m:
-        d = m.get(A(color)) or m.get(A(color).replace('GRAY', 'GREY')) or m.get(A(color).replace('GREY', 'GRAY')) or m.get('')
+        G = lambda c: c.replace('GREY', 'GRAY')
+        d = (size and next((v for k, v in m.items() if '@' in k and G(k) == G(A(color)) + '@' + A(size)), None)) or m.get(A(color)) or m.get(A(color).replace('GRAY', 'GREY')) or m.get(A(color).replace('GREY', 'GRAY')) or m.get('')
         if d: best = d; src.append('시트')
     for it in po_items or []:
         if it.get('name') != ko: continue
@@ -126,7 +136,7 @@ def compute(P, today, sheet_rsv=None, po_items=None):
             ins = sorted([[i['eta'], i['q']] for i in x.get('in', []) if not i['stale']], key=lambda a: (a[0] is None, a[0] or ''))
             stale = any(i['stale'] for i in x.get('in', []))
             # ── 출고 위험 ──
-            rsv, src = rsv_for(ko, x['c'], sheet_rsv, po_items, today)
+            rsv, src = rsv_for(ko, x['c'], sheet_rsv, po_items, today, x.get('s'))
             miss = max(0, -x['av']); risk = None
             if miss > 0:
                 cum = 0; cover_eta = 'none'
