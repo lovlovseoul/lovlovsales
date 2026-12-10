@@ -64,7 +64,9 @@ def attach_inbound(P, rows, today, ix):
         if not p: unmatched.append((r['name'], r['color'], r['size'], q, '상품없음')); continue
         ca = A(r['color']); sz = ns(r['size']) if str(r['size']).strip() else ''
         sz = SIZE_ALIAS.get((ko, sz), sz)
-        cand = [x for x in p['o'] if A(x['c']) == ca]
+        # 12/10: 시트 컬러 GREY/GRAY 표기 섞임(레세터 시트 GRAY→GREY로 바뀜) → 같은 색으로 봄
+        G = lambda c: c.replace('GREY', 'GRAY')
+        cand = [x for x in p['o'] if G(A(x['c'])) == G(ca)]
         if not cand and ca in ('MGREY', 'GREY'): cand = [x for x in p['o'] if A(x['c']) == 'MELANGEGREY']
         hit = [x for x in cand if sz and ns(x['s']) == sz]
         if not hit and sz:
@@ -87,7 +89,7 @@ def rsv_for(ko, color, sheet_rsv, po_items, today):
     best = None; src = []
     m = sheet_rsv.get(ko)
     if m:
-        d = m.get(A(color)) or m.get('')
+        d = m.get(A(color)) or m.get(A(color).replace('GRAY', 'GREY')) or m.get(A(color).replace('GREY', 'GRAY')) or m.get('')
         if d: best = d; src.append('시트')
     for it in po_items or []:
         if it.get('name') != ko: continue
