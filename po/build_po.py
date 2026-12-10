@@ -85,7 +85,9 @@ for nm,chs in hits.items():
             zd=sorted([x for x in z if x.get('d')],key=lambda x:x['d'])
             zo=[x for x in zd if '일부 옵션' in (x.get('txt') or '') and '~' not in (x.get('txt') or '') and x['d']!=ZDEF and (datetime.date.fromisoformat(x['d'])-TODAY).days>3]  # 12/2: 옵션 일부만 예약(레그워머 BEIGE 12/7)은 5일 이내여도 예약으로
             same=[x for x in zd if x['d'] in {h[1] for v in chs.values() for h in v if h[1]}]  # 12/9: 다른 채널 예약일과 같은 날짜면 5일 이내여도 예약 (스너그 12/14)
-            if zo or same or (zd and (datetime.date.fromisoformat(zd[-1]['d'])-TODAY).days>5):
+            # 12/10 국주: 일반배송은 보통 영업일 1~3일, 길면 5~7일까지 설정 가능 → 영업일 7일 이내 발송일(매일 밀리는 출고 소요일 포함)은 일반으로 봄
+            bd=lambda d: sum(1 for k in range(1,(d-TODAY).days+1) if (TODAY+datetime.timedelta(days=k)).weekday()<5)
+            if zo or same or (zd and bd(datetime.date.fromisoformat(zd[-1]['d']))>7):
                 x=(zo or same or zd)[-1]; it['ch'][c]={'s':'rv','d':x['d'],'t':x.get('txt',''),'i':str(x['id'])}
             else:
                 x=(zd or z)[0]; ok=bool(zd) or ('발송' in (x.get('txt') or '') and '문구 없음' not in (x.get('txt') or ''))  # 12/8: '지금 주문 시 내일(수) 이내 발송예정'처럼 날짜 없이 바로 발송이면 일반
