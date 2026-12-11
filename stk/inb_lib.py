@@ -160,6 +160,18 @@ def rsv_for(ko, color, sheet_rsv, po_items, today, size=None):
             src.append('채널')
     return best, src
 
+# 12/11 판매중단·리오더 안 함 목록 = 레포 루트 stop.json 하나 (현재고 검색·홈 리오더와 같이 씀). ro=true(중단 검토)는 알림 유지
+def _load_stop():
+    import os, json as _j
+    for f in [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'stop.json'), 'stop.json']:
+        try:
+            d = _j.load(open(f, encoding='utf-8'))
+            return {x['n']: {'c': x.get('c'), 'note': x.get('k', '')} for x in d.get('items', []) if not x.get('ro')}
+        except Exception:
+            continue
+    return {}
+_STOPJ = _load_stop()
+
 def compute(P, today, sheet_rsv=None, po_items=None):
     sheet_rsv = sheet_rsv or {}
     def inq(x, until=None):
@@ -168,7 +180,7 @@ def compute(P, today, sheet_rsv=None, po_items=None):
         e = [i['eta'] for i in x.get('in', []) if i['eta'] and not i['stale']]; return min(e) if e else None
     AL = []
     for ko, p in P.items():
-        stp = p.get('stop')   # 판매중단·추가 리오더 없음 (국주 지정) — 재고로 못 보내는 미송(av<0)만 남기고 알림 제외
+        stp = _STOPJ.get(ko) or p.get('stop')   # 판매중단·추가 리오더 없음 (stop.json, 국주 지정) — 재고로 못 보내는 미송(av<0)만 남기고 알림 제외
         for x in p['o']:
             if stp and x['av'] >= 0 and (not stp.get('c') or A(x['c']) in [A(c) for c in stp['c']]): continue
             rate = (p['v7'] or p['v28']) * x['sh']; cv = x['av'] / rate if rate > 0 else None
