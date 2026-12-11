@@ -753,7 +753,7 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-<script src="pbsticky.js?v=1211b" defer></script><script id="pmemo-js">
+<script src="pbsticky.js?v=1211c" defer></script><script id="pmemo-js">
 (function(){var PM={};var nz=function(s){return String(s||'').toLowerCase().replace(/\[.*?\]/g,'').replace(/[\s_\-()]/g,'')};
 function of(n){var k=nz(n),o=[];Object.keys(PM).forEach(function(x){if(nz(x)===k)o=o.concat(PM[x])});return o}
 function lab(m){return m.k==='stop'?'MD 결정':'MD 메모'}
