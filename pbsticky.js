@@ -161,3 +161,29 @@ addEventListener('load',function(){later(300)});
 MO=new MutationObserver(function(ms){if(busy)return;for(var i=0;i<ms.length;i++){var m=ms[i],t=m.target;if(t.nodeType===1&&(t.closest&&t.closest('.pbs-thw')))continue;if(m.type==='attributes'&&m.attributeName==='class'){var f=function(v){return String(v||'').split(/\s+/).filter(function(x){return x&&!/^pbs-/.test(x)}).sort().join(' ')};if(f(m.oldValue)===f(t.getAttribute('class')))continue}later();return}});MO.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','open']});
 if(document.readyState!=='loading')later(200);else document.addEventListener('DOMContentLoaded',function(){later(200)});
 })();
+
+/* PILLOWBOOK 공통 UI v1 (12/11 국주 "디자인 디벨롭") — 전 페이지 공통
+   ① 표·숫자 칸 고정폭 숫자(자릿수 세로 정렬)  ② 배지 색 규칙 하나로:
+      빨강 진하게 = 판매중단 · 품절 / 빨강 연하게 = 위험·미송 / 노랑 = 주의·예발 / 파랑 = 정보·레세터 / 초록 = 정상·완료
+   ③ 모바일에서 상단 기준 칩(.fresh) 첫 칸만 보이고 '기준 +N' 누르면 펼침 (오래된 데이터 칩은 항상 보임) */
+(function(){
+if(window.__pbui)return;window.__pbui=1;
+var B='#F4E4DF',BI='#8E2F1E',W='#F3EADF',WI='#7D4716',G='#E7EFEA',GI='#2F6146',I='#E6ECF7',II='#2A4C8C',S='#B42318';
+var dB='rgba(240,154,133,.16)',dBI='#F3A493',dW='rgba(224,169,59,.16)',dWI='#E6C17A',dG='rgba(124,197,154,.16)',dGI='#9AD5B1',dI='rgba(96,140,230,.18)',dII='#9DBAF7',dS='#C4432E';
+function r(sel,bg,fg){return sel.split(',').map(function(s){return 'html body '+s}).join(',')+'{background:'+bg+'!important;color:'+fg+'!important}'}
+function d(sel,bg,fg){return sel.split(',').map(function(s){return 'html.dark body '+s}).join(',')+'{background:'+bg+'!important;color:'+fg+'!important}'}
+var SOLID='.bd.stop,.c.so',BAD='.bd.risk,.fl.r,.op.bad',WARN='.bd.risk.warn,.c.rv,.c.none,.fl.w',INFO='.bd.les,.fl.i',GOOD='.c.gen';
+var css='table td,table th,.kp b,.st b,.num,.r{font-variant-numeric:tabular-nums}'+
+ r(SOLID,S,'#fff')+r(BAD,B,BI)+r(WARN,W,WI)+r(INFO,I,II)+r(GOOD,G,GI)+
+ d(SOLID,dS,'#fff')+d(BAD,dB,dBI)+d(WARN,dW,dWI)+d(INFO,dI,dII)+d(GOOD,dG,dGI)+
+ 'html body .stopn{color:'+BI+'}html.dark body .stopn{color:'+dBI+'}'+
+ '.pbfx{display:none;font:inherit;font-size:11.5px;font-weight:600;border:1px dashed currentColor;background:none;color:inherit;opacity:.6;border-radius:999px;padding:2px 9px;cursor:pointer}'+
+ '@media(max-width:760px){.fresh.pbfc .pbfx{display:inline-block}.fresh.pbfc:not(.open)>span:not(:first-child):not(.old){display:none}}';
+var st=document.createElement('style');st.id='pbui';st.textContent=css;(document.head||document.documentElement).appendChild(st);
+function fresh(){[].forEach.call(document.querySelectorAll('.fresh'),function(el){var sp=[].filter.call(el.children,function(c){return c.tagName==='SPAN'});var n=sp.length-1;
+  var b=el.querySelector('.pbfx');if(n<2){if(b)b.remove();el.classList.remove('pbfc');return}
+  el.classList.add('pbfc');if(!b){b=document.createElement('button');b.className='pbfx';b.type='button';el.appendChild(b)}var t=el.classList.contains('open')?'접기':'기준 +'+n;if(b.textContent!==t)b.textContent=t})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pbfx');if(!b)return;b.parentNode.classList.toggle('open');fresh()});
+var T;new MutationObserver(function(){clearTimeout(T);T=setTimeout(fresh,150)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState!=='loading')fresh();else document.addEventListener('DOMContentLoaded',fresh);
+})();

@@ -353,7 +353,7 @@ function v4Kpis(src,isC,nd){
  var ser=v4Series(isC),endI=-1;ser.forEach(function(r,i){if(r.d===D.days[D.days.length-1])endI=i});var last=ser.slice(Math.max(0,endI-29),endI+1);
  var amt=src.periodAmt,q=src.periodQty,o=src.periodOrders,aov=Math.round(amt/Math.max(o,1)),pav=po?Math.round(pa/po):0;
  function k(lb,v,a,b,vals){return '<div class="v4-mini"><div><div class="l">'+lb+'</div><div class="v">'+v+'</div><div class="d">'+v4Delta(a,b,'')+' <span>'+vs+'</span></div></div><div>'+v4Spark(vals,88,32,false)+'</div></div>'}
- var h='<div class="v4-hero"><div class="v4-main"><div class="v4-lab">총 실결제금액 <span class="per">'+lab(D.days[0])+' – '+lab(D.days[nd-1])+' · '+nd+'일</span></div><div class="v4-big">'+v4Won(amt)+'</div>'
+ var h='<div class="v4-hero"><div class="v4-main"><div class="v4-lab">총 실결제금액 <span class="per">'+lab(D.days[0])+' – '+lab(D.days[nd-1])+' · '+nd+'일 · 취소 차감 · 반품 미차감</span></div><div class="v4-big">'+v4Won(amt)+'</div>'
   +'<div class="v4-delta">'+v4Delta(amt,pa,'chip')+'<span class="vs">'+vs+(pa?' · '+won(pa):'')+'</span></div>'
   +'<div class="v4-area">'+v4Spark(last.map(function(r){return r.amt}),600,120,true)+'<div class="ax"><span>'+(last[0]?lab(last[0].d):'')+'</span><span>최근 30일 일매출</span><span>'+(last.length?lab(last[last.length-1].d):'')+'</span></div></div></div>'
   +'<div class="v4-side">'+k('판매량',q.toLocaleString()+'<small>장</small>',q,pq,last.map(function(r){return r.qty}))+k('주문 건수',o.toLocaleString()+'<small>건</small>',o,po,last.map(function(r){return r.ord}))
@@ -886,7 +886,7 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-<script src="pbsticky.js?v=1211b" defer></script><script id="sstock-js">
+<script src="pbsticky.js?v=1211c" defer></script><script id="sstock-js">
 (function(){
 var S=null;fetch('stock.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){S=j;tick()}).catch(function(){});
 function nk(n){return String(n||'').replace(/\s+/g,'')}

@@ -206,7 +206,7 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
 .fr{display:flex;flex-direction:column;gap:7px}.fr .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr .row>i{font-style:normal;font-size:11.5px;opacity:.55;min-width:30px;font-weight:600}.fr .qn{width:92px;height:30px;box-sizing:border-box;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;background:var(--card);color:inherit;font-family:inherit}.fr .qn:focus{outline:2px solid rgba(17,17,17,.25)}.fr .qu{font-size:12px;opacity:.6;margin:0 4px 0 -2px}.fr .qh{font-size:11.5px;opacity:.6;margin-left:4px}
 html.dark .fr .qn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#ECECEA}
 .fr .rst{font-size:11.5px;opacity:.6;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:2px 4px}
-@media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}.fr .row>i,.fr .row .qu,.fr .qh{flex:0 0 auto;white-space:nowrap}}
+@media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}.fr .row>i,.fr .row .qu,.fr .qh{flex:0 0 auto;white-space:nowrap}.fr,.fr .row{max-width:100%;min-width:0}#chips{max-width:100%;overflow:hidden}}
 .chip{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;color:var(--ink2)}
 .chip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 #tbl table{min-width:760px}
@@ -218,15 +218,19 @@ html.dark .fr .qn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255
 .zero{color:var(--ink3)}
 .bd{display:inline-block;font-size:10.5px;border-radius:5px;padding:1px 6px;margin-left:5px;vertical-align:1px;background:var(--hover);color:var(--ink2);font-weight:600}
 .bd.les{background:var(--info-tint);color:var(--info)}
-.bd.stop{background:#1A1D21;color:#fff}
-html.dark .bd.stop{background:#B42318;color:#fff}
-.stopn{color:#B42318;font-weight:600}
-html.dark .stopn,[data-theme=dark] .stopn{color:#ff8a80}
+.bd.stop{background:#B42318;color:#fff}
+.stopn{font-weight:600}
 .bd.risk{background:var(--accent-tint);color:var(--accent-ink)}
 .inl{font-size:12px;color:var(--ink2);white-space:nowrap}
 .more{padding:10px 16px;color:var(--ink3);font-size:12.5px}
 .empty{padding:28px 16px;text-align:center;color:var(--ink3)}
 @media(max-width:760px){.wrap{padding:16px 12px 40px}#tbl table{min-width:640px}.hide-m{display:none}}
+.tact{float:right;display:flex;gap:6px}.tbtn{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:8px;padding:4px 10px;cursor:pointer}.tbtn:hover{color:var(--ink);border-color:var(--ink3)}
+html.dark .tbtn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#D8D8D4}
+.so14{color:#B42318;font-weight:700}.so30{color:#7D4716;font-weight:600}html.dark .so14{color:#F3A493}html.dark .so30{color:#E6C17A}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1A1D21;color:#fff;font-size:13px;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:99}#toast.on{opacity:1;transform:translateX(-50%)}
+html.dark #toast{background:#F2F2EF;color:#111}
+@media(max-width:760px){.tact{float:none;margin-top:8px}}
 </style>
 </head>
 <body>
@@ -237,9 +241,9 @@ html.dark .stopn,[data-theme=dark] .stopn{color:#ff8a80}
  <div class="srch"><input id="q" type="search" placeholder="상품명·영문명·컬러 (예: 포그니, POGNY, GREY)" autocomplete="off"></div>
  <div class="chips fr" id="chips"></div>
  <div class="stats" id="stats"></div>
- <div class="card" id="tbl"><h2>상품별 재고 <small id="cnt"></small></h2>
+ <div class="card" id="tbl"><h2>상품별 재고 <small id="cnt"></small><span class="tact"><button class="tbtn" id="cpLink" title="지금 고른 필터·검색어 그대로 열리는 링크">링크 복사</button><button class="tbtn" id="dlCsv" title="지금 걸러진 상품을 옵션별로 엑셀에서 열리는 파일로">엑셀 받기</button></span></h2>
   <div class="sub">현재고 = 이지어드민 정상재고 · 미송 = 송장 중 재고로 못 보낸 수량 · 가용 = 현재고 − 송장(재고 시점 이후 판매 반영) · 입고 예정 = 입출고 시트 미입고 오더, 날짜는 <b>물류 입고(납기) 예정일</b>(공장 출고·입항일 아님, 괄호 안은 특이사항)</div>
-  <div class="tw"><table><thead><tr><th class="l">상품 · 옵션</th><th>현재고</th><th>미송</th><th>가용</th><th class="l">입고 예정<br><small>물류 납기일 기준</small></th><th class="hide-m">일평균 판매<br><small>최근 7일 / 28일</small></th><th class="l hide-m">예약발송 · 알림</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th class="l">상품 · 옵션</th><th>현재고</th><th>미송</th><th>가용</th><th class="l">입고 예정<br><small>물류 납기일 기준</small></th><th class="hide-m">소진 예상<br><small>가용 ÷ 평시 하루 판매</small></th><th class="hide-m">일평균 판매<br><small>최근 7일 / 28일</small></th><th class="l hide-m">예약발송 · 알림</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="more" id="more"></div></div>
 </div>
 <script>function cutLbl(s){if(!s)return '';var f=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))};if(s.cutFrom&&s.cutFrom!==s.asof){var t=f(s.cutFrom)+' '+(+s.cutFrom.slice(11,13))+'시 이후';if(s.cutTo&&String(s.cutTo).slice(0,10)!==s.cutFrom.slice(0,10))t+='~'+f(String(s.cutTo));return t+' 판매 차감'}var e=s.salesTo||s.cutTo;return e?'이후 '+f(String(e))+' 판매 차감':''}
@@ -268,24 +272,31 @@ function rsvIso(n,o){const a=alertsOf(n,o).filter(a=>a.rsv).map(a=>a.rsv).sort()
       if(od&&o){const d=od[norm(o.c)+'|'+szn(o.s)]||od[norm(o.c)+'|'];if(d)ds.push(d);continue}
       ds.push(v.d)}}
   ds.sort();return ds.length?ds[0]:''}
-// 12/11 판매중단·리오더 안 함 (국주 지정, 12/3·12/8) — c 있으면 그 컬러 옵션만 · 새로 정하면 여기에 추가
-const STOPL={
- '딥 후드 퍼 파카':{k:'판매중단',c:['KHAKI'],t:'KHAKI 생산 불가'},
- '갱스부르 시어링 무스탕 베스트':{k:'판매중단'},'프렌치 데일리 후디':{k:'판매중단'},'무스탕 트러커 햇':{k:'판매중단'},
- '소프트 스트럭쳐 팬츠':{k:'판매중단'},'러블리 샤 스커트':{k:'판매중단'},'소프트 히트 레깅스':{k:'판매중단'},
- '마이 애티튜드 하프 슬리브 니트 탑':{k:'판매중단'},
- '볼륨 퍼 후드 크롭 패딩':{k:'판매중단',t:'제품 이슈'},
- '트위스트 실루엣 롱 티':{k:'판매중단',t:'봄·여름 리오더 예정'},
- '미드웨이 립 탱크':{k:'판매중단',c:['BLACK'],t:'BLACK · 봄 리오더 예정'},
- '유어 랭스 스커트':{k:'리오더 안 함'},'듀얼 무드 데님':{k:'리오더 안 함'},'이지 포멀 팬츠':{k:'리오더 안 함'},
- '브리즈 플로우 데님':{k:'리오더 안 함',t:'FW'},'더블 사이디드 롱 무스탕':{k:'리오더 안 함'},'시크 로고 티셔츠':{k:'리오더 안 함'},
- '링클 프리 셔츠':{k:'리오더 안 함',c:['SKY BLUE'],t:'SKY BLUE'},
- '퍼스트 모먼트 미니 드레스':{k:'리오더 안 함',t:'봄에 다시 리오더'},
- '멜팅 팬츠':{k:'소진 후 종료',c:['BLACK(SHORT)','CREAM(SHORT)'],t:'SHORT 옵션 · 가용 재고 다 팔면 미진행'},
- '스노우퍼 블루종':{k:'중단 검토',t:'지퍼 이슈 · 재고 판매 후 중단 또는 원웨이 지퍼로 변경'}
-};
+// 판매중단·리오더 안 함 — stop.json 한 파일 (홈 리오더·재고 알림과 같은 목록)
+let STOPL={};
 function stopOf(n,p){const a=STOPL[n];if(a)return a;const s=p&&p.stop;return s?{k:'판매중단',c:s.c||null,t:s.note||''}:null}
 function stopOpt(n,p,o){const a=stopOf(n,p);if(!a)return false;return !a.c||a.c.map(norm).includes(norm(o.c))}
+
+// 12/11 소진 예상 = 가용 ÷ 평시 하루 판매(최근 7일, 행사일 뺀 속도) — 입고 예정은 안 더함
+const TODAY0=(()=>{const d=new Date(Date.now()+9*36e5);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))})();
+function soDays(av,rate){if(av<=0)return 0;if(!(rate>0.05))return null;return av/rate}
+function soTxt(av,rate){const d=soDays(av,rate);if(d===0)return '<span class="so14">품절·미송</span>';if(d==null)return '<span class="zero">판매 거의 없음</span>';if(d>180)return '<span class="zero">180일+</span>';
+  const t=new Date(TODAY0.getTime()+Math.floor(d)*864e5);return `<span class="${d<=14?'so14':d<=30?'so30':''}">${t.getUTCMonth()+1}/${t.getUTCDate()} <small>(${Math.round(d)}일)</small></span>`}
+// 12/11 필터 링크 공유: #stocksearch/<b=..&f=..> — 그룹웨어 주소 그대로 보내면 같은 화면
+function stateStr(){const u=new URLSearchParams();const q=$('#q').value.trim();if(q)u.set('q',q);if(BR!=='all')u.set('b',BR);if(F)u.set('f',F);if(SEA)u.set('sea',SEA);if(QN!=='')u.set('qn',QN);if(QX!=='')u.set('qx',QX);if(QM!=='ge')u.set('qm',QM);if(SORT!=='st')u.set('sort',SORT);return u.toString()}
+function applyState(str){if(!str)return;if(str.indexOf('=')<0){$('#q').value=str;return}const u=new URLSearchParams(str);$('#q').value=u.get('q')||'';BR=u.get('b')||'all';F=u.get('f')||'';SEA=u.get('sea')||'';QN=u.get('qn')||'';QX=u.get('qx')||'';QM=u.get('qm')||'ge';SORT=u.get('sort')||'st';saveV()}
+window.go=function(sub){applyState(decodeURIComponent(sub||''));OPEN.clear();LIM=60;chips();render()};
+function shareURL(){let base;try{base=window.parent!==window?window.parent.location.origin+window.parent.location.pathname:location.origin+location.pathname.replace(/stock\.html$/,'')}catch(e){base=location.origin+location.pathname.replace(/stock\.html$/,'')}
+  const st=stateStr();return base+'#stocksearch'+(st?'/'+encodeURIComponent(st):'')}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function copyTxt(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);return new Promise((ok,no)=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){no(e)}a.remove()})}
+function csvDl(){const R=rows();const H=['브랜드','상품','영문','시즌','컬러','사이즈','현재고','미송','가용','입고 예정','소진 예상(일)','평시 하루 판매(7일)','예발','판매중단·리오더'];
+  const L=[H];R.forEach(r=>{const p=r.p,a=stopOf(r.n,p);r.opts.forEach(x=>{const rate=(p.v7||0)*(x.sh||0),d=soDays(x.av,rate);
+    L.push([p.b,r.n,p.en||'',p.tag||'',x.c,x.s,x.st,miss(x),x.av,inbTxt(x.in),d==null?'':Math.round(d),rate.toFixed(2),rsvOf(r.n,x),stopOpt(r.n,p,x)?a.k:''])})});
+  const csv='﻿'+L.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+  const d=new Date(Date.now()+9*36e5),fn='stock_'+String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'.csv';
+  const b=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),A=document.createElement('a');A.href=u;A.download=fn;document.body.appendChild(A);A.click();setTimeout(()=>{URL.revokeObjectURL(u);A.remove()},500);toast(L.length-1+'개 옵션 내려받기')}
+document.addEventListener('click',e=>{if(e.target.closest('#cpLink')){const u=shareURL();copyTxt(u).then(()=>toast('링크 복사됨 — 이 필터 그대로 열려요'),()=>toast(u));return}if(e.target.closest('#dlCsv'))csvDl()});
 function rows(){
   const q=norm($('#q').value);const out=[];
   for(const [n,p] of Object.entries(S.P)){
@@ -326,11 +337,11 @@ function render(){
     h+=`<tr class="p${open?' open':''}" data-n="${esc(r.n)}"><td class="l nm"><b>${open?'▾':'▸'} ${esc(r.n)}</b>${p.b==='레세터'?'<span class="bd les">레세터</span>':''}${(()=>{const a=stopOf(r.n,p);return a?'<span class="bd stop" title="'+esc(a.t||'')+'">'+esc(a.k)+(a.c?' · 일부 옵션':'')+'</span>':''})()}${risk?'<span class="bd risk">출고 위험 '+risk+'</span>':''}<small>${esc(p.en)}${p.tag?' · '+esc(p.tag):''} · 옵션 ${o.length}개${(()=>{const a=stopOf(r.n,p);return a&&a.t?' · <span class="stopn">'+esc(a.t)+'</span>':''})()}</small></td>
      <td class="${cls(sum(o,'st'))}">${N(sum(o,'st'))}</td><td class="${sum(o,'miss')?'neg':'zero'}">${N(sum(o,'miss'))}</td><td class="${cls(sum(o,'av'))}">${N(sum(o,'av'))}</td>
      <td class="l inl">${nx?N(o.flatMap(x=>x.in||[]).filter(y=>y.eta===nx.eta).reduce((a,y)=>a+y.q,0))+'장 '+md(nx.eta):''}${pend?(nx?' · ':'')+'일정 미정 있음':''}</td>
-     <td class="hide-m inl">${(p.v7||0).toFixed(1)} / ${(p.v28||0).toFixed(1)}</td><td class="l inl hide-m">${rv?'예발 '+rv:''}</td></tr>`;
+     <td class="hide-m inl">${soTxt(sum(o,'av'),p.v7||0)}</td><td class="hide-m inl">${(p.v7||0).toFixed(1)} / ${(p.v28||0).toFixed(1)}</td><td class="l inl hide-m">${rv?'예발 '+rv:''}</td></tr>`;
     if(open)o.forEach(x=>{const a=alertsOf(r.n,x).find(a=>a.risk);const rvo=rsvOf(r.n,x);
-      h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}${stopOpt(r.n,p,x)&&stopOf(r.n,p).c?' <span class="bd stop">'+esc(stopOf(r.n,p).k)+'</span>':''}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}</td></tr>`});
+      h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}${stopOpt(r.n,p,x)&&stopOf(r.n,p).c?' <span class="bd stop">'+esc(stopOf(r.n,p).k)+'</span>':''}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl">${soTxt(x.av,(p.v7||0)*(x.sh||0))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk'+(a.risk[0]==='위험'?'':' warn')+'">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}</td></tr>`});
   });
-  $('#tb').innerHTML=h||'<tr><td colspan="7" class="empty">찾는 상품이 없어요 — 한글/영문 상품명 일부나 컬러로 검색해보세요</td></tr>';
+  $('#tb').innerHTML=h||'<tr><td colspan="8" class="empty">찾는 상품이 없어요 — 한글/영문 상품명 일부나 컬러로 검색해보세요</td></tr>';
   $('#more').innerHTML=R.length>LIM?`<button class="chip" id="mo">${R.length-LIM}개 더 보기</button>`:'';
   const mo=$('#mo');if(mo)mo.onclick=()=>{LIM+=100;render()};
 }
@@ -349,14 +360,15 @@ document.addEventListener('click',e=>{if(e.target.closest('#qx')){QN='';QX='';sa
   const c=e.target.closest('.chip[data-b],.chip[data-f],.chip[data-sea],.chip[data-qm],.chip[data-sort]');if(c){const d=c.dataset;if(d.b)BR=d.b;if(d.f!=null)F=d.f;if(d.sea!=null)SEA=d.sea;if(d.qm)QM=d.qm;if(d.sort)SORT=d.sort;saveV();LIM=60;chips();render();return}
   const t=e.target.closest('tr.p');if(t){const n=t.dataset.n;OPEN.has(n)?OPEN.delete(n):OPEN.add(n);render()}});
 let TQ;document.addEventListener('input',e=>{if(e.target.id!=='qn'&&e.target.id!=='qn2')return;clearTimeout(TQ);TQ=setTimeout(()=>{if(e.target.id==='qn2')QX=e.target.value.trim();else QN=e.target.value.trim();saveV();LIM=60;render();const qh=$('#qh');if(qh)qh.textContent=qHint();const r=$('#rst');if(!r&&QN!==''){/* 초기화 버튼은 다음 클릭 때 */}},250)});
-let T;$('#q').addEventListener('input',()=>{clearTimeout(T);T=setTimeout(()=>{OPEN.clear();LIM=60;render();try{history.replaceState(null,'','#'+encodeURIComponent($('#q').value))}catch(e){}},150)});
+let T;$('#q').addEventListener('input',()=>{clearTimeout(T);T=setTimeout(()=>{OPEN.clear();LIM=60;render();try{history.replaceState(null,'','#'+encodeURIComponent(stateStr()))}catch(e){}},150)});
 window.go=s=>{$('#q').value=decodeURIComponent(s||'');OPEN.clear();render()};
 (async()=>{const v='?v='+Date.now();
-  try{S=await fetch('stock.json'+v).then(r=>r.json())}catch(e){$('#tb').innerHTML='<tr><td colspan="7" class="empty">stock.json 을 못 불러왔어요</td></tr>';return}
+  try{S=await fetch('stock.json'+v).then(r=>r.json())}catch(e){$('#tb').innerHTML='<tr><td colspan="8" class="empty">stock.json 을 못 불러왔어요</td></tr>';return}
   try{PO=await fetch('preorder.json'+v).then(r=>r.json())}catch(e){}
+  try{const sj=await fetch('stop.json'+v).then(r=>r.json());(sj.items||[]).forEach(x=>{STOPL[x.n]={k:x.k,c:x.c||null,t:x.t||''}})}catch(e){}
   const old=S.asof&&(Date.now()-new Date(S.asof.replace(' ','T')+':00+09:00'))>36e5*24;
   $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>${esc(cutLbl(S)||('판매 차감 '+(S.salesTo||'')+'까지'))}</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트 · 물류 납기일 기준)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'');
-  const h=decodeURIComponent((location.hash||'').slice(1));if(h)$('#q').value=h;
+  const h=decodeURIComponent((location.hash||'').slice(1));if(h)applyState(h);
   chips();render();$('#q').focus();
 })();
 </script>
@@ -401,4 +413,4 @@ var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;sync
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
 new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-th','style']});
 })();</script>
-<script src="pbsticky.js?v=1211b" defer></script></body></html>
+<script src="pbsticky.js?v=1211c" defer></script></body></html>
