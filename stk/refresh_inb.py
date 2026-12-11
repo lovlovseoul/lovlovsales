@@ -11,6 +11,17 @@ ix = L.name_index(P, J.get('NA', {}))
 rows = list(csv.DictReader(open(INB, encoding='utf-8'), delimiter='\t'))
 arr = [r for r in rows if str(r.get('sheet', '')).startswith('ARR')]   # 12/11 입고 완료 기록(물류 비고) — 입고 누락 감지용
 rows = [r for r in rows if not str(r.get('sheet', '')).startswith('ARR')]
+# 12/11: 이지어드민 재고 스냅샷(asof) 이후에 물류 입고된 물량은 재고에 아직 없음 → 그 날짜 입고 예정으로 다시 넣어야 출고 위험이 맞음
+_snap = dt.date.fromisoformat(J['asof'][:10])
+for r in arr:
+    nt = str(r.get('note') or '')
+    if nt.startswith('↑') or L.MOVED.search(nt): continue
+    for m in L.NOTE_ARR.finditer(nt):
+        mo, dd, n = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        try: d = dt.date(today.year if mo <= today.month + 1 else today.year - 1, mo, dd)
+        except ValueError: continue
+        if _snap <= d <= today and not (d == _snap and int(J['asof'][11:13] or 0) >= 18):
+            rows.append(dict(r, sheet=r['sheet'][4:], qty=str(n), eta=f'{mo}/{dd}', iq='', note=f'{mo}/{dd} 물류 입고 {n}장 — 이지어드민 재고 반영 전'))
 old = {(ko, x['c'], x['s']): sum(i['q'] for i in x.get('in', []) if not i['stale']) for ko, p in P.items() for x in p['o']}
 un = L.attach_inbound(P, rows, today, ix)
 raw = L.read_rsv_tsv(RSV, today)

@@ -77,7 +77,9 @@ def attach_inbound(P, rows, today, ix):
             # '↑' = 같은 차수 윗줄에서 물려받은 비고 → 어느 옵션 몫인지 몰라서 빼지 않고 표시만
             own = not nt.startswith('↑'); nt = nt.lstrip('↑').strip(); rec['note'] = nt[:160]
             got = sum(int(x) for x in re.findall(r'입고\s*완료\s*\((\d+)\)', nt))
-            if got and own and not str(r.get('iq') or '').strip():
+            moved = bool(MOVED.search(nt))   # 12/11: 물류 왔다가 핫픽스·가공 공장으로 다시 나간 물량 → 아직 안 들어온 걸로 봄 (예: 하이넥 후드집업 BLACK 130)
+            if moved: rec['moved'] = True
+            if got and own and not moved and not str(r.get('iq') or '').strip():
                 rec['got'] = got; q = q - got; rec['q'] = q
                 if q <= 0: continue
         if not p: unmatched.append((r['name'], r['color'], r['size'], q, '상품없음')); continue
@@ -276,6 +278,7 @@ def log_snapshot(J, only=None, keep=8):
     lg.append({'a': a, 'k': ks, 'v': v}); del lg[:-keep]
     return lg
 
+MOVED = re.compile(r'핫픽스|공장으로\s*(가|보내|이동)|가공\s*(중|공장)|재작업|수선\s*(중|공장)|다시\s*(보냄|나감)')
 NOTE_ARR = re.compile(r'(\d{1,2})\s*/\s*(\d{1,2})\s*일?[^()/]*?입고\s*완료\s*\(\s*(\d+)\s*\)')
 
 def miss_inbound(J, arr_rows, ix, today):
@@ -289,6 +292,7 @@ def miss_inbound(J, arr_rows, ix, today):
     # A: 시트(물류 비고)엔 입고, 이지어드민엔 안 늘어남
     for r in arr_rows:
         if (r.get('note') or '').startswith('↑'): continue   # 윗줄 비고 물려받은 줄은 그 줄(ARR)에서 따로 봄
+        if MOVED.search(r.get('note') or ''): continue   # 입고 후 다른 공장으로 다시 나간 물량은 이지어드민에 없는 게 맞음
         nt = (r.get('note') or '').strip()
         for m in NOTE_ARR.finditer(nt):
             mo, dd, n = int(m.group(1)), int(m.group(2)), int(m.group(3))
