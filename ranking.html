@@ -461,7 +461,7 @@ function run(){var dk=document.documentElement.classList.contains('dark');if(!dk
 function q(){clearTimeout(T);T=setTimeout(run,220)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'||ms[i].attributeName==='class'&&ms[i].target===document.documentElement){q();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('load',q);q();})();</script>
-<script src="pbsticky.js?v=1208" defer></script><script id="pb-perf-js">(function(){var L=null,last='';
+<script src="pbsticky.js?v=1211c" defer></script><script id="pb-perf-js">(function(){var L=null,last='';
 function sync(){var b=document.body;if(!b)return;b.style.removeProperty('background');b.style.removeProperty('background-color');var cs=getComputedStyle(b),img=cs.backgroundImage,col=cs.backgroundColor,key=img+'|'+col;
 if(!L){L=document.createElement('div');L.id='pb-bg';L.setAttribute('aria-hidden','true');L.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background-repeat:no-repeat';b.insertBefore(L,b.firstChild)}
 if(key!==last){L.style.backgroundImage=img;L.style.backgroundColor=col;L.style.backgroundSize=cs.backgroundSize;L.style.backgroundPosition=cs.backgroundPosition;last=key}

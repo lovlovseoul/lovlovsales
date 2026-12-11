@@ -1206,7 +1206,7 @@ A.home=function(){LOAD.then(function(){
  var L=monthStat(DATA.L),S=monthStat(DATA.S),el=$('#hSales');
  if(el&&L){var row=function(nm,X,col){var dp=X.pa?(X.amt-X.pa)/X.pa*100:null;return '<div><div class="lab"><b>'+nm+'</b>'+X.mon+'월 1–'+(+X.last.slice(8))+'일</div><div class="v"><small>₩</small>'+Math.round(X.amt).toLocaleString()+'</div><div class="d">'+(dp!=null?'<span class="dl '+(dp>=0?'up':'dn')+'">'+(dp>=0?'▲':'▼')+' '+Math.abs(dp).toFixed(1)+'%</span> '+(function(){var pm=X.mon===1?12:X.mon-1,ld=+X.last.slice(8);return pm+'/1'+(ld>1?'–'+ld:'')+' 대비 ('+fm(X.pa)+')'})():'')+'</div><div class="d" style="margin-top:3px">'+md(X.last)+' 하루 <b style="color:#fff;font-weight:500">'+fm(X.lastAmt)+'</b></div></div>'};
   var pace=L.nd/L.dim,r=L.pFull?L.amt/L.pFull:0;
-  el.innerHTML='<div class="ch"><h2>이번 달 매출</h2><span class="pill dk" style="background:rgba(255,255,255,.1);font-weight:500">'+md(L.last)+' 마감</span><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div>'
+  el.innerHTML='<div class="ch"><h2>이번 달 매출</h2><span class="pill dk" style="background:rgba(255,255,255,.1);font-weight:500">'+md(L.last)+' 마감 · 취소 차감 · 반품 미차감</span><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div>'
   +'<div class="kpi2">'+row('LOVLOV',L)+(S?row('LESSETTER',S):'')+'</div>'
   +'<div class="mix">'+L.mix.map(function(x){return '<i style="width:'+(x[1]/L.amt*100)+'%;background:'+(PCH[x[0]]||'#888')+(x[0]==='무신사'?';box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)':'')+'" title="'+x[0]+' '+(x[1]/L.amt*100).toFixed(1)+'%"></i>'}).join('')+'</div>'
   +'<div class="sm" style="color:rgba(255,255,255,.5);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">'+L.mix.slice(0,5).map(function(x){return '<span>'+x[0]+' <b style="color:#fff;font-weight:500">'+Math.round(x[1]/L.amt*100)+'%</b></span>'}).join('')+'<span style="margin-left:auto">로브로브 '+L.mon+'월 매출 = '+(L.mon===1?12:L.mon-1)+'월 전체의 <b style="color:#fff;font-weight:500">'+Math.round(r*100)+'%</b> · '+L.mon+'월 '+(+L.last.slice(8))+'/'+L.dim+'일 지남</span></div>'
@@ -1569,7 +1569,7 @@ function briefHTML(){var L=DATA.L,S=DATA.S;if(!L)return '';var a=lastDay(L),c=a.
  var top=((c.dayTop||{})[d]||[]).slice(0,3),bp=c.byPlatDay||{},chs=Object.keys(bp).map(function(k){return [k,bp[k][d]||0]}).filter(function(x){return x[1]>0}).sort(function(x,z){return z[1]-x[1]}),mx=chs.length?chs[0][1]:1;
  var lab=d===addD(TODAY,-1)?'어제':md(d);
  var sH='';if(S){var b=lastDay(S),st=b.M.combined.dayTotals[b.d]||{};sH='<div class="bc"><div class="l">레세터'+(b.d!==d?' · '+md(b.d):'')+'</div><div class="v">'+fm(st.amt||0)+'</div><div class="cmp">'+emv(pct(st.amt,lw(S,b.d)),'지난주 같은 요일')+'</div><div class="sm muted">주문 '+(st.orders||0)+'건 · '+(st.qty||0)+'장</div></div>'}
- return '<div class="ch"><h2>'+lab+' 하루</h2><span class="pill">'+md(d)+' ('+wdOf(d)+') 마감</span><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div><div class="brief">'
+ return '<div class="ch"><h2>'+lab+' 하루</h2><span class="pill">'+md(d)+' ('+wdOf(d)+') 마감 · 취소 차감 · 반품 미차감</span><a class="more" href="#sales">판매 대시보드 '+ic('arrow')+'</a></div><div class="brief">'
   +'<div class="bc k"><div class="l">로브로브 실결제</div><div class="v">'+fm(t.amt||0)+'</div><div class="cmp">'+emv(pct(t.amt,lw(L,d)),'지난주 같은 요일')+'</div><div class="sm">주문 '+(t.orders||0)+'건 · '+(t.qty||0)+'장'+(cx[0]?' · 취소 '+cx[0]+'건':'')+'</div></div>'
   +'<div class="bc"><div class="l">채널</div>'+chs.slice(0,4).map(function(x){return '<div class="chb"><span>'+x[0]+'</span><i style="width:'+(x[1]/mx*100).toFixed(0)+'%;background:'+(PCH[x[0]]||'#888')+'"></i><b>'+fm(x[1])+'</b></div>'}).join('')+'</div>'
   +'<div class="bc"><div class="l">많이 팔린 상품</div>'+top.map(function(x,i){return '<div class="tp"><span>'+(i+1)+'</span><b title="'+x.name+'">'+x.name+'</b><em>'+x.qty+'장</em></div>'}).join('')+'</div>'
@@ -2287,6 +2287,11 @@ var NOROL=lsGet('pbNoro',[]);
 function noroAll(){return NORO.map(function(x){return [x[0],x[1]||'',x[2]||'',1]}).concat(NOROL.map(function(x){return [x[0],x[1]||'',x[2]||'',0]}))}
 function noro(name,c){var k=nz(name);return noroAll().filter(function(x){return nz(x[0])===k&&(!x[1]||x[1]===c)})[0]||null}
 function noroSave(){lsSet('pbNoro',NOROL)}
+// 12/11 판매중단·리오더 안 함 = stop.json 한 파일 (현재고 검색·재고 알림과 같은 목록) → 하드코딩 NORO 대체
+(function(){fetch('stop.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;
+ NORO.length=0;j.items.forEach(function(x){if(x.ro)return;var note=(x.k||'')+(x.t?' · '+x.t:''),since=(x.since?'국주 '+(+x.since.slice(5,7))+'/'+(+x.since.slice(8,10)):'');
+  (x.c&&x.c.length?x.c:['']).forEach(function(c){NORO.push([x.n,c,note,since])})});
+ try{if(typeof roRefresh==='function')roRefresh()}catch(e){}}).catch(function(){})})();
 // ---------- 리드타임 (공장별, 일) — 이 브라우저에서 고칠 수 있음
 var LTD={'칸':45,'칸 어패럴':45,'희망사':21,'리도어':21,'유림':null,'사입':null,'중국 사입':null},LT=Object.assign({},LTD,lsGet('pbLT',{}));
 function factOf(st){var c={};(st.o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.f)c[x.f]=(c[x.f]||0)+1})});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0];return k||''}
@@ -2750,9 +2755,22 @@ var _ah41=A.home;A.home=function(){_ah41();var g=$('#page .grid');if(!g)return;n
  HX41=HX41||fetch('homeext.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
  Promise.all([HX41,LOAD]).then(function(r){var j=r[0];if(!j){['#hRet','#hFiles'].forEach(function(s){var e=$(s);if(e)e.remove()});return}ret41(j);files41(j)});
  LOAD.then(function(){setTimeout(function(){merge41();obs41('#hComp',comp41);obs41('#hRank',rank41)},300)})};
+// 12/11 받을 파일: 판매 파일이 하루 넘게 안 들어오면(데이터 마지막 날 < 어제) 빨간 경고 · 확인할 게 있으면 카드 표시도 빨갛게
+(function(){if(typeof files41!=='function')return;var _f=files41;files41=function(j){_f(j);var el=$('#hFiles');if(!el||!j||!j.day)return;
+ var y=addD(TODAY,-1),miss=[],d=addD(j.day,1);while(d<=y&&miss.length<10){miss.push(d);d=addD(d,1)}
+ var pill=el.querySelector('.ch .pill'),x=el.querySelector('.x41');
+ if(miss.length&&x){x.insertAdjacentHTML('afterbegin','<div class="lag41">⚠ 판매 파일 '+miss.map(md).join('·')+'분 아직 안 들어옴 <span>(대시보드 판매 데이터 '+md(j.day)+'까지)</span></div>');
+  if(pill)pill.textContent=pill.textContent.replace(/ · 다 받음| · 확인 (\d+)건/,function(m,n){return ' · 확인 '+((+n||0)+miss.length)+'건'})}
+ var bad=el.querySelectorAll('i.bad,.pd,.lag41').length;el.classList.toggle('bad41',bad>0);if(pill)pill.classList.toggle('pbad',bad>0)}})();
 })();
 
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
 </script>
-<script src="pbsticky.js?v=1208" defer></script></body></html>
+<script src="pbsticky.js?v=1211c" defer></script><style>
+.lag41{background:#FDECEA;color:#B42318;font-weight:700;font-size:12.5px;border-radius:8px;padding:8px 10px;margin:2px 0 8px}.lag41 span{font-weight:500;opacity:.8}
+html.dark .lag41{background:rgba(240,90,70,.14);color:#FF9A8B}
+#hFiles.bad41{box-shadow:inset 3px 0 0 #D92D20}
+#hFiles .pill.pbad{background:#FDECEA;color:#B42318;font-weight:700}html.dark #hFiles .pill.pbad{background:rgba(240,90,70,.16);color:#FF9A8B}
+</style>
+</body></html>
