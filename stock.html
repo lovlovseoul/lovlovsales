@@ -206,7 +206,7 @@ html.dark .rkl{color:#F0A867!important}html.dark .toast{background:#ECECEA!impor
 .fr{display:flex;flex-direction:column;gap:7px}.fr .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr .row>i{font-style:normal;font-size:11.5px;opacity:.55;min-width:30px;font-weight:600}.fr .qn{width:92px;height:30px;box-sizing:border-box;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;background:var(--card);color:inherit;font-family:inherit}.fr .qn:focus{outline:2px solid rgba(17,17,17,.25)}.fr .qu{font-size:12px;opacity:.6;margin:0 4px 0 -2px}.fr .qh{font-size:11.5px;opacity:.6;margin-left:4px}
 html.dark .fr .qn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#ECECEA}
 .fr .rst{font-size:11.5px;opacity:.6;text-decoration:underline;background:none;border:0;cursor:pointer;color:inherit;padding:2px 4px}
-@media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}}
+@media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}.fr .row>i,.fr .row .qu,.fr .qh{flex:0 0 auto;white-space:nowrap}}
 .chip{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;color:var(--ink2)}
 .chip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 #tbl table{min-width:760px}
@@ -219,6 +219,9 @@ html.dark .fr .qn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255
 .bd{display:inline-block;font-size:10.5px;border-radius:5px;padding:1px 6px;margin-left:5px;vertical-align:1px;background:var(--hover);color:var(--ink2);font-weight:600}
 .bd.les{background:var(--info-tint);color:var(--info)}
 .bd.stop{background:#1A1D21;color:#fff}
+html.dark .bd.stop{background:#B42318;color:#fff}
+.stopn{color:#B42318;font-weight:600}
+html.dark .stopn,[data-theme=dark] .stopn{color:#ff8a80}
 .bd.risk{background:var(--accent-tint);color:var(--accent-ink)}
 .inl{font-size:12px;color:var(--ink2);white-space:nowrap}
 .more{padding:10px 16px;color:var(--ink3);font-size:12.5px}
@@ -265,6 +268,24 @@ function rsvIso(n,o){const a=alertsOf(n,o).filter(a=>a.rsv).map(a=>a.rsv).sort()
       if(od&&o){const d=od[norm(o.c)+'|'+szn(o.s)]||od[norm(o.c)+'|'];if(d)ds.push(d);continue}
       ds.push(v.d)}}
   ds.sort();return ds.length?ds[0]:''}
+// 12/11 판매중단·리오더 안 함 (국주 지정, 12/3·12/8) — c 있으면 그 컬러 옵션만 · 새로 정하면 여기에 추가
+const STOPL={
+ '딥 후드 퍼 파카':{k:'판매중단',c:['KHAKI'],t:'KHAKI 생산 불가'},
+ '갱스부르 시어링 무스탕 베스트':{k:'판매중단'},'프렌치 데일리 후디':{k:'판매중단'},'무스탕 트러커 햇':{k:'판매중단'},
+ '소프트 스트럭쳐 팬츠':{k:'판매중단'},'러블리 샤 스커트':{k:'판매중단'},'소프트 히트 레깅스':{k:'판매중단'},
+ '마이 애티튜드 하프 슬리브 니트 탑':{k:'판매중단'},
+ '볼륨 퍼 후드 크롭 패딩':{k:'판매중단',t:'제품 이슈'},
+ '트위스트 실루엣 롱 티':{k:'판매중단',t:'봄·여름 리오더 예정'},
+ '미드웨이 립 탱크':{k:'판매중단',c:['BLACK'],t:'BLACK · 봄 리오더 예정'},
+ '유어 랭스 스커트':{k:'리오더 안 함'},'듀얼 무드 데님':{k:'리오더 안 함'},'이지 포멀 팬츠':{k:'리오더 안 함'},
+ '브리즈 플로우 데님':{k:'리오더 안 함',t:'FW'},'더블 사이디드 롱 무스탕':{k:'리오더 안 함'},'시크 로고 티셔츠':{k:'리오더 안 함'},
+ '링클 프리 셔츠':{k:'리오더 안 함',c:['SKY BLUE'],t:'SKY BLUE'},
+ '퍼스트 모먼트 미니 드레스':{k:'리오더 안 함',t:'봄에 다시 리오더'},
+ '멜팅 팬츠':{k:'소진 후 종료',c:['BLACK(SHORT)','CREAM(SHORT)'],t:'SHORT 옵션 · 가용 재고 다 팔면 미진행'},
+ '스노우퍼 블루종':{k:'중단 검토',t:'지퍼 이슈 · 재고 판매 후 중단 또는 원웨이 지퍼로 변경'}
+};
+function stopOf(n,p){const a=STOPL[n];if(a)return a;const s=p&&p.stop;return s?{k:'판매중단',c:s.c||null,t:s.note||''}:null}
+function stopOpt(n,p,o){const a=stopOf(n,p);if(!a)return false;return !a.c||a.c.map(norm).includes(norm(o.c))}
 function rows(){
   const q=norm($('#q').value);const out=[];
   for(const [n,p] of Object.entries(S.P)){
@@ -277,6 +298,7 @@ function rows(){
     if(F==='out'){opts=opts.filter(o=>(o.av||0)<=0);if(!opts.length)continue}
     if(F==='inb'){opts=opts.filter(o=>o.in&&o.in.length);if(!opts.length)continue}
     if(F==='rsv'){opts=opts.filter(o=>rsvOf(n,o));if(!opts.length)continue}
+    if(F==='stop'){opts=opts.filter(o=>stopOpt(n,p,o));if(!opts.length&&!(stopOf(n,p)&&!p.o.length))continue}
     if(QM==='rng'){const v=sum(opts,'st');if(QN!==''&&!isNaN(+QN)&&v<+QN)continue;if(QX!==''&&!isNaN(+QX)&&v>+QX)continue}
     else if(QN!==''&&!isNaN(+QN)){const v=sum(opts,'st'),n=+QN;if(QM==='ge'&&v<n)continue;if(QM==='le'&&v>n)continue;if(QM==='near'&&Math.abs(v-n)>nearTol(n))continue}
     out.push({n,p,opts,score:(nameHit&&q&&norm(n).startsWith(q)?0:1)});
@@ -301,12 +323,12 @@ function render(){
     const risk=alertsOf(r.n).filter(a=>a.risk&&a.risk[0]==='위험').length;
     const rds=[...new Set(o.map(x=>rsvIso(r.n,x)).filter(Boolean))].sort();
     const rv=rds.length?md(rds[0])+(rds.length>1?'~'+md(rds[rds.length-1])+' (옵션별)':''):rsvOf(r.n,null);
-    h+=`<tr class="p${open?' open':''}" data-n="${esc(r.n)}"><td class="l nm"><b>${open?'▾':'▸'} ${esc(r.n)}</b>${p.b==='레세터'?'<span class="bd les">레세터</span>':''}${p.stop?'<span class="bd stop">판매중단</span>':''}${risk?'<span class="bd risk">출고 위험 '+risk+'</span>':''}<small>${esc(p.en)}${p.tag?' · '+esc(p.tag):''} · 옵션 ${o.length}개</small></td>
+    h+=`<tr class="p${open?' open':''}" data-n="${esc(r.n)}"><td class="l nm"><b>${open?'▾':'▸'} ${esc(r.n)}</b>${p.b==='레세터'?'<span class="bd les">레세터</span>':''}${(()=>{const a=stopOf(r.n,p);return a?'<span class="bd stop" title="'+esc(a.t||'')+'">'+esc(a.k)+(a.c?' · 일부 옵션':'')+'</span>':''})()}${risk?'<span class="bd risk">출고 위험 '+risk+'</span>':''}<small>${esc(p.en)}${p.tag?' · '+esc(p.tag):''} · 옵션 ${o.length}개${(()=>{const a=stopOf(r.n,p);return a&&a.t?' · <span class="stopn">'+esc(a.t)+'</span>':''})()}</small></td>
      <td class="${cls(sum(o,'st'))}">${N(sum(o,'st'))}</td><td class="${sum(o,'miss')?'neg':'zero'}">${N(sum(o,'miss'))}</td><td class="${cls(sum(o,'av'))}">${N(sum(o,'av'))}</td>
      <td class="l inl">${nx?N(o.flatMap(x=>x.in||[]).filter(y=>y.eta===nx.eta).reduce((a,y)=>a+y.q,0))+'장 '+md(nx.eta):''}${pend?(nx?' · ':'')+'일정 미정 있음':''}</td>
      <td class="hide-m inl">${(p.v7||0).toFixed(1)} / ${(p.v28||0).toFixed(1)}</td><td class="l inl hide-m">${rv?'예발 '+rv:''}</td></tr>`;
     if(open)o.forEach(x=>{const a=alertsOf(r.n,x).find(a=>a.risk);const rvo=rsvOf(r.n,x);
-      h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}</td></tr>`});
+      h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}${stopOpt(r.n,p,x)&&stopOf(r.n,p).c?' <span class="bd stop">'+esc(stopOf(r.n,p).k)+'</span>':''}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}</td></tr>`});
   });
   $('#tb').innerHTML=h||'<tr><td colspan="7" class="empty">찾는 상품이 없어요 — 한글/영문 상품명 일부나 컬러로 검색해보세요</td></tr>';
   $('#more').innerHTML=R.length>LIM?`<button class="chip" id="mo">${R.length-LIM}개 더 보기</button>`:'';
@@ -314,7 +336,7 @@ function render(){
 }
 function qHint(){if(QM==='rng'){const a=QN!==''&&!isNaN(+QN),b=QX!==''&&!isNaN(+QX);return a&&b?`현재고 ${N(+QN)}~${N(+QX)}장`:a?`현재고 ${N(+QN)}장부터`:b?`현재고 ${N(+QX)}장까지`:'두 칸에 범위를 넣어요 (한 칸만 넣어도 돼요)'}if(QN===''||isNaN(+QN))return '숫자 넣으면 그 수량 기준으로 걸러요';const n=+QN;return QM==='ge'?`현재고 ${N(n)}장 이상`:QM==='le'?`현재고 ${N(n)}장 이하`:`현재고 ${N(n-nearTol(n))}~${N(n+nearTol(n))}장 (±${N(nearTol(n))}) · 가까운 순`}
 function chips(){
-  const B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']],X=[['','모든 옵션'],['miss','미송 있음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['inb','입고 예정 있음']];
+  const B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']],X=[['','모든 옵션'],['miss','미송 있음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['inb','입고 예정 있음'],['stop','판매중단·리오더 안 함']];
   const seas=[...new Set(Object.values(S.P).flatMap(p=>String(p.tag||'').split(',').map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>seaK(b)-seaK(a)||a.localeCompare(b));
   const SE=[['','전체 시즌']].concat(seas.map(s=>[s,s])),QMS=[['ge','이상'],['le','이하'],['near','비슷한'],['rng','범위']];
   const O=[['st','재고 많은 순'],['stUp','재고 적은 순'],['v7','판매 많은 순'],['miss','미송 많은 순'],['cov','빨리 소진되는 순']];
