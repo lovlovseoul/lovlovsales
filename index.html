@@ -2730,7 +2730,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-c41]
 function obs41(id,fn){var el=$(id);if(!el||el.dataset.o41)return;el.dataset.o41=1;fn();new MutationObserver(function(){fn()}).observe(el,{childList:true,subtree:true})}
 function won41(v){return fm(v)+(v>=1e4?'':'원')}
 function ret41(j){var el=$('#hRet');if(!el)return;var a=j.ret['로브로브']||{},b=j.ret['레세터']||{};
- var h='<div class="ch"><h2>반품 · 어제</h2><span class="pill">'+md(j.day)+' 반품 완료</span><a class="more" href="#returns">반품 '+ic('arrow')+'</a></div><div class="x41">'+
+ var rd=a.day||j.day,ye=(typeof addD==='function'&&typeof TODAY!=='undefined')?addD(TODAY,-1):'';var h='<div class="ch"><h2>반품 · '+(rd===ye?'어제':'최근 처리일')+'</h2><span class="pill">'+md(rd)+' 반품 완료</span><a class="more" href="#returns">반품 '+ic('arrow')+'</a></div><div class="x41">'+
  '<div class="kp"><div><b>'+(a.q||0)+'</b><span>장 로브로브 · '+won41(a.a||0)+'</span></div><div><b>'+(b.q||0)+'</b><span>장 레세터 · '+won41(b.a||0)+'</span></div></div>'+
  ((a.by||[]).length?'<div class="chs">'+a.by.map(function(x){return '<i>'+E41(x[0])+' '+x[1]+'</i>'}).join('')+'</div>':'')+
  ((a.top||[]).length?'<div class="sm muted">많이 돌아온 상품 · '+a.top.map(function(x){return E41(x[0])+' '+x[1]+'장'}).join(' · ')+'</div>':'')+
