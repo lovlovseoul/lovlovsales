@@ -209,6 +209,8 @@ html.dark .fr .qn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255
 @media(max-width:760px){.fr .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fr .row::-webkit-scrollbar{display:none}.fr .row .chip{flex:0 0 auto}.fr .row>i,.fr .row .qu,.fr .qh{flex:0 0 auto;white-space:nowrap}.fr,.fr .row{max-width:100%;min-width:0}#chips{max-width:100%;overflow:hidden}}
 .chip{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;color:var(--ink2)}
 .chip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.ck44{font-size:10px;margin-right:3px}.fm44{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:4px;flex:0 0 auto}.fm44 button{font:inherit;font-size:12px;border:0;background:transparent;color:var(--ink2);padding:4px 10px;cursor:pointer}.fm44 button.on{background:var(--ink);color:var(--card);font-weight:600}html.dark .fm44 button.on{background:#ECECEA;color:#111}
+.act44 .tag44{font:inherit;font-size:12px;border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 9px;cursor:pointer;flex:0 0 auto}.act44 .tag44 b{font-weight:400;opacity:.55;margin-left:2px}.act44 .tag44:hover{border-style:solid}.sm44{font-size:11.5px;color:var(--ink3,#888);flex:0 0 auto}@media(max-width:760px){.fr .row.act44{flex-wrap:wrap!important;overflow:visible!important}}.hint44{font-size:11.5px;color:var(--ink3,#888);margin-top:2px}
 #tbl table{min-width:760px}
 #tbl td.l,#tbl th.l{text-align:left;padding-left:16px}
 #tbl tr.p td{font-weight:500}
@@ -248,10 +250,11 @@ html.dark #toast{background:#F2F2EF;color:#111}
 </div>
 <script>function cutLbl(s){if(!s)return '';var f=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))};if(s.cutFrom&&s.cutFrom!==s.asof){var t=f(s.cutFrom)+' '+(+s.cutFrom.slice(11,13))+'시 이후';if(s.cutTo&&String(s.cutTo).slice(0,10)!==s.cutFrom.slice(0,10))t+='~'+f(String(s.cutTo));return t+' 판매 차감'}var e=s.salesTo||s.cutTo;return e?'이후 '+f(String(e))+' 판매 차감':''}
 
-let S=null,PO=null,BR='all',F='',SEA='',QN='',QX='',QM='ge',SORT='st',OPEN=new Set(),LIM=60;
-try{const v=JSON.parse(localStorage.getItem('stkView')||'null');if(v){BR=v.BR||BR;F=v.F||'';SEA=v.SEA||'';QN=v.QN!=null?String(v.QN):(+v.MIN?String(v.MIN):'');QM=v.QM||'ge';QX=v.QX!=null?String(v.QX):'';SORT=v.SORT||'st'}}catch(e){}
+let S=null,PO=null,BR=[],F=[],SEA=[],FM='or',QN='',QX='',QM='ge',SORT='st',OPEN=new Set(),LIM=60;
+const AR=v=>Array.isArray(v)?v.filter(x=>x&&x!=='all'):(v&&v!=='all'?String(v).split(',').filter(Boolean):[]);
+try{const v=JSON.parse(localStorage.getItem('stkView')||'null');if(v){BR=AR(v.BR);F=AR(v.F);SEA=AR(v.SEA);FM=v.FM==='and'?'and':'or';QN=v.QN!=null?String(v.QN):(+v.MIN?String(v.MIN):'');QM=v.QM||'ge';QX=v.QX!=null?String(v.QX):'';SORT=v.SORT||'st'}}catch(e){}
 const nearTol=n=>Math.max(10,Math.round(Math.abs(n)*0.2));   // '비슷한' = ±20% (최소 ±10장)
-function saveV(){try{localStorage.setItem('stkView',JSON.stringify({BR,F,SEA,QN,QX,QM,SORT}))}catch(e){}}
+function saveV(){try{localStorage.setItem('stkView',JSON.stringify({BR,F,SEA,FM,QN,QX,QM,SORT}))}catch(e){}}
 const seaK=t=>{const m=String(t).match(/^(\d{2})(SS|FW)$/);return m?(+m[1])*10+(m[2]==='FW'?5:0):-1};
 const $=s=>document.querySelector(s);
 const N=x=>(x==null?'':Number(x).toLocaleString('ko-KR'));
@@ -283,8 +286,8 @@ function soDays(av,rate){if(av<=0)return 0;if(!(rate>0.05))return null;return av
 function soTxt(av,rate){const d=soDays(av,rate);if(d===0)return '<span class="so14">품절·미송</span>';if(d==null)return '<span class="zero">판매 거의 없음</span>';if(d>180)return '<span class="zero">180일+</span>';
   const t=new Date(TODAY0.getTime()+Math.floor(d)*864e5);return `<span class="${d<=14?'so14':d<=30?'so30':''}">${t.getUTCMonth()+1}/${t.getUTCDate()} <small>(${Math.round(d)}일)</small></span>`}
 // 12/11 필터 링크 공유: #stocksearch/<b=..&f=..> — 그룹웨어 주소 그대로 보내면 같은 화면
-function stateStr(){const u=new URLSearchParams();const q=$('#q').value.trim();if(q)u.set('q',q);if(BR!=='all')u.set('b',BR);if(F)u.set('f',F);if(SEA)u.set('sea',SEA);if(QN!=='')u.set('qn',QN);if(QX!=='')u.set('qx',QX);if(QM!=='ge')u.set('qm',QM);if(SORT!=='st')u.set('sort',SORT);return u.toString()}
-function applyState(str){if(!str)return;if(str.indexOf('=')<0){$('#q').value=str;return}const u=new URLSearchParams(str);$('#q').value=u.get('q')||'';BR=u.get('b')||'all';F=u.get('f')||'';SEA=u.get('sea')||'';QN=u.get('qn')||'';QX=u.get('qx')||'';QM=u.get('qm')||'ge';SORT=u.get('sort')||'st';saveV()}
+function stateStr(){const u=new URLSearchParams();const q=$('#q').value.trim();if(q)u.set('q',q);if(BR.length)u.set('b',BR.join(','));if(F.length)u.set('f',F.join(','));if(F.length>1&&FM==='and')u.set('fm','and');if(SEA.length)u.set('sea',SEA.join(','));if(QN!=='')u.set('qn',QN);if(QX!=='')u.set('qx',QX);if(QM!=='ge')u.set('qm',QM);if(SORT!=='st')u.set('sort',SORT);return u.toString()}
+function applyState(str){if(!str)return;if(str.indexOf('=')<0){$('#q').value=str;return}const u=new URLSearchParams(str);$('#q').value=u.get('q')||'';BR=AR(u.get('b'));F=AR(u.get('f'));SEA=AR(u.get('sea'));FM=u.get('fm')==='and'?'and':'or';QN=u.get('qn')||'';QX=u.get('qx')||'';QM=u.get('qm')||'ge';SORT=u.get('sort')||'st';saveV()}
 window.go=function(sub){applyState(decodeURIComponent(sub||''));OPEN.clear();LIM=60;chips();render()};
 function shareURL(){let base;try{base=window.parent!==window?window.parent.location.origin+window.parent.location.pathname:location.origin+location.pathname.replace(/stock\.html$/,'')}catch(e){base=location.origin+location.pathname.replace(/stock\.html$/,'')}
   const st=stateStr();return base+'#stocksearch'+(st?'/'+encodeURIComponent(st):'')}
@@ -300,16 +303,14 @@ document.addEventListener('click',e=>{if(e.target.closest('#cpLink')){const u=sh
 function rows(){
   const q=norm($('#q').value);const out=[];
   for(const [n,p] of Object.entries(S.P)){
-    if(BR!=='all'&&p.b!==BR)continue;
-    if(SEA&&!String(p.tag||'').split(',').map(s=>s.trim()).includes(SEA))continue;
+    if(BR.length&&!BR.includes(p.b))continue;
+    if(SEA.length){const tg=String(p.tag||'').split(',').map(s=>s.trim());if(!SEA.some(x=>tg.includes(x)))continue}
     const nameHit=!q||norm(n).includes(q)||norm(p.en).includes(q)||norm(p.tag).includes(q);
     let opts=p.o;
     if(q&&!nameHit){opts=p.o.filter(o=>norm(o.c).includes(q)||norm(o.c+o.s).includes(q));if(!opts.length)continue}
-    if(F==='miss'){opts=opts.filter(o=>miss(o)>0);if(!opts.length)continue}
-    if(F==='out'){opts=opts.filter(o=>(o.av||0)<=0);if(!opts.length)continue}
-    if(F==='inb'){opts=opts.filter(o=>o.in&&o.in.length);if(!opts.length)continue}
-    if(F==='rsv'){opts=opts.filter(o=>rsvOf(n,o));if(!opts.length)continue}
-    if(F==='stop'){opts=opts.filter(o=>stopOpt(n,p,o));if(!opts.length&&!(stopOf(n,p)&&!p.o.length))continue}
+    if(F.length){const ok=o=>FM==='and'?F.every(k=>FX[k]&&FX[k](n,p,o)):F.some(k=>FX[k]&&FX[k](n,p,o));
+      const keepEmpty=!p.o.length&&stopOf(n,p)&&F.includes('stop')&&(FM==='or'||F.length===1);
+      opts=opts.filter(ok);if(!opts.length&&!keepEmpty)continue}
     if(QM==='rng'){const v=sum(opts,'st');if(QN!==''&&!isNaN(+QN)&&v<+QN)continue;if(QX!==''&&!isNaN(+QX)&&v>+QX)continue}
     else if(QN!==''&&!isNaN(+QN)){const v=sum(opts,'st'),n=+QN;if(QM==='ge'&&v<n)continue;if(QM==='le'&&v>n)continue;if(QM==='near'&&Math.abs(v-n)>nearTol(n))continue}
     out.push({n,p,opts,score:(nameHit&&q&&norm(n).startsWith(q)?0:1)});
@@ -319,6 +320,7 @@ function rows(){
   const k=(QM==='near'&&QN!==''&&SORT==='st')?(r=>Math.abs(sum(r.opts,'st')-(+QN))):(K[SORT]||K.st);   // 비슷한 수량: 기본 정렬이면 가까운 순
   out.sort((a,b)=>a.score-b.score||k(a)-k(b)||sum(b.opts,'st')-sum(a.opts,'st'));
   return out}
+const FX={miss:(n,p,o)=>miss(o)>0,nrsv:(n,p,o)=>miss(o)>0&&!rsvOf(n,o),rsv:(n,p,o)=>!!rsvOf(n,o),out:(n,p,o)=>(o.av||0)<=0,avl:(n,p,o)=>(o.av||0)>0,inb:(n,p,o)=>!!(o.in&&o.in.length),sell:(n,p,o)=>(p.v7||0)>0,stop:(n,p,o)=>stopOpt(n,p,o),nstop:(n,p,o)=>!stopOpt(n,p,o)};
 function sum(L,k){return L.reduce((a,o)=>a+(k==='miss'?miss(o):(o[k]||0)),0)}
 function cls(v){return v<0?'neg':(v===0?'zero':'')}
 function render(){
@@ -347,17 +349,29 @@ function render(){
 }
 function qHint(){if(QM==='rng'){const a=QN!==''&&!isNaN(+QN),b=QX!==''&&!isNaN(+QX);return a&&b?`현재고 ${N(+QN)}~${N(+QX)}장`:a?`현재고 ${N(+QN)}장부터`:b?`현재고 ${N(+QX)}장까지`:'두 칸에 범위를 넣어요 (한 칸만 넣어도 돼요)'}if(QN===''||isNaN(+QN))return '숫자 넣으면 그 수량 기준으로 걸러요';const n=+QN;return QM==='ge'?`현재고 ${N(n)}장 이상`:QM==='le'?`현재고 ${N(n)}장 이하`:`현재고 ${N(n-nearTol(n))}~${N(n+nearTol(n))}장 (±${N(nearTol(n))}) · 가까운 순`}
 function chips(){
-  const B=[['all','전체'],['로브로브','로브로브'],['레세터','레세터']],X=[['','모든 옵션'],['miss','미송 있음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['inb','입고 예정 있음'],['stop','판매중단·리오더 안 함']];
+  const B=[['로브로브','로브로브'],['레세터','레세터']],X=[['miss','미송 있음'],['nrsv','미송인데 예발 없음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['avl','가용 있음'],['inb','입고 예정 있음'],['sell','최근 7일 팔린 것'],['stop','판매중단·리오더 안 함'],['nstop','판매중단 빼고']];
   const seas=[...new Set(Object.values(S.P).flatMap(p=>String(p.tag||'').split(',').map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>seaK(b)-seaK(a)||a.localeCompare(b));
-  const SE=[['','전체 시즌']].concat(seas.map(s=>[s,s])),QMS=[['ge','이상'],['le','이하'],['near','비슷한'],['rng','범위']];
+  const SE=seas.map(s=>[s,s]),QMS=[['ge','이상'],['le','이하'],['near','비슷한'],['rng','범위']];
   const O=[['st','재고 많은 순'],['stUp','재고 적은 순'],['v7','판매 많은 순'],['miss','미송 많은 순'],['cov','빨리 소진되는 순']];
   const ch=(L,cur,attr)=>L.map(b=>`<button class="chip${String(cur)===String(b[0])?' on':''}" data-${attr}="${b[0]}">${b[1]}</button>`).join('');
-  const dirty=BR!=='all'||F||SEA||QN!==''||QX!==''||SORT!=='st';
-  $('#chips').innerHTML=`<div class="row"><i>브랜드</i>${ch(B,BR,'b')}${dirty?'<button class="rst" id="rst">초기화</button>':''}</div><div class="row"><i>시즌</i>${ch(SE,SEA,'sea')}</div><div class="row"><i>보기</i>${ch(X,F,'f')}</div><div class="row"><i>현재고</i><input id="qn" class="qn" type="number" inputmode="numeric" min="0" placeholder="${QM==='rng'?'부터':'수량'}" value="${esc(QN)}">${QM==='rng'?'<span class="qu" style="margin:0 2px">~</span><input id="qn2" class="qn" type="number" inputmode="numeric" min="0" placeholder="까지" value="'+esc(QX)+'">':''}<span class="qu">장</span>${ch(QMS,QM,'qm')}${QN!==''||QX!==''?'<button class="rst" id="qx">지우기</button>':''}<span class="qh" id="qh">${qHint()}</span></div><div class="row"><i>정렬</i>${ch(O,SORT,'sort')}</div>`;
+  const mc=(L,arr,attr,allTxt)=>`<button class="chip${arr.length?'':' on'} all44" data-${attr}="">${allTxt}</button>`+L.map(b=>`<button class="chip${arr.includes(b[0])?' on':''}" data-${attr}="${b[0]}">${arr.includes(b[0])?'<span class="ck44">✓</span>':''}${b[1]}</button>`).join('');
+  const dirty=BR.length||F.length||SEA.length||QN!==''||QX!==''||SORT!=='st';
+  const lab=Object.fromEntries(X);
+  const act=[].concat(BR.map(x=>['b',x,x]),SEA.map(x=>['sea',x,x]),F.map(x=>['f',x,lab[x]||x]));
+  const qtxt=(QN!==''||QX!=='')?qHint():'';
+  $('#chips').innerHTML=`<div class="row"><i>브랜드</i>${mc(B,BR,'b','전체')}</div>`
+   +`<div class="row"><i>시즌</i>${mc(SE,SEA,'sea','전체 시즌')}</div>`
+   +`<div class="row"><i>보기</i>${F.length>1?`<span class="fm44"><button class="${FM==='or'?'on':''}" data-fm="or" title="고른 것 중 하나라도 해당하면 보여요">하나라도</button><button class="${FM==='and'?'on':''}" data-fm="and" title="고른 것에 전부 해당해야 보여요">전부 해당</button></span>`:''}${mc(X,F,'f','모든 옵션')}</div>`
+   +`<div class="row"><i>현재고</i><input id="qn" class="qn" type="number" inputmode="numeric" min="0" placeholder="${QM==='rng'?'부터':'수량'}" value="${esc(QN)}">${QM==='rng'?'<span class="qu" style="margin:0 2px">~</span><input id="qn2" class="qn" type="number" inputmode="numeric" min="0" placeholder="까지" value="'+esc(QX)+'">':''}<span class="qu">장</span>${ch(QMS,QM,'qm')}${QN!==''||QX!==''?'<button class="rst" id="qx">지우기</button>':''}<span class="qh" id="qh">${qHint()}</span></div>`
+   +`<div class="row"><i>정렬</i>${ch(O,SORT,'sort')}</div>`
+   +(dirty?`<div class="row act44"><i>적용 중</i>${act.map(a=>`<button class="tag44" data-rm="${a[0]}|${esc(a[1])}">${esc(a[2])} <b>✕</b></button>`).join('')}${F.length>1?`<span class="sm44">보기 조건: ${FM==='and'?'전부 해당':'하나라도 해당'}</span>`:''}${qtxt?`<button class="tag44" data-rm="q|">${esc(qtxt)} <b>✕</b></button>`:''}${SORT!=='st'?`<span class="sm44">정렬: ${esc((O.find(o=>o[0]===SORT)||['',''])[1])}</span>`:''}<button class="rst" id="rst">전체 초기화</button></div>`:'')
+   +`<div class="hint44">같은 줄에서 여러 개 골라도 돼요 · 브랜드·시즌은 고른 것 중 하나라도 · 보기는 2개 이상 고르면 '하나라도 / 전부 해당' 선택</div>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#qx')){QN='';QX='';saveV();LIM=60;chips();render();return}
-  if(e.target.closest('#rst')){BR='all';F='';SEA='';QN='';QX='';QM='ge';SORT='st';saveV();LIM=60;chips();render();return}
-  const c=e.target.closest('.chip[data-b],.chip[data-f],.chip[data-sea],.chip[data-qm],.chip[data-sort]');if(c){const d=c.dataset;if(d.b)BR=d.b;if(d.f!=null)F=d.f;if(d.sea!=null)SEA=d.sea;if(d.qm)QM=d.qm;if(d.sort)SORT=d.sort;saveV();LIM=60;chips();render();return}
+  if(e.target.closest('#rst')){BR=[];F=[];SEA=[];FM='or';QN='';QX='';QM='ge';SORT='st';saveV();LIM=60;chips();render();return}
+  const rm=e.target.closest('[data-rm]');if(rm){const [k,v]=rm.dataset.rm.split('|');if(k==='b')BR=BR.filter(x=>x!==v);if(k==='sea')SEA=SEA.filter(x=>x!==v);if(k==='f')F=F.filter(x=>x!==v);if(k==='q'){QN='';QX=''}saveV();LIM=60;chips();render();return}
+  const fm=e.target.closest('[data-fm]');if(fm){FM=fm.dataset.fm;saveV();LIM=60;chips();render();return}
+  const c=e.target.closest('.chip[data-b],.chip[data-f],.chip[data-sea],.chip[data-qm],.chip[data-sort]');if(c){const d=c.dataset,tg=(A,v)=>v===''?[]:(A.includes(v)?A.filter(x=>x!==v):A.concat([v]));if(d.b!=null)BR=tg(BR,d.b);if(d.f!=null)F=tg(F,d.f);if(d.sea!=null)SEA=tg(SEA,d.sea);if(d.qm)QM=d.qm;if(d.sort)SORT=d.sort;saveV();LIM=60;chips();render();return}
   const t=e.target.closest('tr.p');if(t){const n=t.dataset.n;OPEN.has(n)?OPEN.delete(n):OPEN.add(n);render()}});
 let TQ;document.addEventListener('input',e=>{if(e.target.id!=='qn'&&e.target.id!=='qn2')return;clearTimeout(TQ);TQ=setTimeout(()=>{if(e.target.id==='qn2')QX=e.target.value.trim();else QN=e.target.value.trim();saveV();LIM=60;render();const qh=$('#qh');if(qh)qh.textContent=qHint();const r=$('#rst');if(!r&&QN!==''){/* 초기화 버튼은 다음 클릭 때 */}},250)});
 let T;$('#q').addEventListener('input',()=>{clearTimeout(T);T=setTimeout(()=>{OPEN.clear();LIM=60;render();try{history.replaceState(null,'','#'+encodeURIComponent(stateStr()))}catch(e){}},150)});
