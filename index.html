@@ -2764,6 +2764,22 @@ var _ah41=A.home;A.home=function(){_ah41();var g=$('#page .grid');if(!g)return;n
  var bad=el.querySelectorAll('i.bad,.pd,.lag41').length;el.classList.toggle('bad41',bad>0);if(pill)pill.classList.toggle('pbad',bad>0)}})();
 })();
 
+// ================= v42 (12/14 국주) — 데이터 업데이트 '반품' 줄: W만 → 전 판매처, 주말은 늦은 걸로 안 셈 =================
+// 반품 완료 처리는 평일만 → 영업일(월~금) 기준으로 '안 들어온 날' 계산. 전 판매처 반품 파일 받은 날(homeext.json files.ret[].to) 중 가장 이른 날 = 'N/D 완료분까지'
+function bLag42(d){if(!d)return null;var a=new Date(String(d).slice(0,10)+'T00:00'),t=new Date(TODAY+'T00:00'),n=0;a.setDate(a.getDate()+1);while(a<t){var w=a.getDay();if(w>0&&w<6)n++;a.setDate(a.getDate()+1)}return n}
+var HX42=fetch('homeext.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),HXR42=null;
+var _sl42=staleList;staleList=function(){var L=_sl42(),i=L.map(function(z){return z.k}).indexOf('ret');
+ var F=HXR42&&HXR42.files&&HXR42.files.ret,R=(DATA.home||{}).ret||{},C=[];
+ if(F&&F.length)F.forEach(function(f){C.push({n:(f.b==='레세터'?'레세터 ':'')+f.ch,d:f.to})});
+ else Object.keys(R).forEach(function(k){C.push({n:k.replace('로브로브|','').replace('|',' '),d:R[k]})});
+ if(!C.length)return L;
+ var lo=C.map(function(c){return c.d}).sort()[0],lag=bLag42(lo),late=C.filter(function(c){return bLag42(c.d)>=2});
+ var x={k:'ret',t:'반품',v:md(lo)+' 완료분까지 · 전 판매처',bad:lag>=2,why:''};
+ x.ttl=C.map(function(c){return c.n+' '+md(c.d)}).join(' · ');
+ if(late.length)x.why='영업일 '+lag+'일째 안 들어온 판매처: '+late.map(function(c){return c.n+' '+md(c.d)}).join(' · ')+' — 반품 완료 파일 받으면 반영';
+ if(i>=0)L[i]=x;else L.push(x);return L};
+HX42.then(function(j){HXR42=j;return LOAD}).then(function(){var u=$('#upd');if(u)u.innerHTML=updHTML()});
+
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
 </script>
