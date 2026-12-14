@@ -318,11 +318,18 @@ def miss_inbound(J, arr_rows, ix, today):
             if n < 10: continue   # 10장 미만은 판매·반품 오차에 묻혀서 판단 안 함
             s0 = snap_before(d)
             if not s0 or ko not in s0.get('k', []): continue
-            days = max(1, (asof - dt.date.fromisoformat(s0['a'][:10])).days)
-            v7 = P[ko].get('v7', 0) or 0; recv = 0.0
-            for x in hit:
-                st0, sj0 = s0['v'].get(okey(ko, x), [0, 0])
-                recv += (raw_st(x) - st0) + max(0, sj0 - x.get('sj', 0)) + v7 * (x.get('sh', 0) or 0) * days * 1.5
+            # 12/14: 입고 뒤 스냅샷마다 계산해서 가장 큰 값으로 판단 — 최신 스냅샷만 보면 기간이 길어 직진배송 출고 등으로 오판(코지 히트 팬츠 12/3),
+            #        바로 다음 스냅샷만 보면 행사 판매가 평시 속도보다 많아 오판(스너그·플러쉬 12/7) → 둘 다 막으려고 max
+            v7 = P[ko].get('v7', 0) or 0
+            cands = [s for s in lg if dt.date.fromisoformat(s['a'][:10]) > d and ko in s.get('k', [])] or [None]
+            recv = None
+            for s1 in cands:
+                days = max(1, ((dt.date.fromisoformat(s1['a'][:10]) if s1 else asof) - dt.date.fromisoformat(s0['a'][:10])).days); rv = 0.0
+                for x in hit:
+                    st0, sj0 = s0['v'].get(okey(ko, x), [0, 0])
+                    st1, sj1 = (s1['v'].get(okey(ko, x), [raw_st(x), x.get('sj', 0)]) if s1 else [raw_st(x), x.get('sj', 0)])
+                    rv += (st1 - st0) + max(0, sj0 - sj1) + v7 * (x.get('sh', 0) or 0) * days * 1.5
+                recv = rv if recv is None else max(recv, rv)
             if recv < 0.5 * n:
                 k = (ko, r['color'], r['size'], d)
                 if k in seenA: continue

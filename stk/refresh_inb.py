@@ -20,7 +20,7 @@ for r in arr:
         mo, dd, n = int(m.group(1)), int(m.group(2)), int(m.group(3))
         try: d = dt.date(today.year if mo <= today.month + 1 else today.year - 1, mo, dd)
         except ValueError: continue
-        if _snap <= d <= today and not (d == _snap and int(J['asof'][11:13] or 0) >= 18):
+        if _snap <= d <= today and not (d == _snap and int(J["asof"][11:13] or 0) >= 17):   # 12/14: 17:43 파일에 그날 입고분(모엘 80·포그니 150) 이미 반영 확인 → 17시 이후 스냅샷은 당일 입고 포함으로 봄
             rows.append(dict(r, sheet=r['sheet'][4:], qty=str(n), eta=f'{mo}/{dd}', iq='', note=f'{mo}/{dd} 물류 입고 {n}장 — 이지어드민 재고 반영 전'))
 old = {(ko, x['c'], x['s']): sum(i['q'] for i in x.get('in', []) if not i['stale']) for ko, p in P.items() for x in p['o']}
 un = L.attach_inbound(P, rows, today, ix)
