@@ -76,7 +76,7 @@ def attach_inbound(P, rows, today, ix):
             # 12/11: 시트 비고(숨은 물류 로그 포함) '12/09 물류 파샬 입고완료(130)' — 실입고량 칸이 비어 있으면 물류가 받은 수량을 빼고 남은 수량만 입고 예정으로
             # '↑' = 같은 차수 윗줄에서 물려받은 비고 → 어느 옵션 몫인지 몰라서 빼지 않고 표시만
             own = not nt.startswith('↑'); nt = nt.lstrip('↑').strip(); rec['note'] = nt[:160]
-            got = sum(int(x) for x in re.findall(r'입고\s*완료\s*\((\d+)\)', nt))
+            got = sum(int(x) for x in re.findall(r'입고\s*완료[^()/]{0,12}\(\s*(\d+)\s*\)', nt))
             moved = bool(MOVED.search(nt))   # 12/11: 물류 왔다가 핫픽스·가공 공장으로 다시 나간 물량 → 아직 안 들어온 걸로 봄 (예: 하이넥 후드집업 BLACK 130)
             if moved: rec['moved'] = True
             if got and own and not moved and not str(r.get('iq') or '').strip():
@@ -291,7 +291,7 @@ def log_snapshot(J, only=None, keep=8):
     return lg
 
 MOVED = re.compile(r'핫픽스|공장으로\s*(가|보내|이동)|가공\s*(중|공장)|재작업|수선\s*(중|공장)|다시\s*(보냄|나감)')
-NOTE_ARR = re.compile(r'(\d{1,2})\s*/\s*(\d{1,2})\s*일?[^()/]*?입고\s*완료\s*\(\s*(\d+)\s*\)')
+NOTE_ARR = re.compile(r'(\d{1,2})\s*/\s*(\d{1,2})\s*일?[^()/]*?입고\s*완료[^()/]{0,12}\(\s*(\d+)\s*\)')
 
 def miss_inbound(J, arr_rows, ix, today):
     P = J['P']; lg = J.get('stLog', []); out = []
