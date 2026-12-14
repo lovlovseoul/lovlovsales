@@ -10,7 +10,8 @@ P = J['P']; today = dt.date.fromisoformat(NOW[:10])
 ix = L.name_index(P, J.get('NA', {}))
 rows = list(csv.DictReader(open(INB, encoding='utf-8'), delimiter='\t'))
 arr = [r for r in rows if str(r.get('sheet', '')).startswith('ARR')]   # 12/11 입고 완료 기록(물류 비고) — 입고 누락 감지용
-rows = [r for r in rows if not str(r.get('sheet', '')).startswith('ARR')]
+ovd = [r for r in rows if str(r.get('sheet', '')).startswith('OVD')]   # 12/14 국주: 덜 들어왔는데 예정일 지남·표시 없어 입고 예정에서 뺀 잔량 → 담당자 확인용 목록
+rows = [r for r in rows if not str(r.get('sheet', '')).startswith(('ARR', 'OVD'))]
 # 12/11: 이지어드민 재고 스냅샷(asof) 이후에 물류 입고된 물량은 재고에 아직 없음 → 그 날짜 입고 예정으로 다시 넣어야 출고 위험이 맞음
 _snap = dt.date.fromisoformat(J['asof'][:10])
 for r in arr:
@@ -33,6 +34,17 @@ L.log_snapshot(J, {L.find_opts(P, ix, r['name'], r['color'], r['size'])[0] for r
 # 입고 누락 감지: ARR 줄(입고 완료된 줄 비고) + 미입고 줄 비고(파샬 입고완료) 둘 다 증거로
 MI = L.miss_inbound(J, arr + [r for r in rows if 입고완료(r)], ix, today)
 J['missIn'] = MI
+OV = []
+for r in ovd:
+    ko, hit = L.find_opts(P, ix, r['name'], r['color'], r['size'])
+    sh = r['sheet'][4:]; e = L.parse_eta(r.get('eta') or '', today); od = L.parse_eta(r.get('orderdate') or '', today)
+    iq, _, oq = str(r.get('iq') or '').partition('/')
+    OV.append({'b': '레세터' if sh == 'LES' else '로브로브', 'sheet': sh, 'p': ko or r['name'], 'en': r['name'], 'ko': bool(ko), 'c': r['color'], 's': r['size'] or '',
+               'q': int(float(r['qty'])), 'iq': iq.strip(), 'oq': oq.strip(), 'eta': r.get('eta') or '', 'etaD': e.isoformat() if e else '', 'late': (today - e).days if e else None,
+               'od': od.isoformat() if od else (r.get('orderdate') or ''), 'rd': r.get('round') or '', 'fac': r.get('factory') or '', 'note': (r.get('note') or '')[:160],
+               'av': sum(x.get('av', 0) for x in hit) if hit else None, 'sj': sum(x.get('sj', 0) for x in hit) if hit else None})
+OV.sort(key=lambda o: (-(o['av'] is not None and o['av'] <= 0), o['od'] < (today - dt.timedelta(days=45)).isoformat(), -o['q']))
+J['ovd'] = OV
 json.dump(J, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ROWS', len(rows), 'UNMATCHED', len(un)); [print('  ', u) for u in un]
 for ko, p in P.items():
@@ -43,6 +55,7 @@ rk = [a for a in AL if a['risk']]
 print('ALERTS', len(AL), 'RISK', sum(a['risk'][0] == '위험' for a in rk), 'WARN', sum(a['risk'][0] == '주의' for a in rk))
 for a in AL:
     if a['risk']: print('RISK', a['b'], a['risk'][0], a['p'], a['c'], a['s'], '가용', a['av'], '입고', a['inq'], '→', a['aa'], '|', a['risk'][1])
+for o in OV: print('OVD', o['b'], o['p'], o['c'], o['s'], o['q'], '장 (', o['iq'], '/', o['oq'], ') 예정', o['eta'] or '-', '오더', o['od'], o['rd'], '가용', o['av'])
 for m in MI:
     if m['t'] == 'A': print('MISSIN A', m['b'], m['p'], m['c'], m['s'], f"시트 {m['d']} 물류 입고완료 {m['q']}장 → 이지어드민 {m['snap'][5:16]}→{m['asof'][5:16]} 늘어난 몫 약 {m['est']}장" + (f" (그룹웨어 임시 반영 +{m['adj']})" if m.get('adj') else ''))
     else: print('MISSIN B', m['b'], m['p'], m['c'], m['s'], f"이지어드민 {m['snap'][5:16]}→{m['asof'][5:16]} +{m['q']}장, 시트는 미입고:", m['open'])
