@@ -34,7 +34,7 @@ def isx(nm, c, pid):
     col, tg = XTAG.get((c, pid), ('', False))
     if not tg or not col: return False
     return not any(cc not in (c, 'own') and cl == col for (cc, _p, cl, _t, _s) in REGL.get(nm, []))  # 자사몰은 단독 컬러도 같이 팔아서 빼고 봄
-meta, rows = {}, {}
+meta, rows, HC = {}, {}, {}
 for c in CH:
     f = os.path.join(RD, c + '.txt')
     if not os.path.exists(f): continue
@@ -52,6 +52,8 @@ for c in CH:
         nm = BYID.get((c, pid), nm)
         o = int(p[1]) if p[1] else None; sp = int(p[2]) if p[2] else None; cp = int(p[3]) if len(p) > 3 and p[3] else None
         img = p[4] if len(p) > 4 else ''
+        hc = int(p[5][1:]) if len(p) > 5 and p[5].startswith('h') and p[5][1:].isdigit() else None  # 퀸잇 비노출 쿠폰가(참고)
+        if hc: HC[(c, str(lst[k][0]))] = hc
         if img and c == 'wconcept' and '/' not in img: img = 'https://product-image.wconcept.co.kr/productimg/image/img2/%s/%s_%s.jpg' % (pid[-2:], pid, img)
         elif img and not img.startswith('http'): img = 'https://' + img
         rows.setdefault(nm, []).append((c, pid, col, o, sp, cp, img))
@@ -93,6 +95,7 @@ for nm, R in rows.items():
     out.append({'n': nm, 'b': pr.get('b') or '로브로브', 'img': img, 'o': o, 'q7': pr.get('q7', 0), 'a7': pr.get('a7', 0), 'a30': pr.get('a30', 0),
                 'c': {LBL[c]: [v['s'], v['cp'], v['id'], v.get('n', 1)] + ([1] if c in xo else []) for c, v in best.items()},
                 'xc': {LBL[c]: [v['col'], v['e']] for c, v in bx.items()},
+                'hc': {LBL[c]: HC[(c, v['id'])] for c, v in best.items() if HC.get((c, v['id']))},
                 'cl': {} if not showcl else {lb: L for lb, L in ((LBL[c], [[col, (PRC.get((c, pid)) or (None, None))[0], (PRC.get((c, pid)) or (None, None))[1], 1 if isx(nm, c, pid) else 0, 1 if s_ else 0, pid] for (cc, pid, col, tg, s_) in REGL.get(nm, []) if cc == c]) for c in CH) if L},
                 'low': LBL[lowc], 'lp': low, 'so': so, 'nr': nr, 'reg': rg is not None, 'tie': [LBL[c] for c in ties] if len(ties) > 1 else [], 'gap': (sec - low) if sec else None})
 out.sort(key=lambda x: (-(x['a7'] or 0), -(x['a30'] or 0), x['n']))
