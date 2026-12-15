@@ -1607,7 +1607,7 @@ R.promo=function(){var run=PROMO.filter(function(p){return pstat(p)==='run'}),w7
  var ord={run:0,wait:1,done:2},rows=PROMO.slice().sort(function(x,z){var a=ord[pstat(x)],b=ord[pstat(z)];return a!==b?a-b:(a===2?(x.b<z.b?1:-1):(x.a<z.a?-1:1))});
  var kp=function(l,v,s,dk){return '<div class="k'+(dk?' dk':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'};
  return ph({crumb:crumbOf('promo'),title:'프로모션 캘린더',desc:'채널별 단독전·기획전의 기간·목표·메인 상품과, 판매 대시보드에서 자동으로 합산한 실적. 캘린더·일정에는 시작일만 보이고 기간 전체는 여기서 봐요.',act:'<a class="btn" href="#calendar">'+ic('calendar')+'캘린더·일정</a>'})
- +'<div class="pk4">'+kp('진행 중',run.length+'<small>개</small>',run.map(pname).join(' · ')||'없음',1)+kp('7일 안 시작',sn.length+'<small>개</small>',sn.map(function(p){return md(p.a)+' '+p.ch}).join(' · ')||'없음')+kp('확정 목표 (진행·예정)',fm(gl.reduce(function(a,p){return a+p.goal},0)),gl.map(function(p){return p.ch+' '+fm(p.goal)}).join(' · '))+kp('기간·목표 미정',tb.length+'<small>개</small>','정해지면 promo_data에 채움')+'</div>'
+ +'<div class="pk4">'+kp('진행 중',run.length+'<small>개</small>',run.map(pname).join(' · ')||'없음',1)+kp('7일 안 시작',sn.length+'<small>개</small>',sn.map(function(p){return md(p.a)+' '+p.ch}).join(' · ')||'없음')+kp('확정 목표 (진행·예정)',fm(gl.reduce(function(a,p){return a+p.goal},0)),gl.map(function(p){return p.ch+' '+fm(p.goal)}).join(' · '))+kp('기간·목표 미정',tb.length+'<small>개</small>','정해지면 채워져요')+'</div>'
  +'<div class="c" style="margin-bottom:16px"><div class="ch"><h2>타임라인</h2><span class="pill">11/20 – 12/31</span><span class="sm muted" style="margin-left:8px">흰 줄 = 특가 구간 · 빗금 = 미정 · 누르면 아래 목록</span></div>'+gantt('2026-11-20','2026-12-31')+'</div>'
  +'<div class="c"><div class="ch"><h2>행사 목록</h2><span class="pill">11월 결산 보고서 12월 계획 기준</span></div><div class="tblw"><table class="ptbl"><tr><th>브랜드 · 채널</th><th>행사</th><th>기간</th><th>메인 상품</th><th class="r">목표</th><th class="r">실적 (자동)</th><th class="r">달성</th><th>상태</th></tr>'
  +rows.map(function(p){var st=pstat(p),sp=st==='run'?['진행 중','run']:st==='wait'?[dleft(p.a)===0?'오늘 '+(p.ta||'')+' 시작':'D-'+dleft(p.a),'wait']:['종료','ok'];
@@ -3018,6 +3018,24 @@ document.addEventListener('click',function(e){
  var a=e.target.closest('[data-pall48]');if(a){var all=[].every.call(document.querySelectorAll('#pPrep .prepb'),function(b){return !b.classList.contains('cl48')});document.querySelectorAll('#pPrep .prepb').forEach(function(b){b.classList.toggle('cl48',all);var t=b.querySelector('.ph2 .tg48');if(t)t.textContent=all?'펼치기 ▾':'접기 ▴'});a.textContent=all?'전부 펼치기':'전부 접기';return}
  var r=e.target.closest('[data-gop48]');if(r){e.stopPropagation();e.preventDefault();var b=$('#prep_'+r.dataset.gop48);if(b){b.classList.remove('cl48');var t=b.querySelector('.ph2 .tg48');if(t)t.textContent='접기 ▴';b.scrollIntoView({behavior:'smooth',block:'start'})}}},true);
 
+
+// ================= v49 (12/15) — Emil 기준 다듬기
+// 1) 증감 0% 근처는 빨강/초록 대신 회색 '±0%' (▼0% 빨강으로 보이던 것)
+emv=function(v,l){if(v==null)return '';if(Math.abs(v)<0.5)return '<em class="eq">'+l+' ±0%</em>';return '<em class="'+(v>=0?'up':'dn')+'">'+l+' '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(0)+'%</em>'};
+// 2) 모바일 캘린더: 필터(범주·브랜드·채널·검색)를 한 줄 요약으로 접기 — 프로모션 캘린더 필터와 같은 방식
+var CFO49=0;try{CFO49=localStorage.getItem('pbCalFO')==='1'?1:0}catch(e){}
+function cfSum49(){var p=[];try{var hid=Object.keys(CALHIDE).filter(function(k){return CALHIDE[k]}).length;if(CF45.br.length)p.push(CF45.br.join('·'));if(CF45.ch.length)p.push(CF45.ch.join('·'));if(hid)p.push('범주 '+hid+'개 숨김');if(CF45.ex)p.push('예시 숨김');if(CQ45)p.push('“'+CQ45+'”')}catch(e){}return p.length?p.join(' · '):'전체'}
+function cfDraw49(){var w=$('#page .wrap'),lg=$('#calLeg');if(!w||!lg)return;var b=$('#cfh49');
+ if(!b){b=document.createElement('button');b.type='button';b.id='cfh49';b.className='pfh48 cfh49';b.setAttribute('data-cfo49','1');lg.parentNode.insertBefore(b,lg)}
+ var n=($('#cf45n')||{}).textContent||'';n=(n.match(/\d+\s*개/)||[''])[0];
+ b.innerHTML='<b>필터</b><span>'+esc20(cfSum49())+'</span>'+(n?'<span class="muted">일정 '+n+'</span>':'')+'<em>'+(CFO49?'접기 ▴':'바꾸기 ▾')+'</em>';b.setAttribute('aria-expanded',CFO49?'true':'false');w.classList.toggle('cfo49',!!CFO49)}
+var _ac49=A.calendar;A.calendar=function(){_ac49.apply(this,arguments);cfDraw49();setTimeout(cfDraw49,30);setTimeout(cfDraw49,200)};
+document.addEventListener('click',function(e){if(e.target.closest('[data-cfo49]')){CFO49=CFO49?0:1;lsSet('pbCalFO',CFO49);cfDraw49();return}
+ if(e.target.closest('#cf45,#calLeg'))setTimeout(function(){if($('#cfh49'))cfDraw49()},80)});
+document.addEventListener('input',function(e){if(e.target.closest('#cf45'))setTimeout(function(){if($('#cfh49'))cfDraw49()},60)});
+// 3) 모바일: '예시 화면' 안내는 두 줄만(끝에 …) 보이고 누르면 펼침
+document.addEventListener('click',function(e){var m=e.target.closest('.mock-note');if(m&&!m.classList.contains('op49')&&innerWidth<=640)m.classList.add('op49')});
+
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
 </script>
@@ -3089,5 +3107,27 @@ tr[data-done48]{cursor:pointer}.tg48{font-style:normal;font-size:11.5px;color:va
 .st48{font-size:11.5px;font-weight:600;margin-left:8px}.st48.no{color:#B42318}.st48.chk{color:#9A6A00}.st48.ok{color:#2F7A4C}html.dark .st48.no{color:#FF9A8B}html.dark .st48.chk{color:#E6C27A}html.dark .st48.ok{color:#7CC59A}
 .ex48{margin-left:auto;font:inherit;font-size:12px;border:0;background:transparent;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:760px){.lg48{margin-left:0;width:100%}.g48{overflow-x:auto}.g48 .gr,.g48 .ax{min-width:640px}.pfh48 span:nth-of-type(1){max-width:46vw}}
+</style>
+<style id="v49">
+/* v49 (12/15) — Emil Kowalski 디자인 엔지니어링 기준 다듬기: 숫자 폭 고정 · 줄바꿈 · 모바일 입력 확대 방지 · 누름 반응 · 모션 줄이기 · 모바일 캘린더 필터 접기 */
+body{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+.ph p,.mock-note span{text-wrap:pretty}
+.darkrow .sw{transition:background-color .2s ease}
+.darkrow .sw i{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}.chip,.cf45p button,#calLeg .chip,.pf47 .cf45p button{min-height:36px}}
+button:not(:disabled):active,a.btn:active,.chip:active,[data-cat]:active{scale:.97}
+[id]{scroll-margin-top:16px}
+@media(max-width:860px){[id]{scroll-margin-top:72px}}
+.cmp em.eq{color:var(--ink2)}
+.cfh49{display:none}
+@media(max-width:640px){
+ .cfh49{display:flex;margin:0 0 12px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--line-2)}
+ html.dark .cfh49{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+ .wrap:not(.cfo49)>#calLeg,.wrap:not(.cfo49)>#cf45{display:none}
+ .mock-note:not(.op49){cursor:pointer}
+ .mock-note:not(.op49)>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:active,.chip:active,[data-cat]:active{scale:none}}
 </style>
 </body></html>

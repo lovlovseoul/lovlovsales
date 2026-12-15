@@ -427,4 +427,19 @@ var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;sync
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
 new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-th','style']});
 })();</script>
-<script src="pbsticky.js?v=1211c" defer></script></body></html>
+<script src="pbsticky.js?v=1211c" defer></script><style id="v49">
+/* v49 (12/15) — Emil 기준 다듬기: 모바일 입력 확대 방지 · 누름 반응 · 키보드 포커스 · 모바일 숫자 카드 3칸 · 모션 줄이기 */
+h1{text-wrap:balance}.hd p,.hint44{text-wrap:pretty}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}.chip{min-height:36px}}
+button:not(:disabled):active,.chip:active,.st:active{scale:.97}
+:focus-visible{outline:2px solid #111;outline-offset:2px}html.dark :focus-visible{outline-color:#fff}
+@media(max-width:640px){
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ .stats .st{padding:9px 10px!important;border-radius:12px!important;min-height:0!important}
+ .stats .st b{font-size:17px!important}
+ .stats .st small{font-size:11px!important}
+ .stats .st span{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:active,.chip:active,.st:active{scale:none}}
+</style>
+</body></html>
