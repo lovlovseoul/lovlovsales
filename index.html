@@ -3358,4 +3358,13 @@ function wire() {
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
+<style id="v51nav">
+/* 12/15 국주·팀 피드백: 아이콘·배지·별 정렬 — 별 위치가 배지 있을 때/없을 때 달랐고(absolute vs static), N 배지 뒤 별은 N 위에 겹쳤음 → 이름 칸이 남는 폭을 다 쓰고 배지·별은 오른쪽에 고정 폭으로 */
+.mi>span:first-of-type{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .bd,.mi .st,.mi .nw{margin-left:0!important;flex:0 0 auto}
+.mi .star{position:static!important;right:auto!important;flex:0 0 14px;width:14px;text-align:center;margin-left:4px!important;line-height:1}
+.mi>svg.i{flex:0 0 17px}
+/* 레일 아이콘 말풍선이 옆 메뉴 판 뒤로 숨던 문제(둘 다 반투명 블러라 뒤에 그려지는 메뉴 판이 덮음) */
+@media(min-width:761px){.rail{position:relative;z-index:50}}
+</style>
 </body></html>
