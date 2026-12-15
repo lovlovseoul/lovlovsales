@@ -18,7 +18,7 @@ const X={
  '29cm':h=>[n(h,/consumerPrice\\?"\s*:\s*(\d+)/)||n(h,/originalPrice\\?"\s*:\s*(\d+)/),n(h,/"offers":\{"@type":"Offer","price":(\d+)/),n(h,/totalDiscountedItemPrice\\?"\s*:\s*(\d+)/)],
  musinsa:h=>[n(h,/"normalPrice":(\d+)/),n(h,/"salePrice":(\d+)/),n(h,/"finalPrice":(\d+)/)],
  zigzag:h=>[n(h,/display_original_price\\?"\s*:\s*(\d+)/),n(h,/price_before_coupon_discount\\?"\s*:\s*(\d+)/),n(h,/\\"final_price\\"\s*:\s*(\d+)/)||n(h,/"final_price"\s*:\s*(\d+)/)],
- lotteon:h=>[n(h,/"strikethroughPrice":(\d+)/)||n(h,/"slPrc":(\d+)/),n(h,/"price":(\d+)\s*,\s*"memberDiscountPrice"/)||n(h,/"price":(\d{4,})[,}]/),n(h,/"memberDiscountPrice":(\d+)/)],
+ lotteon:h=>{h=h.replace(/&quot;/g,'"');/* 12/15: 일부 상품은 offerPrice 가 &quot; 로 감싸여 와서 판매가가 빈칸이었음 */return [n(h,/"strikethroughPrice":(\d+)/)||n(h,/"slPrc":(\d+)/),n(h,/"offerPrice":\{"price":(\d+)/)||n(h,/"price":"(\d+)","priceSpecification"/)||n(h,/"price":(\d+)\s*,\s*"memberDiscountPrice"/),n(h,/"memberDiscountPrice":(\d+)/)]},
  ssf:h=>[n(h,/unit_price:\s*(\d+)/),n(h,/unit_sale_price:\s*(\d+)/),null],
  queenit:h=>[n(h,/"originalPrice":(\d+)/),n(h,/"finalPrice":(\d+)/),null],
  own:h=>[n(h,/product:price:amount"\s+content="(\d+)"/),n(h,/product:sale_price:amount"\s+content="(\d+)"/)||n(h,/var product_sale_price\s*=\s*(\d+)/),null]

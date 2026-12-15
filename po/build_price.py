@@ -1,10 +1,12 @@
 # 가격 비교(최저가) 데이터 만들기 — 12/15 국주: 단독전 기간 다른 플랫폼이 더 싸면 플랫폼 MD한테 걸리기 전에 미리 보고 고치려고
-# 사용: python3 po/build_price.py po/ids.json <price_scan 결과 폴더(채널.txt)> prod.json index.html price.json price_hist.json(없으면 새로) "YYYY-MM-DD HH:MM"
+# 사용: python3 po/build_price.py po/ids.json <price_scan 결과 폴더(채널.txt)> prod.json index.html price.json price_hist.json(없으면 새로) "YYYY-MM-DD HH:MM" [products.html]
+#   products.html(상품 등록 현황)을 주면 12/15 국주 요청대로 연계: 상품번호→등록현황 상품명으로 묶고(이름 달라도 같은 상품), 등록 안 된 채널 = 미등록, 전 옵션 품절 채널 = 품절(최저가 계산에서 뺌)
 #   채널.txt = price_scan.js 의 window.__pr 그대로 (줄바꿈 대신 ⏎ 여도 됨)
 # 비교 가격 = 쿠폰가(상품 페이지에 보이는 쿠폰 적용가) 있으면 그것, 없으면 판매가. 같은 상품명 여러 컬러면 그 채널에서 제일 싼 값
 # 레세터는 무신사 한 곳이라 비교 대상 아님 (prod.json 브랜드 기준으로 뺌)
 import json, sys, os, re, datetime as dt
 IDS, RD, PRODJ, IDX, OUT, HIST, NOW = sys.argv[1:8]
+PRH = sys.argv[8] if len(sys.argv) > 8 else None
 CH = ['wconcept', '29cm', 'musinsa', 'zigzag', 'lotteon', 'ssf', 'queenit', 'own']
 LBL = {'wconcept': 'W컨셉', '29cm': '29CM', 'musinsa': '무신사', 'zigzag': '지그재그', 'lotteon': '롯데온', 'ssf': 'SSF', 'queenit': '퀸잇', 'own': '자사몰'}
 ids = json.load(open(IDS, encoding='utf-8'))
@@ -13,6 +15,13 @@ h = open(IDX, encoding='utf-8').read()
 m = re.search(r'(?:var|const|let)\s+PROMO\s*=\s*', h); PR = json.JSONDecoder().raw_decode(h[m.end():])[0]
 PR = PR['P'] if isinstance(PR, dict) else PR
 TODAY = NOW[:10]
+REG, BYID = {}, {}
+if PRH and os.path.exists(PRH):
+    ph = open(PRH, encoding='utf-8').read(); mm = re.search(r'(?:const|var|let)\s+DATA\s*=\s*', ph)
+    for q in json.JSONDecoder().raw_decode(ph[mm.end():])[0]['P']:
+        REG[q['name']] = {LBL[c]: all(i.get('so') for i in lst) for c, lst in q['ch'].items() if lst and c in LBL}
+        for c, lst in q['ch'].items():
+            for i in lst: BYID[(c, str(i.get('i')))] = q['name']
 meta, rows = {}, {}
 for c in CH:
     f = os.path.join(RD, c + '.txt')
@@ -28,6 +37,7 @@ for c in CH:
         k = int(p[0])
         if k >= len(lst): continue
         pid, nm, col = str(lst[k][0]), lst[k][1], lst[k][2]
+        nm = BYID.get((c, pid), nm)
         o = int(p[1]) if p[1] else None; sp = int(p[2]) if p[2] else None; cp = int(p[3]) if len(p) > 3 and p[3] else None
         img = p[4] if len(p) > 4 else ''
         if img and c == 'wconcept' and '/' not in img: img = 'https://product-image.wconcept.co.kr/productimg/image/img2/%s/%s_%s.jpg' % (pid[-2:], pid, img)
@@ -40,6 +50,7 @@ run = [{'ch': p['ch'], 'a': p['a'], 'b': p['b'], 'nm': p.get('t') or p.get('name
 soon = [{'ch': p['ch'], 'a': p['a'], 'b': p['b'], 'nm': p.get('t') or p.get('name') or '', 'id': p.get('id')} for p in excl if TODAY < p['a'] <= d7]
 out = []
 for nm, R in rows.items():
+    if nm.startswith('(새 상품'): continue  # ids.json 에 이름 없이 들어간 새 상품번호 — 등록현황에 이름 생기면 붙음
     pr = prod.get(nm) or {}
     if pr.get('b') == '레세터': continue
     best = {}
@@ -51,14 +62,17 @@ for nm, R in rows.items():
         if cur: best[c]['n'] = cur.get('n', 1) + 1
     if not best: continue
     o = max([v['o'] or 0 for v in best.values()]) or None
+    rg = REG.get(nm)
+    so = [LBL[c] for c in best if rg and rg.get(LBL[c])]
+    nr = [l for l in LBL.values() if rg is not None and l not in rg] if rg is not None else []
     img = next((r[6] for r in R if r[0] == 'wconcept' and r[6]), '') or next((r[6] for r in R if r[6]), '')
-    srt = sorted(best.items(), key=lambda kv: kv[1]['e'])
+    srt = sorted([kv for kv in best.items() if LBL[kv[0]] not in so] or best.items(), key=lambda kv: kv[1]['e'])
     lowc, low = srt[0][0], srt[0][1]['e']
     sec = srt[1][1]['e'] if len(srt) > 1 else None
     ties = [c for c, v in srt if v['e'] == low]
     out.append({'n': nm, 'b': pr.get('b') or '로브로브', 'img': img, 'o': o, 'q7': pr.get('q7', 0), 'a7': pr.get('a7', 0), 'a30': pr.get('a30', 0),
                 'c': {LBL[c]: [v['s'], v['cp'], v['id'], v.get('n', 1)] for c, v in best.items()},
-                'low': LBL[lowc], 'lp': low, 'tie': [LBL[c] for c in ties] if len(ties) > 1 else [], 'gap': (sec - low) if sec else None})
+                'low': LBL[lowc], 'lp': low, 'so': so, 'nr': nr, 'reg': rg is not None, 'tie': [LBL[c] for c in ties] if len(ties) > 1 else [], 'gap': (sec - low) if sec else None})
 out.sort(key=lambda x: (-(x['a7'] or 0), -(x['a30'] or 0), x['n']))
 J = {'v': 1, 'asof': NOW, 'note': '비교 가격 = 상품 페이지에 보이는 쿠폰 적용가(없으면 판매가). 카드·페이 즉시할인·첫구매·적립금 제외. 자사몰·SSF·퀸잇은 쿠폰가를 못 읽어 판매가 기준',
      'ch': {LBL[c]: v for c, v in meta.items()}, 'run': run, 'soon': soon, 'P': out}
@@ -79,4 +93,4 @@ for nm, e in H['P'].items():
         while len(arr) < len(H['d']): arr.append(None)
         del arr[:len(arr) - len(H['d'])]
 json.dump(H, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('상품', len(out), '채널', {LBL[c]: '%d/%d' % (v['ok'], v['n']) for c, v in meta.items()}, '진행 단독전', [(r['ch'], r['nm']) for r in run], '곧', [(r['ch'], r['a']) for r in soon])
+print('상품', len(out), '등록현황 연계', sum(1 for x in out if x['reg']), '품절칸', sum(len(x['so']) for x in out), '미등록칸', sum(len(x['nr']) for x in out), '채널', {LBL[c]: '%d/%d' % (v['ok'], v['n']) for c, v in meta.items()}, '진행 단독전', [(r['ch'], r['nm']) for r in run], '곧', [(r['ch'], r['a']) for r in soon])
