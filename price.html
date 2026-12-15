@@ -236,122 +236,134 @@ html.dark #toast{background:#F2F2EF;color:#111}
 </style>
 </head>
 <style id="prc">
-.pc-sec{margin:0 0 14px}
-.exc{padding:16px 18px}
-.exc h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.exc .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(37,99,235,.1);color:#1D4ED8}
-.exc .tag.soon{background:rgba(17,17,17,.06);color:var(--ink2)}
-.exc .sum{font-size:13px;color:var(--ink2);margin:4px 0 10px}
-.exc .sum b{color:var(--ink)}
-.xr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
-.xr:first-of-type{border-top:0}
-.xr .nm{font-size:13px;font-weight:600;line-height:1.35}
-.xr .sm2{font-size:12px;color:var(--ink2);margin-top:2px;font-variant-numeric:tabular-nums}
-.xr .gp{font-size:12.5px;font-weight:600;color:#B42318;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-.xr .gp.eq{color:#9A6A00}
-html.dark .xr .gp{color:#FF9A8B}html.dark .xr .gp.eq{color:#E6C27A}
+.exb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin:0 0 10px;border-radius:14px;background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.18);font-size:13px}
+.exb.soon{background:rgba(17,17,17,.035);border-color:var(--line)}
+html.dark .exb{background:rgba(96,165,250,.09);border-color:rgba(96,165,250,.25)}html.dark .exb.soon{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.exb b{font-weight:600}.exb .tg{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#2563EB;color:#fff}.exb.soon .tg{background:rgba(17,17,17,.12);color:var(--ink)}
+html.dark .exb.soon .tg{background:rgba(255,255,255,.14)}
+.exb button{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:#1D4ED8;cursor:pointer}
+html.dark .exb button{color:#93C5FD}.exb.soon button{color:var(--ink)}
+.exb button.on{background:#2563EB;border-color:#2563EB;color:#fff}
+.mx{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.mx th,.mx td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:middle;text-align:right;white-space:nowrap}
+.mx thead th{position:sticky;top:0;z-index:2;background:var(--card);font-size:12px;font-weight:600;color:var(--ink2)}
+.mx thead th.exh{color:#1D4ED8}.mx thead th.exh small{display:block;font-size:10.5px;font-weight:600}
+html.dark .mx thead th.exh{color:#93C5FD}
+.mx th.p,.mx td.p{text-align:left;position:sticky;left:0;z-index:1;background:var(--card);min-width:220px;max-width:280px;white-space:normal}
+.mx thead th.p{z-index:3}
+.pn{display:flex;gap:10px;align-items:center}
+.pn b{font-weight:600;font-size:13px;line-height:1.3;display:block}
+.pn small{font-size:11px;color:var(--ink3)}
 .th40{flex:0 0 auto;overflow:hidden;width:40px;height:40px;border-radius:8px;background:rgba(17,17,17,.06);display:block;outline:1px solid rgba(17,17,17,.06);outline-offset:-1px}
-
 .th40 img{width:100%;height:100%;object-fit:cover;display:block}
 html.dark .th40{background:rgba(255,255,255,.08);outline-color:rgba(255,255,255,.08)}
+.pc{min-width:82px}
+.pc .v{font-size:13.5px;font-weight:500;color:var(--ink)}
+.pc .r{font-size:11.5px;color:#D92D20;font-weight:600}
+.pc .r i{font-style:normal;font-weight:500;color:var(--ink3);margin-left:4px}
+html.dark .pc .r{color:#FF8A7A}
+.pc.lo{background:rgba(22,163,74,.09)}
+.pc.lo .v{font-weight:700;color:#15803D}
+html.dark .pc.lo{background:rgba(74,222,128,.10)}html.dark .pc.lo .v{color:#86EFAC}
+.pc.na{color:var(--ink3);font-size:12px}
+.pc.exc{box-shadow:inset 2px 0 0 rgba(37,99,235,.35),inset -2px 0 0 rgba(37,99,235,.35)}
+.pc .up{display:block;font-size:11px;font-weight:600;color:#B42318;margin-top:1px}
+html.dark .pc .up{color:#FF9A8B}
+.pc .eqt{display:block;font-size:11px;font-weight:600;color:#9A6A00;margin-top:1px}
+.mx td.low{text-align:left}
+.mx td.low .v{font-weight:700;font-size:14px}
+.mx td.low small{display:block;font-size:11.5px;color:var(--ink2);font-weight:400}
 .dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
-.morex{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0 0}
-.ptb td{vertical-align:middle}
-.ptb .pn{display:flex;gap:10px;align-items:center;min-width:0}
-.ptb .pn b{font-weight:600;font-size:13px;display:block;line-height:1.35}
-.ptb .pn small{font-size:11.5px;color:var(--ink3)}
-.ptb .lp{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ptb .lp small{font-weight:400;color:var(--ink3);margin-left:4px}
-.ptb .gap{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
-.ptb .gap.tie{color:#9A6A00;font-weight:600}html.dark .ptb .gap.tie{color:#E6C27A}
-.cps{display:flex;flex-wrap:wrap;gap:4px}
-.cp{font-size:11.5px;padding:2px 7px;border-radius:999px;background:rgba(17,17,17,.05);white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
-.cp.lo{background:rgba(37,99,235,.1);color:#1D4ED8;font-weight:600}
-html.dark .cp{background:rgba(255,255,255,.07)}html.dark .cp.lo{background:rgba(96,165,250,.16);color:#93C5FD}
-.ptb tr.pr{cursor:pointer}
-.ptb tr.det td{background:rgba(17,17,17,.025);padding:10px 14px 14px}
-html.dark .ptb tr.det td{background:rgba(255,255,255,.03)}
-.dtb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-.ptb .dtb th,.ptb .dtb td{padding:6px 8px!important;text-align:right!important;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px;height:auto}
-.ptb .dtb th:first-child,.ptb .dtb td:first-child{text-align:left!important}
-.ptb .dtb th{font-weight:500;color:var(--ink3)}
-.dtb tr.lo td{font-weight:600}
+.mx tr.pr{cursor:pointer}
+.mx tr.pr:hover td{background-color:rgba(17,17,17,.02)}
+.mx tr.det td{background:rgba(17,17,17,.025);padding:10px 14px 14px;white-space:normal;text-align:left}
+html.dark .mx tr.det td{background:rgba(255,255,255,.03)}
+.dtb{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:520px}
+.mx .dtb th,.mx .dtb td{position:static;padding:5px 10px!important;text-align:right;border-bottom:1px solid var(--line);background:transparent;font-size:12.5px}
+.mx .dtb th:first-child,.mx .dtb td:first-child{text-align:left}
+.mx .dtb th{font-weight:500;color:var(--ink3)}
 .dtb a{color:inherit;text-underline-offset:3px}
 .hnote{font-size:11.5px;color:var(--ink3);margin-top:8px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.morex{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:2px 0 8px}
+.leg span{display:inline-flex;align-items:center;gap:5px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .ctl select{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit}
-@media(max-width:760px){.ptb .hide-m{display:none}.xr{grid-template-columns:36px minmax(0,1fr)}.xr .gp{grid-column:2;text-align:left}.th40{width:36px;height:36px}}
+.mxw{overflow:auto;max-height:calc(100vh - 140px);border-top:1px solid var(--line)}
+@media(max-width:760px){.mx th.p,.mx td.p{min-width:150px;max-width:160px}.pn{gap:8px}.th40{width:32px;height:32px}.pn b{font-size:12.5px}.pc{min-width:74px}.mxw{max-height:none}.mx td.low{display:none}.mx th.lowh{display:none}}
 </style>
 <body>
 <div class="wrap">
  <div class="hd"><h1>가격 비교 · 최저가</h1>
-  <p>채널별 상품 페이지에 보이는 가격을 모아 상품마다 어디가 제일 싼지 보여줘요 · 단독전 기간엔 단독전 채널보다 싼 곳을 위에 따로 모아요</p>
+  <p>플랫폼마다 지금 <b>최종가</b>(쿠폰까지 적용된 값)와 <b>최종 할인율</b> · 초록 칸이 가장 싼 곳</p>
   <div class="fresh" id="fresh"></div></div>
  <div id="exw"></div>
  <div class="srch"><input id="q" type="search" placeholder="상품명 (예: 플러쉬, 무스탕)" autocomplete="off"></div>
  <div class="chips fr" id="chips"></div>
- <div class="card" id="tbl"><h2>상품별 최저가 <small id="cnt"></small></h2>
-  <div class="sub" id="basis"></div>
-  <div class="tw"><table class="ptb"><thead><tr><th class="l">상품</th><th class="l">최저가</th><th>두 번째로 싼 곳과 차이</th><th class="l hide-m">채널별 가격 (싼 순)</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="more" id="more"></div></div>
+ <div class="card" id="tbl"><h2>플랫폼별 최종가 <small id="cnt"></small></h2>
+  <div class="leg" id="leg"></div>
+  <div class="mxw"><table class="mx"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div class="more" id="more"></div>
+  <div class="sub" id="basis" style="margin-top:10px"></div></div>
 </div>
 <script>
 var PCH={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':'#E0A93B','지그재그':'#8B5CF6','무신사':'#111827','퀸잇':'#DB2777','SSF':'#0EA5A4'};
+var CHS=['W컨셉','29CM','무신사','지그재그','롯데온','SSF','퀸잇','자사몰'];
 var LINK={'W컨셉':function(i){return 'https://www.wconcept.co.kr/Product/'+i},'29CM':function(i){return 'https://www.29cm.co.kr/products/'+i},'무신사':function(i){return 'https://www.musinsa.com/products/'+i},'지그재그':function(i){return 'https://zigzag.kr/catalog/products/'+i},'롯데온':function(i){return 'https://www.lotteon.com/p/product/'+i},'SSF':function(i){return 'https://www.ssfshop.com/LOVLOV/'+i+'/good'},'퀸잇':function(i){return 'https://web.queenit.kr/product/'+i},'자사몰':function(i){return 'https://lovlovseoul.com/product/detail.html?product_no='+i}};
-var D=null,H=null,F={q:'',ch:'',sold:0,sort:'a7'},OPEN={},LIM=60;
+var D=null,H=null,F={q:'',ch:'',sold:0,one:1,ex:'',sort:'a7'},OPEN={},LIM=80,EXC=null;
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function won(v){return v==null?'—':Number(v).toLocaleString('ko-KR')}
 function md(s){return s?(+s.slice(5,7))+'/'+(+s.slice(8,10)):''}
-function eff(v){return v[1]||v[0]}
+function fin(v){return v[1]||v[0]}
 function dot(c){return '<i class="dt" style="background:'+(PCH[c]||'#999')+'"></i>'}
 function th(p){return '<span class="th40">'+(p.img?'<img loading="lazy" decoding="async" src="'+esc(p.img)+'" alt="" onerror="this.remove()">':'')+'</span>'}
-function pct(p,v){return p.o&&v?Math.round((1-v/p.o)*100)+'%':''}
-function sorted(p){return Object.keys(p.c).map(function(c){return [c,eff(p.c[c])]}).sort(function(a,b){return a[1]-b[1]})}
-function exList(ev){var out=[];D.P.forEach(function(p){var me=p.c[ev.ch];if(!me)return;var m=eff(me),oth=sorted(p).filter(function(x){return x[0]!==ev.ch});if(!oth.length)return;var b=oth[0];if(b[1]<=m)out.push({p:p,me:m,bc:b[0],bp:b[1],d:m-b[1]})});return out}
-function exCard(ev,run){var L=exList(ev),eq=L.filter(function(x){return x.d===0}).length,id='ex_'+ev.ch;
- var h='<div class="card exc pc-sec" id="'+id+'"><h2>'+dot(ev.ch)+esc(ev.ch)+' '+esc(ev.nm||'단독전')+' <span class="tag'+(run?'':' soon')+'">'+(run?'진행 중':'곧 시작')+' · '+md(ev.a)+'~'+md(ev.b)+'</span></h2>';
- h+='<div class="sum">'+(run?'지금':'지금 가격 그대로면 '+md(ev.a)+'부터')+' <b>'+esc(ev.ch)+'보다 싸거나 같은 채널이 있는 상품 '+L.length+'개</b>'+(eq?' (같은 가격 '+eq+'개)':'')+' · 7일 매출 순 · 참고 표시예요 — 단독전에 안 들어간 상품이나 다른 채널 메인 푸시로 일부러 둔 건 그냥 두면 돼요</div>';
- var n=run?8:0;if(!run){h+='<button class="morex" data-exo="'+id+'">목록 보기</button><div class="exl" hidden>'}else h+='<div class="exl">';
- h+=L.map(function(x,i){return '<div class="xr'+(run&&i>=n?' xh':'')+'" data-go="'+esc(x.p.n)+'"'+(run&&i>=n?' hidden':'')+'>'+th(x.p)+'<div><div class="nm">'+esc(x.p.n)+'</div><div class="sm2">'+esc(ev.ch)+' '+won(x.me)+' · '+dot(x.bc)+esc(x.bc)+' '+won(x.bp)+(x.p.q7?' · 7일 '+x.p.q7+'장':'')+'</div></div><div class="gp'+(x.d?'':' eq')+'">'+(x.d?esc(x.bc)+'가 '+won(x.d)+'원 쌈':'같은 가격')+'</div></div>'}).join('');
- if(run&&L.length>n)h+='<button class="morex" data-exm="'+id+'">나머지 '+(L.length-n)+'개도 보기</button>';
- return h+'</div></div>'}
-function chips(){var chs={};D.P.forEach(function(p){chs[p.low]=(chs[p.low]||0)+1});
- var r='<div class="row"><i>최저가 채널</i>'+['',].concat(Object.keys(chs).sort(function(a,b){return chs[b]-chs[a]})).map(function(c){return '<button class="chip'+(F.ch===c?' on':'')+'" data-ch="'+esc(c)+'">'+(c?dot(c)+esc(c)+' '+chs[c]:'전체')+'</button>'}).join('')+'</div>';
- r+='<div class="row"><i>보기</i><button class="chip'+(F.sold?' on':'')+'" data-sold="1">최근 7일 팔린 것만</button><select id="srt" aria-label="정렬"><option value="a7">7일 매출 순</option><option value="gap">두 번째와 차이 큰 순</option><option value="n">이름 순</option></select></div>';
+function rate(p,v){return p.o&&v?Math.round((1-v/p.o)*100):null}
+function exOf(p,ch){var me=p.c[ch];if(!me)return null;var m=fin(me),b=null;Object.keys(p.c).forEach(function(c){if(c===ch)return;var v=fin(p.c[c]);if(b==null||v<b[1])b=[c,v]});return b&&b[1]<=m?{d:m-b[1],bc:b[0],bp:b[1]}:null}
+function exCnt(ch){var n=0,eq=0;D.P.forEach(function(p){var x=exOf(p,ch);if(x){n++;if(!x.d)eq++}});return [n,eq]}
+function banners(){var h='';(D.run||[]).forEach(function(e){var k=exCnt(e.ch);h+='<div class="exb"><span class="tg">진행 중</span>'+dot(e.ch)+'<b>'+esc(e.ch)+' '+esc(e.nm||'단독전')+'</b><span>'+md(e.a)+'~'+md(e.b)+'</span><span>· '+esc(e.ch)+'보다 싸거나 같은 곳 있는 상품 <b>'+k[0]+'개</b>'+(k[1]?' (같은 가격 '+k[1]+')':'')+'</span><button data-ex="'+esc(e.ch)+'"'+(F.ex===e.ch?' class="on"':'')+'>'+(F.ex===e.ch?'전체 보기':'이것만 보기')+'</button></div>'});
+ (D.soon||[]).forEach(function(e){var k=exCnt(e.ch);h+='<div class="exb soon"><span class="tg">곧 시작</span>'+dot(e.ch)+'<b>'+esc(e.ch)+' '+esc(e.nm||'단독전')+'</b><span>'+md(e.a)+'~'+md(e.b)+'</span><span>· 지금 가격 그대로면 '+esc(e.ch)+'보다 싸거나 같은 곳 있는 상품 <b>'+k[0]+'개</b></span><button data-ex="'+esc(e.ch)+'"'+(F.ex===e.ch?' class="on"':'')+'>'+(F.ex===e.ch?'전체 보기':'미리 보기')+'</button></div>'});
+ $('#exw').innerHTML=h}
+function chips(){var chs={};D.P.forEach(function(p){if(Object.keys(p.c).length>1||!F.one)chs[p.low]=(chs[p.low]||0)+1});
+ var r='<div class="row"><i>가장 싼 곳</i><button class="chip'+(F.ch===''?' on':'')+'" data-ch="">전체</button>'+CHS.filter(function(c){return chs[c]}).map(function(c){return '<button class="chip'+(F.ch===c?' on':'')+'" data-ch="'+esc(c)+'">'+dot(c)+esc(c)+' '+chs[c]+'</button>'}).join('')+'</div>';
+ r+='<div class="row ctl"><i>보기</i><button class="chip'+(F.sold?' on':'')+'" data-sold="1">최근 7일 팔린 것만</button><button class="chip'+(F.one?' on':'')+'" data-one="1">한 곳에서만 파는 상품 숨기기</button><select id="srt" aria-label="정렬"><option value="a7">7일 매출 순</option><option value="gap">가장 싼 곳과 두 번째 차이 큰 순</option><option value="ex">단독전 채널이 더 비싼 금액 순</option><option value="lp">최저가 낮은 순</option><option value="n">이름 순</option></select></div>';
  $('#chips').innerHTML=r;$('#srt').value=F.sort}
-function rows(){var q=F.q.trim().toLowerCase(),L=D.P.filter(function(p){return (!q||p.n.toLowerCase().indexOf(q)>=0)&&(!F.ch||p.low===F.ch)&&(!F.sold||p.q7>0)});
- if(F.sort==='gap')L=L.slice().sort(function(a,b){return (b.gap||0)-(a.gap||0)});else if(F.sort==='n')L=L.slice().sort(function(a,b){return a.n.localeCompare(b.n,'ko')});
- $('#cnt').textContent=L.length+'개'+(L.length!==D.P.length?' / 전체 '+D.P.length:'');
- $('#tb').innerHTML=L.slice(0,LIM).map(function(p){var S=sorted(p),tie=p.tie&&p.tie.length;
-  var r='<tr class="pr" data-p="'+esc(p.n)+'"><td class="l"><div class="pn">'+th(p)+'<div><b>'+esc(p.n)+'</b><small>'+(p.q7?'7일 '+p.q7+'장':'7일 판매 없음')+(p.o?' · 정가 '+won(p.o):'')+'</small></div></div></td>'
-  +'<td class="l lp">'+dot(p.low)+esc(tie?p.tie.join(' · '):p.low)+' '+won(p.lp)+'<small>'+pct(p,p.lp)+'</small></td>'
-  +'<td class="gap'+(tie?' tie':'')+'">'+(tie?'같은 가격 '+p.tie.length+'곳':p.gap==null?'—':won(p.gap)+'원')+'</td>'
-  +'<td class="l hide-m"><div class="cps">'+S.map(function(x,i){return '<span class="cp'+(x[1]===p.lp?' lo':'')+'">'+esc(x[0])+' '+won(x[1])+'</span>'}).join('')+'</div></td></tr>';
-  if(OPEN[p.n])r+='<tr class="det"><td colspan="4">'+det(p)+'</td></tr>';return r}).join('')||'<tr><td colspan="4" class="l" style="color:var(--ink3)">맞는 상품 없음</td></tr>';
+function head(){var ex=(D.run||[]).map(function(e){return e.ch});EXC=ex;
+ $('#th').innerHTML='<tr><th class="p">상품</th><th class="lowh" style="text-align:left">가장 싼 곳</th>'+CHS.map(function(c){var on=ex.indexOf(c)>=0;return '<th class="'+(on?'exh':'')+'">'+dot(c)+esc(c)+(on?'<small> · 단독전 중</small>':'')+'</th>'}).join('')+'</tr>';
+ $('#leg').innerHTML='<span><i style="background:rgba(22,163,74,.25)"></i>가장 싼 곳</span><span><b style="color:#D92D20">46%</b> 정가 대비 최종 할인율</span><span>쿠폰 = 쿠폰까지 적용된 값</span>'+(ex.length?'<span><b style="color:#B42318">▲금액</b> 단독전 채널이 가장 싼 곳보다 비싼 만큼</span>':'')}
+function cell(p,c){var v=p.c[c];if(!v)return '<td class="pc na">—</td>';var f=fin(v),r=rate(p,f),lo=f===p.lp,ex=EXC.indexOf(c)>=0,x=ex?exOf(p,c):null;
+ return '<td class="pc'+(lo?' lo':'')+(ex?' exc':'')+'" title="'+esc(c)+' · 판매가 '+won(v[0])+(v[1]?' → 쿠폰 적용 '+won(v[1]):'')+'"><div class="v">'+won(f)+'</div><div class="r">'+(r!=null?r+'%':'')+(v[1]?'<i>쿠폰</i>':'')+'</div>'+(x?(x.d?'<span class="up">▲'+won(x.d)+'</span>':'<span class="eqt">같은 가격</span>'):'')+'</td>'}
+function list(){var q=F.q.trim().toLowerCase();var L=D.P.filter(function(p){return (!q||p.n.toLowerCase().indexOf(q)>=0)&&(!F.ch||p.low===F.ch)&&(!F.sold||p.q7>0)&&(!F.one||Object.keys(p.c).length>1)&&(!F.ex||exOf(p,F.ex))});
+ var exch=F.ex||(EXC&&EXC[0]);
+ if(F.sort==='gap')L.sort(function(a,b){return (b.gap||0)-(a.gap||0)});else if(F.sort==='n')L.sort(function(a,b){return a.n.localeCompare(b.n,'ko')});else if(F.sort==='lp')L.sort(function(a,b){return a.lp-b.lp});else if(F.sort==='ex'&&exch)L.sort(function(a,b){var x=exOf(a,exch),y=exOf(b,exch);return (y?y.d+1:0)-(x?x.d+1:0)});
+ return L}
+function rows(){var L=list();$('#cnt').textContent=L.length+'개'+(L.length!==D.P.length?' / 전체 '+D.P.length:'');
+ $('#tb').innerHTML=L.slice(0,LIM).map(function(p){var tie=p.tie&&p.tie.length,r=rate(p,p.lp);
+  var s='<tr class="pr" data-p="'+esc(p.n)+'"><td class="p"><div class="pn">'+th(p)+'<div><b>'+esc(p.n)+'</b><small>'+(p.o?'정가 '+won(p.o):'')+(p.q7?' · 7일 '+p.q7+'장':'')+'</small></div></div></td>'
+  +'<td class="low">'+dot(p.low)+'<span class="v">'+won(p.lp)+'</span><small>'+esc(tie?p.tie.join('·'):p.low)+(r!=null?' · '+r+'%':'')+(tie?' · 같은 가격':(p.gap?' · 2위보다 '+won(p.gap)+'원↓':''))+'</small></td>'
+  +CHS.map(function(c){return cell(p,c)}).join('')+'</tr>';
+  if(OPEN[p.n])s+='<tr class="det"><td colspan="'+(CHS.length+2)+'">'+det(p)+'</td></tr>';return s}).join('')||'<tr><td colspan="'+(CHS.length+2)+'" class="p" style="color:var(--ink3)">맞는 상품 없음</td></tr>';
  $('#more').innerHTML=L.length>LIM?'<button class="morex" data-more="1">'+(L.length-LIM)+'개 더 보기</button>':''}
-function det(p){var S=sorted(p),hs=H&&H.P&&H.P[p.n],ds=H?H.d:[];
- var t='<table class="dtb"><thead><tr><th>채널</th><th>판매가</th><th>쿠폰 적용가</th><th>비교 가격</th><th>정가 대비</th><th></th></tr></thead><tbody>'+S.map(function(x){var v=p.c[x[0]];return '<tr'+(x[1]===p.lp?' class="lo"':'')+'><td>'+dot(x[0])+esc(x[0])+(v[3]>1?' <small style="color:var(--ink3)">(컬러 '+v[3]+'개 중 최저)</small>':'')+'</td><td>'+won(v[0])+'</td><td>'+(v[1]?won(v[1]):'<span style="color:var(--ink3)">'+(/자사몰|SSF|퀸잇/.test(x[0])?'못 읽음':'없음')+'</span>')+'</td><td>'+won(x[1])+'</td><td>'+pct(p,x[1])+'</td><td>'+(LINK[x[0]]?'<a href="'+LINK[x[0]](v[2])+'" target="_blank" rel="noopener">페이지 열기</a>':'')+'</td></tr>'}).join('')+'</tbody></table>';
- if(hs&&ds.length>1){var k=ds.slice(-14),off=ds.length-k.length;t+='<div class="hnote">최근 '+k.length+'일 비교 가격</div><table class="dtb"><thead><tr><th>채널</th>'+k.map(function(d){return '<th>'+md(d)+'</th>'}).join('')+'</tr></thead><tbody>'+Object.keys(hs).map(function(c){return '<tr><td>'+dot(c)+esc(c)+'</td>'+k.map(function(d,i){var v=hs[c][off+i];return '<td>'+(v?won(v):'—')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'}
- else t+='<div class="hnote">가격 이력은 하루에 한 번씩 쌓여요 — 내일부터 날짜별 변화가 보여요</div>';
+function det(p){var S=Object.keys(p.c).sort(function(a,b){return fin(p.c[a])-fin(p.c[b])}),hs=H&&H.P&&H.P[p.n],ds=H?H.d:[];
+ var t='<table class="dtb"><thead><tr><th>플랫폼</th><th>판매가</th><th>쿠폰 적용</th><th>최종가</th><th>최종 할인율</th><th></th></tr></thead><tbody>'+S.map(function(c){var v=p.c[c],f=fin(v);return '<tr><td>'+dot(c)+esc(c)+(v[3]>1?' <small style="color:var(--ink3)">컬러 '+v[3]+'개 중 최저</small>':'')+'</td><td>'+won(v[0])+'</td><td>'+(v[1]?won(v[1]):'<span style="color:var(--ink3)">'+(/자사몰|SSF|퀸잇/.test(c)?'못 읽음':'없음')+'</span>')+'</td><td><b>'+won(f)+'</b></td><td>'+(rate(p,f)!=null?rate(p,f)+'%':'')+'</td><td>'+(LINK[c]?'<a href="'+LINK[c](v[2])+'" target="_blank" rel="noopener">페이지 열기</a>':'')+'</td></tr>'}).join('')+'</tbody></table>';
+ if(hs&&ds.length>1){var k=ds.slice(-14),off=ds.length-k.length;t+='<div class="hnote">날짜별 최종가</div><table class="dtb"><thead><tr><th>플랫폼</th>'+k.map(function(d){return '<th>'+md(d)+'</th>'}).join('')+'</tr></thead><tbody>'+Object.keys(hs).map(function(c){return '<tr><td>'+dot(c)+esc(c)+'</td>'+k.map(function(d,i){var v=hs[c][off+i];return '<td>'+(v?won(v):'—')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'}
+ else t+='<div class="hnote">날짜별 가격 변화는 다음 갱신부터 쌓여요</div>';
  return t}
-function render(){var ex='';(D.run||[]).forEach(function(e){ex+=exCard(e,1)});(D.soon||[]).forEach(function(e){ex+=exCard(e,0)});$('#exw').innerHTML=ex;chips();rows()}
+function render(){banners();head();chips();rows()}
 document.addEventListener('click',function(e){var t;
+ if((t=e.target.closest('[data-ex]'))){F.ex=F.ex===t.dataset.ex?'':t.dataset.ex;if(F.ex)F.sort='ex';banners();chips();rows();return}
  if((t=e.target.closest('[data-ch]'))){F.ch=t.dataset.ch;chips();rows();return}
  if((t=e.target.closest('[data-sold]'))){F.sold=F.sold?0:1;chips();rows();return}
- if((t=e.target.closest('[data-more]'))){LIM+=120;rows();return}
- if((t=e.target.closest('[data-exm]'))){[].forEach.call(document.querySelectorAll('#'+t.dataset.exm+' .xh'),function(x){x.hidden=false});t.remove();return}
- if((t=e.target.closest('[data-exo]'))){var l=document.querySelector('#'+t.dataset.exo+' .exl');l.hidden=!l.hidden;t.textContent=l.hidden?'목록 보기':'접기';return}
- if((t=e.target.closest('[data-go]'))){var n=t.dataset.go;F.q=n;$('#q').value=n;F.ch='';OPEN[n]=1;chips();rows();$('#tbl').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if((t=e.target.closest('[data-one]'))){F.one=F.one?0:1;chips();rows();return}
+ if((t=e.target.closest('[data-more]'))){LIM+=150;rows();return}
  if(e.target.closest('a'))return;
- if((t=e.target.closest('tr.pr'))){var n2=t.dataset.p;OPEN[n2]=!OPEN[n2];rows()}});
+ if((t=e.target.closest('tr.pr'))){var n=t.dataset.p;OPEN[n]=!OPEN[n];rows()}});
 document.addEventListener('change',function(e){if(e.target.id==='srt'){F.sort=e.target.value;rows()}});
 $('#q').addEventListener('input',function(){F.q=this.value;rows()});
 Promise.all([fetch('price.json?'+Date.now()).then(function(r){return r.json()}),fetch('price_hist.json?'+Date.now()).then(function(r){return r.json()}).catch(function(){return null})]).then(function(a){D=a[0];H=a[1];
  var ch=D.ch||{},bad=Object.keys(ch).filter(function(c){return ch[c].ok<ch[c].n});
- $('#fresh').innerHTML='<span>가격 '+md(D.asof)+' '+D.asof.slice(11,16)+' 기준 (채널별 상품 페이지)</span><span>'+Object.keys(ch).map(function(c){return c+' '+ch[c].ok+'/'+ch[c].n}).join(' · ')+'</span>'+(bad.length?'<span style="color:#B42318">못 읽은 상품 있음: '+bad.join(', ')+'</span>':'');
- $('#basis').innerHTML='비교 가격 = 상품 페이지에 보이는 <b>쿠폰 적용가</b>(없으면 판매가) · 카드·페이 즉시할인·첫 구매 쿠폰·적립금은 빼요 · 자사몰·SSF·퀸잇은 쿠폰가를 못 읽어 판매가 기준 · 같은 상품 컬러가 여러 개면 그 채널에서 제일 싼 컬러 · 레세터는 무신사 한 곳이라 뺐어요';
- render()}).catch(function(e){$('#tb').innerHTML='<tr><td class="l">가격 데이터를 못 불러왔어요 ('+esc(e)+')</td></tr>'});
+ $('#fresh').innerHTML='<span>가격 '+md(D.asof)+' '+D.asof.slice(11,16)+' 기준</span><span>'+Object.keys(ch).map(function(c){return c+' '+ch[c].ok+'/'+ch[c].n}).join(' · ')+'</span>'+(bad.length?'<span style="color:#B42318">못 읽은 상품 있음: '+bad.join(', ')+'</span>':'');
+ $('#basis').innerHTML='최종가 = 각 플랫폼 상품 페이지에 보이는 <b>쿠폰 적용가</b>(쿠폰 없으면 판매가) · 최종 할인율 = 정가 대비 · 카드·페이 즉시할인, 첫 구매 쿠폰, 적립금은 빼요 · 자사몰·SSF·퀸잇은 쿠폰가가 페이지에 안 나와 판매가 · 플랫폼마다 상품명이 달라도 <b>상품번호로 연결</b>해서 이름 때문에 빈칸이 생기지 않아요 · 같은 상품 컬러가 여러 개면 그 플랫폼에서 제일 싼 컬러 · 레세터는 무신사 한 곳이라 뺐어요 · 칸 위에 마우스를 올리면 판매가→쿠폰가, 줄을 누르면 플랫폼별 상세와 페이지 링크';
+ render()}).catch(function(e){$('#tb').innerHTML='<tr><td class="p">가격 데이터를 못 불러왔어요 ('+esc(e)+')</td></tr>'});
 </script>
 <script id="dark-js">(function(){var y0=0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(innerWidth<=760){document.body.classList.toggle('mscr',y>260&&y>y0-4)}y0=y},{passive:true});})();(function(){var a=function(){var on=false;try{on=localStorage.getItem('pbDark')==='1';document.documentElement.classList.toggle('dark',on);var th=JSON.parse(localStorage.getItem('pbTheme')||'""');if(th)document.documentElement.setAttribute('data-th',th);else document.documentElement.removeAttribute('data-th')}catch(e){}try{var M=[typeof PCH==='object'?PCH:null,typeof CH_COL==='object'?CH_COL:null];var ch=false;window.__pm=window.__pm||[];M.forEach(function(o,i){if(!o||!o['무신사'])return;if(!window.__pm[i])window.__pm[i]=o['무신사'];var v=on?'#A1A1AA':window.__pm[i];if(o['무신사']!==v){o['무신사']=v;ch=true}});if(ch&&typeof render==='function')render()}catch(e){}};a();window.addEventListener('storage',function(e){if(e.key==='pbDark'||e.key==='pbTheme')a()})})();
 (function(){if(window.__pbo||window.parent===window)return;window.__pbo=1;var T;function run(){[].forEach.call(document.querySelectorAll('table td.n'),function(td){if(td.querySelector('[data-pbo]'))return;var tb=td.closest('table'),h=tb&&tb.querySelector('th');if(!h||!/상품/.test(h.textContent))return;var t=[].filter.call(td.childNodes,function(n){return n.nodeType===3}).map(function(n){return n.textContent}).join('').trim();if(t.length<3||!/[가-힣A-Za-z]/.test(t))return;td.insertAdjacentHTML('beforeend','<button type="button" class="pbo" data-pbo="'+t.replace(/"/g,'&quot;')+'" aria-label="상품 상세" title="상품 상세 (판매·재고·예발·행사)">상세</button>')})}
