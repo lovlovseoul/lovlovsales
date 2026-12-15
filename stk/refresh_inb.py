@@ -43,6 +43,19 @@ for r in ovd:
                'q': int(float(r['qty'])), 'iq': iq.strip(), 'oq': oq.strip(), 'eta': r.get('eta') or '', 'etaD': e.isoformat() if e else '', 'late': (today - e).days if e else None,
                'od': od.isoformat() if od else (r.get('orderdate') or ''), 'rd': r.get('round') or '', 'fac': r.get('factory') or '', 'note': (r.get('note') or '')[:160],
                'av': sum(x.get('av', 0) for x in hit) if hit else None, 'sj': sum(x.get('sj', 0) for x in hit) if hit else None})
+# 12/15: 아예 안 들어왔거나(실입고량 빈칸)·잔량 표시는 있는데 예정일이 3일 넘게 지난 줄도 입고 예정 계산에서 빠짐(stale) → 같은 목록에 넣어 담당자가 날짜 고치거나 마감하게
+for r in rows:
+    if str(r.get('note') or '').endswith('이지어드민 재고 반영 전'): continue
+    e = L.parse_eta(r.get('eta') or '', today)
+    if not e or e >= today - dt.timedelta(days=3): continue
+    ko, hit = L.find_opts(P, ix, r['name'], r['color'], r['size'])
+    sh = r['sheet']; od = L.parse_eta(r.get('orderdate') or '', today); q = int(float(r['qty']))
+    try: iqn = int(float(str(r.get('iq') or '0').replace(',', '') or 0))
+    except ValueError: iqn = 0
+    OV.append({'b': '레세터' if sh == 'LES' else '로브로브', 'sheet': sh, 'p': ko or r['name'], 'en': r['name'], 'ko': bool(ko), 'c': r['color'], 's': r['size'] or '',
+               'q': q, 'iq': str(iqn), 'oq': str(iqn + q), 'eta': r.get('eta') or '', 'etaD': e.isoformat(), 'late': (today - e).days,
+               'od': od.isoformat() if od else (r.get('orderdate') or ''), 'rd': r.get('round') or '', 'fac': r.get('factory') or '', 'note': (r.get('note') or '')[:160],
+               'av': sum(x.get('av', 0) for x in hit) if hit else None, 'sj': sum(x.get('sj', 0) for x in hit) if hit else None, 'k': 'stale'})
 OV.sort(key=lambda o: (-(o['av'] is not None and o['av'] <= 0), o['od'] < (today - dt.timedelta(days=45)).isoformat(), -o['q']))
 J['ovd'] = OV
 json.dump(J, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
