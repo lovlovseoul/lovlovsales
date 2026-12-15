@@ -3253,12 +3253,14 @@ function noticePage() {
   const head = W.ph({ crumb: W.crumbOf ? W.crumbOf("notice") : "전사 게시판", title: "공지", desc: "회사 전체에 알릴 것만. 중요한 건 위에 고정하고, 필독은 누가 읽었는지까지 확인해요. 회사 계정(@" + DOMAIN + ")으로 로그인한 사람만 보고 쓸 수 있어요.", act: g ? "" : '<button class="btn pri" data-new50>' + (W.ic ? W.ic("plus") : "") + "공지 쓰기</button>" });
   if (g) return head + g;
   return head + '<div class="dk-tools"><div class="tabs" id="tg50">' + ["전체"].concat(TAGS).map(t => '<button class="' + (t === ST.tag ? "on" : "") + '" data-tg50="' + t + '">' + t + "</button>").join("") + "</div></div>"
-    + '<div class="dk-tools"><label class="dk-search">' + (W.ic ? W.ic("search") : "") + '<input id="q50" placeholder="제목·내용·작성자로 검색" aria-label="공지 검색" value="' + E(ST.q) + '"></label><div class="dk-my"><span>공지<b>' + ST.notices.length + "</b></span><span>필독 안 읽음<b>" + ST.notices.filter(p => p.must && !(p.reads || {})[ST.user.uid]).length + "</b></span></div></div>"
+    + '<div class="dk-tools"><label class="dk-search">' + (W.ic ? W.ic("search") : "") + '<input id="q50" placeholder="제목·내용·작성자로 검색" aria-label="공지 검색" value="' + E(ST.q) + '"></label><div class="dk-my" id="my50">' + myHTML() + "</div></div>"
     + '<div id="list50">' + listHTML() + "</div>";
 }
+function myHTML() { return "<span>공지<b>" + ST.notices.length + "</b></span><span>필독 안 읽음<b>" + (ST.user ? ST.notices.filter(p => p.must && !(p.reads || {})[ST.user.uid]).length : 0) + "</b></span>"; }
 function refresh() {
   if (!W.cur || W.cur.id !== "notice") return;
   const l = $("#list50"); if (l) l.innerHTML = listHTML();
+  const m = $("#my50"); if (m) m.innerHTML = myHTML();
   const dr = $("#drawer"); if (dr && dr.classList.contains("on") && dr.dataset.n50) { const p = ST.notices.find(x => x.id === dr.dataset.n50); if (p && !dr.querySelector(".f50")) openN(p, true); }
 }
 
