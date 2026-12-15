@@ -35,6 +35,7 @@ chk = D.setdefault('chk', {})
 byk, byen = {}, {}
 for p in D['P']:
     byk[key(p['name'])] = p
+    for a in p.get('al', []): byk.setdefault(key(a), p)   # 12/15: 채널마다 다른 상품명(별칭) — 이름은 재고(stock.json) 기준으로 통일, 채널 이름은 al 에
     if p.get('en'): byen[key(p['en'])] = p
 idname = {c: {str(x[0]): (x[1], x[2]) for x in L} for c, L in ids.items()}
 log = []
