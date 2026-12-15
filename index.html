@@ -3258,10 +3258,35 @@ function noticePage() {
 }
 function myHTML() { return "<span>공지<b>" + ST.notices.length + "</b></span><span>필독 안 읽음<b>" + (ST.user ? ST.notices.filter(p => p.must && !(p.reads || {})[ST.user.uid]).length : 0) + "</b></span>"; }
 function refresh() {
+  if (W.cur && W.cur.id === "home") { homeNews(); return; }
   if (!W.cur || W.cur.id !== "notice") return;
   const l = $("#list50"); if (l) l.innerHTML = listHTML();
   const m = $("#my50"); if (m) m.innerHTML = myHTML();
   const dr = $("#drawer"); if (dr && dr.classList.contains("on") && dr.dataset.n50) { const p = ST.notices.find(x => x.id === dr.dataset.n50); if (p && !dr.querySelector(".f50")) openN(p, true); }
+}
+
+// ---------- 홈 '새 소식' (v50b): 예시 → 실제 공지
+function newsHTML() {
+  if (!ST.ready) return '<div class="sm muted">로그인 확인 중…</div>';
+  if (!ST.user) return '<div class="sm muted" style="margin-bottom:10px">회사 계정으로 로그인하면 공지가 여기에 떠요.</div><button class="btn" data-login50>로그인</button>';
+  if (!ST.staff) return '<div class="sm muted">회사 계정(@' + DOMAIN + ')으로 로그인해야 볼 수 있어요.</div>';
+  if (ST.err) return '<div class="sm muted">공지를 불러오지 못했어요 (' + E(ST.err) + ')</div>';
+  const me = ST.user.uid, n = staffN();
+  const un = ST.notices.filter(p => p.must && !(p.reads || {})[me]).slice(0, 2);
+  const rest = ST.notices.filter(p => un.indexOf(p) < 0).slice(0, un.length ? 3 : 4);
+  if (!un.length && !rest.length) return '<div class="sm muted">아직 공지가 없어요.</div>';
+  return un.map(p => '<div class="pin" data-h50="' + p.id + '" style="padding:12px 14px;margin-bottom:6px;grid-template-columns:auto minmax(0,1fr)"><span class="lb">필독</span><div><b>' + E(p.title) + '</b><span class="m">읽음 ' + readsOf(p) + "/" + n + " · 나 아직 확인 안 함</span></div></div>").join("")
+    + '<div class="list">' + rest.map(p => '<div class="row" data-h50="' + p.id + '" style="cursor:pointer"><div class="t"><b>' + (isNew(p.createdAt) ? '<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;background:#D63B2F;color:#fff;font-size:9px;margin-right:6px;vertical-align:1px">N</span>' : "") + E(p.title) + "</b><span>" + E(p.tag) + " · " + E(p.author && p.author.name) + " · " + tsTxt(p.createdAt) + (p.must ? " · 필독 " + readsOf(p) + "/" + n : "") + "</span></div></div>").join("") + "</div>";
+}
+function homeNews() {
+  if (!W.cur || W.cur.id !== "home") return;
+  const h = $$("#page .c h2").find(x => x.textContent.trim() === "새 소식"); if (!h) return;
+  const c = h.closest(".c"); if (!c) return;
+  c.classList.remove("exc"); const pe = c.querySelector(".ch .pill.ex"); if (pe) pe.remove();
+  const mo = c.querySelector(".ch .more"); if (mo) mo.innerHTML = "공지 " + (W.ic ? W.ic("arrow") : "");
+  let b = c.querySelector(".news50");
+  if (!b) { Array.from(c.children).forEach(ch => { if (!ch.classList.contains("ch")) ch.remove(); }); b = document.createElement("div"); b.className = "news50"; c.appendChild(b); }
+  b.innerHTML = newsHTML();
 }
 
 // ---------- 서랍: 보기 / 쓰기
@@ -3312,6 +3337,7 @@ function formN(p) {
 document.addEventListener("click", e => {
   if (e.target.closest("[data-login50]")) { e.preventDefault(); login(); return; }
   if (e.target.closest("[data-logout50]")) { e.preventDefault(); signOut(auth); return; }
+  const hr = e.target.closest("[data-h50]"); if (hr) { const p = ST.notices.find(x => x.id === hr.dataset.h50); W.go("notice"); if (p) setTimeout(() => openN(p), 30); return; }
   if (!W.cur || W.cur.id !== "notice") return;
   if (e.target.closest("[data-new50]")) { formN(null); return; }
   const t = e.target.closest("[data-tg50]"); if (t) { ST.tag = t.dataset.tg50; $$("#tg50 button").forEach(b => b.classList.toggle("on", b === t)); refresh(); return; }
@@ -3322,9 +3348,11 @@ document.addEventListener("input", e => { if (e.target.id === "q50") { ST.q = e.
 function wire() {
   if (!window.PBX) return false; W = window.PBX;
   W.R.notice = noticePage; W.A.notice = function () {};
+  const ah = W.A.home; W.A.home = function () { if (ah) ah.apply(this, arguments); homeNews(); setTimeout(homeNews, 400); setTimeout(homeNews, 1500); };
   try { if (W.ITEM && W.ITEM.notice) { W.ITEM.notice.st = null; W.ITEM.notice.nw = 0; } if (W.menu) W.menu(); } catch (e) {}
   acct();
   if (W.cur && W.cur.id === "notice") W.go("notice");
+  homeNews(); setTimeout(homeNews, 1500);
   return true;
 }
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
