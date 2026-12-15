@@ -3360,7 +3360,9 @@ function lineFor(email) {
 }
 const leaveTxt = l => (l.type === "연차" ? (l.date === l.end ? dlab(l.date) : dlab(l.date) + " ~ " + dlab(l.end)) + " 연차 " + l.days + "일" : dlab(l.date) + " " + l.type);
 const stPill = s => '<span class="pill ' + ({ "승인": "ok", "대기": "wait", "반려": "no", "취소": "" }[s] || "") + '">' + E(s) + "</span>";
-const lineTxt = l => (l.line || []).map((x, i) => E(x.role) + " " + E(nameByEmail(x.email)) + (x.st === "승인" ? " ✓" : x.st === "반려" ? " ✕" : i === l.step && l.status === "대기" ? " (대기)" : "")).join(" → ") || "결재선 없음";
+const lineTxt = l => ((l.line || []).map((x, i) => E(x.role) + " " + E(nameByEmail(x.email)) + (x.st === "승인" ? " ✓" : x.st === "반려" ? " ✕" : i === l.step && l.status === "대기" ? " (대기)" : "")).join(" → ") || "결재선 없음")
+  + (l.status === "승인" || l.recv ? " → 경영지원 " + (l.recv ? "접수 ✓" : "(접수 대기)") : "") + (l.late ? " · 사후 제출" : "");
+const isFinMe = () => { const o = LST.org || {}, e = myEmail(); return !!e && ((o.team || {})[e] === "fin" || ((o.leads || {}).fin || "") === e); };
 
 function listenLeave() {
   if (unO) { unO(); unO = null; } if (unL) { unL(); unL = null; }
@@ -3394,7 +3396,7 @@ function heat() {
 function leavePage() {
   const g = gate();
   const adm = !g && isAdminMe();
-  const head = W.ph({ crumb: W.crumbOf ? W.crumbOf("leave") : "휴가", title: "휴가", desc: "연차·오전 반차(14시 출근)·오후 반차(14시 퇴근)만 관리해요. 신청하면 팀장 → 대표 순서로 승인되고, 팀장이 없는 팀(디자인팀)은 대표가 바로 승인해요.",
+  const head = W.ph({ crumb: W.crumbOf ? W.crumbOf("leave") : "휴가", title: "휴가", desc: "연차·오전 반차(14시 출근)·오후 반차(14시 퇴근)만 관리해요. 신청하면 팀장 → 대표 순서로 결재되고(팀장이 없는 디자인팀은 대표 바로), 대표 결재가 끝나면 경영지원(소장님)이 접수해요. 급해서 먼저 다녀온 휴가는 ‘사후 제출’로 올리면 돼요.",
     act: g ? "" : (adm ? '<button class="btn" data-org51>' + (W.ic ? W.ic("ops") : "") + "구성원·결재선</button>" : "") + '<button class="btn pri" data-new51>' + (W.ic ? W.ic("plus") : "") + "휴가 신청</button>" });
   if (g) return head + g;
   if (!LST.orgReady) return head + '<div class="c"><div class="empty50">불러오는 중…</div></div>';
@@ -3410,7 +3412,9 @@ function leavePage() {
   const bal = '<div class="c s5"><div class="ch"><h2>내 연차</h2><span class="pill">' + Y + "년</span></div><div class=\"bal\"><div class=\"k dk\"><div class=\"l\">남은 연차</div><div class=\"v\" style=\"font-size:15px\">정리 전</div></div><div class=\"k\"><div class=\"l\">사용 (승인)</div><div class=\"v\">" + used + "<small>일</small></div></div><div class=\"k\"><div class=\"l\">승인 대기</div><div class=\"v\">" + wait + '<small>일</small></div></div></div><div class="sm muted" style="margin-top:12px">남은 연차는 경영지원에서 연차 일수 받으면 넣을 예정 · 반차 = 0.5일 · 주말은 빼고 계산 (공휴일은 직접 빼서 신청)</div></div>';
   const appr = '<div class="c s7"><div class="ch"><h2>내가 승인할 것</h2><span class="pill' + (todo.length ? " wait" : "") + '">' + todo.length + "</span></div>" + (todo.length ? '<div class="list">' + todo.map(l => '<div class="row"><div class="t"><b>' + E(l.name) + " · " + E(leaveTxt(l)) + "</b><span>" + E(TEAMN[l.team] || "팀 미지정") + (l.reason ? " · " + E(l.reason) : "") + " · " + lineTxt(l) + '</span></div><button class="btn pri" data-ok51="' + l.id + '">승인</button><button class="btn" data-no51="' + l.id + '">반려</button></div>').join("") + "</div>" : '<div class="empty50">승인할 휴가가 없어요.</div>') + "</div>";
   const hist = '<div class="c s12"><div class="ch"><h2>내 신청 내역</h2></div>' + (mine.length ? '<div class="list">' + mine.slice(0, 30).map(l => '<div class="row"><div class="t"><b>' + E(leaveTxt(l)) + "</b><span>" + lineTxt(l) + (l.reason ? " · " + E(l.reason) : "") + (l.why ? " · 반려 사유: " + E(l.why) : "") + "</span></div>" + stPill(l.status) + (l.status === "대기" ? '<button class="btn" data-cx51="' + l.id + '">신청 취소</button>' : "") + "</div>").join("") + "</div>" : '<div class="empty50">아직 신청한 휴가가 없어요.</div>') + "</div>";
-  return head + warn + '<div class="grid">' + bal + appr + heat() + hist + "</div>";
+  const rq = isFinMe() ? LST.leaves.filter(l => l.status === "승인" && !l.recv) : [];
+  const fin = isFinMe() ? '<div class="c s12"><div class="ch"><h2>경영지원 접수</h2><span class="pill' + (rq.length ? " wait" : "") + '">' + rq.length + '</span><span class="sm muted" style="margin-left:auto">대표 결재까지 끝난 휴가 신청서 · 확인하면 접수 완료</span></div>' + (rq.length ? '<div class="list">' + rq.map(l => '<div class="row"><div class="t"><b>' + E(l.name) + " · " + E(leaveTxt(l)) + "</b><span>" + E(TEAMN[l.team] || "팀 미지정") + " · " + lineTxt(l) + (l.reason ? " · " + E(l.reason) : "") + '</span></div><button class="btn pri" data-rc51="' + l.id + '">접수 완료</button></div>').join("") + "</div>" : '<div class="empty50">접수할 신청서가 없어요.</div>') + "</div>" : "";
+  return head + warn + '<div class="grid">' + bal + appr + fin + heat() + hist + "</div>";
 }
 
 function formLeave() {
@@ -3422,6 +3426,7 @@ function formLeave() {
     + '<div id="le51w"><label for="le51">끝나는 날 (연차 여러 날일 때)</label><input type="text" id="le51" value="' + t + '" placeholder="YYYY-MM-DD"></div>'
     + '<div class="sm muted" id="lc51" style="margin-top:8px"></div>'
     + '<label for="lr51">사유 (선택)</label><input type="text" id="lr51" maxlength="100" placeholder="예: 개인 일정">'
+    + '<div class="ck"><label><input type="checkbox" id="lz51"> 사후 제출 (급해서 휴가 먼저 다녀옴)</label></div>'
     + '<div class="err" id="e51"></div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn pri" id="s51">신청하기</button><button class="btn" id="c51">취소</button></div></div>';
   for (const id of ["ld51", "le51"]) { const i = $("#" + id); try { i.type = "date"; } catch (e) {} }
   requestAnimationFrame(() => dr.classList.add("on"));
@@ -3435,13 +3440,13 @@ function formLeave() {
   ["lt51", "ld51", "le51"].forEach(id => { $("#" + id).oninput = calc; $("#" + id).onchange = () => { if (id === "ld51" && $("#le51").value < $("#ld51").value) $("#le51").value = $("#ld51").value; calc(); }; });
   calc();
   $("#s51").onclick = async () => {
-    const type = $("#lt51").value, date = $("#ld51").value, end = type === "연차" ? $("#le51").value : date, days = calc(), reason = $("#lr51").value.trim();
+    const type = $("#lt51").value, date = $("#ld51").value, end = type === "연차" ? $("#le51").value : date, days = calc(), reason = $("#lr51").value.trim(), late = $("#lz51").checked;
     if (!days) { $("#e51").textContent = "날짜를 확인해 주세요."; return; }
     const line = lineFor(myEmail()); if (!line.length) { $("#e51").textContent = "결재선이 아직 없어요. 관리자에게 구성원·결재선 설정을 부탁해 주세요."; return; }
     const sb = $("#s51"); sb.disabled = true; $("#e51").textContent = "신청 중…";
     try {
       const me = ST.user;
-      await addDoc(collection(db, "leaves"), { uid: me.uid, email: myEmail(), name: nameOf(me), team: teamOf(myEmail()), type, date, end, days, reason, status: "대기", line, step: 0, next: line[0].email, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      await addDoc(collection(db, "leaves"), { uid: me.uid, email: myEmail(), name: nameOf(me), team: teamOf(myEmail()), type, date, end, days, reason, late, status: "대기", line, step: 0, next: line[0].email, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       close();
     } catch (e) { $("#e51").textContent = "신청 실패: " + (e.code || e.message); sb.disabled = false; }
   };
@@ -3493,6 +3498,7 @@ document.addEventListener("click", e => {
   const m = e.target.closest("[data-lm51]"); if (m) { LST.m += +m.dataset.lm51; if (LST.m < 0) { LST.m = 11; LST.y--; } if (LST.m > 11) { LST.m = 0; LST.y++; } refreshLeave(); return; }
   const ok = e.target.closest("[data-ok51]"); if (ok) { ok.disabled = true; decide(ok.dataset.ok51, true); return; }
   const no = e.target.closest("[data-no51]"); if (no) { decide(no.dataset.no51, false); return; }
+  const rc = e.target.closest("[data-rc51]"); if (rc) { rc.disabled = true; updateDoc(doc(db, "leaves", rc.dataset.rc51), { recv: { by: nameOf(ST.user), email: myEmail(), at: serverTimestamp() }, updatedAt: serverTimestamp() }).catch(er => { alert("접수 실패: " + (er.code || er.message)); rc.disabled = false; }); return; }
   const cx = e.target.closest("[data-cx51]"); if (cx) { if (!confirm("이 휴가 신청을 취소할까요?")) return; cx.disabled = true; updateDoc(doc(db, "leaves", cx.dataset.cx51), { status: "취소", next: "", updatedAt: serverTimestamp() }).catch(er => { alert("취소 실패: " + (er.code || er.message)); cx.disabled = false; }); }
 });
 
