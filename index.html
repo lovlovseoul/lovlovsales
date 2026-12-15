@@ -3224,7 +3224,7 @@ onAuthStateChanged(auth, async u => {
 // ---------- 공지 페이지
 function gate() {
   if (!ST.ready) return '<div class="c gate50"><p>로그인 확인 중…</p></div>';
-  if (!ST.user) return '<div class="c gate50"><h2>회사 계정으로 로그인해 주세요</h2><p>@' + DOMAIN + ' 계정으로 로그인하면 공지를 보고 쓸 수 있어요.</p><button class="btn pri" data-login50>Google 회사 계정으로 로그인</button></div>';
+  if (!ST.user) return '<div class="c gate50"><h2>회사 계정으로 로그인해 주세요</h2><p>@' + DOMAIN + ' 계정으로 로그인하면 볼 수 있어요.</p><button class="btn pri" data-login50>Google 회사 계정으로 로그인</button></div>';
   if (!ST.staff) return '<div class="c gate50"><h2>회사 계정이 아니에요</h2><p>' + E(ST.user.email) + ' 은(는) 볼 수 없어요. @' + DOMAIN + ' 계정으로 다시 로그인해 주세요.</p><button class="btn" data-logout50>로그아웃</button></div>';
   return "";
 }
