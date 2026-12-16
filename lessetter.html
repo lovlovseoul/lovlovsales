@@ -770,7 +770,7 @@ function stripB(){if(!PR||typeof D==='undefined'||!D.days||!D.days.length)return
   var tw=lab.length*10.5+12;sv+=tw<=w?'<text x="'+(x0+7)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="#fff">'+lab+'</text>':'<text x="'+Math.min(x1+5,W-PR_-tw)+'" y="'+(yy+11.5)+'" font-size="10.5" font-weight="600" fill="'+c+'">'+lab+'</text>';sv+='</g>'});
  return '<div class="pstrip"><div class="cap"><span>행사 기간 (프로모션 캘린더)</span><span>흰 줄 = 특가 구간 · 날짜 축은 위 차트와 같음</span></div>'+sv+'</svg></div>'}
 var _dc=dailyChart;dailyChart=function(isC,src){var h=_dc.apply(this,arguments);if(typeof h!=='string')return h;return /v7-daily/.test(h)?h+strip(isC):h+stripB()};   // 달력형(v7) 차트일 때만 — x축이 맞아야 함
-fetch('promo.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){PR=j.P||[];if(typeof render==='function')render()}).catch(function(){});
+fetch('promo.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){PR=j.P||[];try{if(parent!==window&&parent.PBX&&parent.PBX.live)PR=parent.PBX.PROMO}catch(e){}window.pbPromos=function(L){PR=L;if(typeof render==='function')render()};if(typeof render==='function')render()}).catch(function(){});
 })();
 </script>
 <style id="mfix">
