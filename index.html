@@ -2969,16 +2969,17 @@ gantt=function(){if(!TLA)TLA=tlDef();var a=TLA,b=addD(a,TLW*7-1),A0=new Date(a+'
  var X=function(dt){return Math.max(0,Math.min(1,(dt-A0)/864e5/span))*100};
  var ps=PROMO.filter(function(p){return p.b>=a&&p.a<=b}),out=PROMO.length-ps.length;
  var lanes=PLN_.filter(function(l){return ps.some(function(p){return plane(p)===l})});ps.forEach(function(p){if(lanes.indexOf(plane(p))<0)lanes.push(plane(p))});
+ var SLT=window.PBX&&PBX.slots?PBX.slots.tl(a,b,PF):[];SLT.forEach(function(q){if(lanes.indexOf(q.lane)<0)lanes.push(q.lane)});lanes.sort(function(x,y){return (PLN_.indexOf(x)+99)%99-(PLN_.indexOf(y)+99)%99});
  var nowp=(TODAY>=a&&TODAY<=b)?X(new Date()):-1,wk=[];for(var i=0;i<span;i+=7)wk.push(addD(a,i));
  var grid=wk.map(function(t,i){return i?'<i class="gl48" style="left:'+X(new Date(t+'T00:00:00')).toFixed(2)+'%"></i>':''}).join('');
  var body=lanes.map(function(l,li){var L=ps.filter(function(p){return plane(p)===l}).sort(function(x,y){return pst(x)-pst(y)}),rowsEnd=[],pos={};
-   L.forEach(function(p){var r=0;while(r<rowsEnd.length&&rowsEnd[r]>pst(p))r++;rowsEnd[r]=pen(p);pos[p.id]=r});var nr=Math.max(1,rowsEnd.length),RH=24;
-   return '<div class="gr"><div class="gl"><i style="background:'+lcol(l)+'"></i>'+l+(nr>1?' <small class="muted">'+L.length+'</small>':'')+'</div><div class="tr" style="height:'+(nr*RH+4)+'px">'+grid+(nowp>=0?'<span class="nw'+(li===0?' f':'')+'" style="left:'+nowp.toFixed(2)+'%"></span>':'')
+   L.forEach(function(p){var r=0;while(r<rowsEnd.length&&rowsEnd[r]>pst(p))r++;rowsEnd[r]=pen(p);pos[p.id]=r});var Q=SLT.filter(function(q){return q.lane===l}),qe=[];Q.forEach(function(q){var r=0;while(r<qe.length&&qe[r]>q.s)r++;qe[r]=q.e;q.r=r});var nr=Math.max(Q.length?0:1,rowsEnd.length),RH=24,QH=20;
+   return '<div class="gr"><div class="gl"><i style="background:'+lcol(l)+'"></i>'+l+(nr>1?' <small class="muted">'+L.length+'</small>':'')+'</div><div class="tr" style="height:'+(nr*RH+4+qe.length*QH)+'px">'+grid+(nowp>=0?'<span class="nw'+(li===0?' f':'')+'" style="left:'+nowp.toFixed(2)+'%"></span>':'')
     +L.map(function(p){var x0=X(pst(p)),x1=X(pen(p)),w=Math.max(x1-x0,1.4),st=pstat(p),ty=ptyp(p),cut0=pst(p)<A0,cut1=pen(p)>new Date(b+'T23:59:59');
      var sb=(p.sub||[]).map(function(q){var s0=(X(SUBF(q[0]))-x0)/w*100,s1=(X(SUBF(q[1]))-x0)/w*100;return '<i class="sb" style="left:'+s0.toFixed(1)+'%;width:'+Math.max(s1-s0,2).toFixed(1)+'%" title="'+q[2]+'"></i>'}).join('');
-     return '<span class="gb gt48'+ty+(p.tbd?' tbd':'')+(st==='done'?' dn':'')+(st==='run'?' run':'')+(cut0?' c0':'')+(cut1?' c1':'')+'" data-promo="'+p.id+'" style="left:'+x0.toFixed(2)+'%;width:'+w.toFixed(2)+'%;top:'+(2+pos[p.id]*RH)+'px;height:'+(RH-4)+'px;--pc:'+pcol(p)+'" title="'+PTY[ty]+' · '+pname(p)+' · '+ptime(p)+(p.tbd?' · 미정 많음':'')+'">'+sb+'<b>'+(cut0?'‹ ':'')+p.t+(cut1?' ›':'')+'</b></span>'}).join('')+'</div></div>'}).join('');
+     return '<span class="gb gt48'+ty+(p.tbd?' tbd':'')+(st==='done'?' dn':'')+(st==='run'?' run':'')+(cut0?' c0':'')+(cut1?' c1':'')+'" data-promo="'+p.id+'" style="left:'+x0.toFixed(2)+'%;width:'+w.toFixed(2)+'%;top:'+(2+pos[p.id]*RH)+'px;height:'+(RH-4)+'px;--pc:'+pcol(p)+'" title="'+PTY[ty]+' · '+pname(p)+' · '+ptime(p)+(p.tbd?' · 미정 많음':'')+'">'+sb+'<b>'+(cut0?'‹ ':'')+p.t+(cut1?' ›':'')+'</b></span>'}).join('')+Q.map(function(q){var x0=X(q.s),w=Math.max(X(q.e)-x0,1.4);return '<button type="button" class="gs54'+(q.done?' dn':'')+'" data-slot="'+q.id+'" style="left:'+x0.toFixed(2)+'%;width:'+w.toFixed(2)+'%;top:'+(4+nr*RH+q.r*QH)+'px;--pc:'+lcol(l)+'" title="'+q.tip+'"><span>'+q.txt+'</span></button>'}).join('')+'</div></div>'}).join('');
  var ax='<div class="ax"><div></div><div>'+wk.map(function(t){var d=new Date(t+'T00:00:00');return '<span style="left:'+X(d).toFixed(2)+'%">'+md(t)+(t.slice(8)<='07'?'<b class="mo48">'+(+t.slice(5,7))+'월</b>':'')+'</span>'}).join('')+'</div></div>';
- return '<div class="tlnav48"><button type="button" data-tl="-14" aria-label="2주 전">‹</button><button type="button" data-tl="0"'+(a===tlDef()?' disabled':'')+'>이번 주</button><button type="button" data-tl="14" aria-label="2주 뒤">›</button><span class="rg48">'+md(a)+'('+wdOf(a)+') – '+md(b)+'('+wdOf(b)+') · 6주</span>'+(out>0?'<span class="muted sm">이 기간 밖 행사 '+out+'개</span>':'')+'<span class="lg48"><i class="k excl"></i>단독전·최저가<i class="k big"></i>플랫폼 대형<i class="k gen"></i>일반 기획전<i class="k sub"></i>특가 구간<i class="k run"></i>진행 중</span></div>'
+ return '<div class="tlnav48"><button type="button" data-tl="-14" aria-label="2주 전">‹</button><button type="button" data-tl="0"'+(a===tlDef()?' disabled':'')+'>이번 주</button><button type="button" data-tl="14" aria-label="2주 뒤">›</button><span class="rg48">'+md(a)+'('+wdOf(a)+') – '+md(b)+'('+wdOf(b)+') · 6주</span>'+(out>0?'<span class="muted sm">이 기간 밖 행사 '+out+'개</span>':'')+'<span class="lg48"><i class="k excl"></i>단독전·최저가<i class="k big"></i>플랫폼 대형<i class="k gen"></i>일반 기획전<i class="k sub"></i>특가 구간'+(SLT.length?'<i class="k slt"></i>상품 구좌 특가':'')+'<i class="k run"></i>진행 중</span></div>'
   +(lanes.length?'<div class="gantt g16 g48">'+body+ax+'</div>':'<div class="pempty" style="margin-top:8px"><b>이 기간에 보이는 행사 없음</b>‹ › 로 기간을 옮기거나 위 필터를 바꿔봐.</div>')};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-tl]');if(!b)return;var v=+b.dataset.tl;TLA=v?addD(TLA||tlDef(),v):tlDef();var c=$('#tl48');if(c){var g=c.querySelector('.tlw48');if(g)g.innerHTML=pfWith(gantt)}});
 // 필터 접기
@@ -3044,6 +3045,7 @@ var _pdb52=pdrBody;pdrBody=function(p){var x=PBX.px,h;if(!x)return _pdb52(p);
  else h=_pdb52(p);
  var i=h.indexOf('</div>',h.indexOf('<div class="ptabs">'));h=h.slice(0,i)+'<button data-ptab="log" class="'+(PTAB==='log'?'on':'')+'">수정 기록</button>'+h.slice(i);
  if(PTAB==='sale'&&p.sale){var a=h.indexOf('<table class="stbl sale'),b=h.indexOf('</table>',a);if(a>=0)h=h.slice(0,a)+x.saleTable(p,(PRES||{})[p.id],saleQty)+h.slice(b+8).replace(/^<div class="sm muted" style="margin-top:6px">최종가 = [^<]*<\/div>/,'');h=h.replace('<div class="psec2">','<div class="psec2">'+x.saleTop(p))}
+ if(PTAB==='sum'&&PBX.slots){var k=h.indexOf('<div class="psec2">');if(k>=0)h=h.slice(0,k+19)+PBX.slots.over(p)+h.slice(k+19)}
  return h};
 function pfShow(p){if(PF.ty.length&&PF.ty.indexOf(ptyp(p))<0)PF.ty.push(ptyp(p));if(PF.br.length&&PF.br.indexOf(p.br)<0)PF.br.push(p.br);if(PF.ch.length&&PF.ch.indexOf(p.ch)<0)PF.ch.push(p.ch);if(PF.st.length&&PF.st.indexOf(pstat(p))<0)PF.st=[];pfSave()}
 
@@ -3544,7 +3546,8 @@ window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collectio
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
-<script src="promo_fs.js?v=1216a" defer></script>
+<script src="promo_fs.js?v=1216b" defer></script>
+<script src="slots_fs.js?v=1216b" defer></script>
 <style id="v51nav">
 /* 12/15 국주·팀 피드백: 아이콘·배지·별 정렬 — 별 위치가 배지 있을 때/없을 때 달랐고(absolute vs static), N 배지 뒤 별은 N 위에 겹쳤음 → 이름 칸이 남는 폭을 다 쓰고 배지·별은 오른쪽에 고정 폭으로 */
 .mi>span:first-of-type{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

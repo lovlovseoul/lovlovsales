@@ -81,9 +81,9 @@ function merged() {
   return L;
 }
 function apply() {
-  const L = merged(), full = J(L) + S.err + can() + staff() + S.ready + !!(F && F.ST.ready), lite = J(L.map(p => [p.id, p.br, p.ch, p.t, p.typ, p.a, p.ta, p.b, p.tb, p.goal, p.main, p.sub, p.tbd, (p.items || []).length]));
+  const L = merged(), full = J(L) + S.err + can() + staff() + S.ready + !!(F && F.ST.ready) + (X.slots ? X.slots.sig() : ''), lite = J(L.map(p => [p.id, p.br, p.ch, p.t, p.typ, p.a, p.ta, p.b, p.tb, p.goal, p.main, p.sub, p.tbd, (p.items || []).length]));
   const ch1 = full !== S.sig, ch2 = lite !== S.sig2; S.sig = full; S.sig2 = lite;
-  X.PROMO = L; X.live = S.ready && !S.err;
+  X.PROMO = X.ALLP = L; X.live = S.ready && !S.err;
   if (!ch1) return;
   const id = X.cur && X.cur.id;
   if (id === 'promo' || ((id === 'home' || id === 'calendar') && ch2)) redraw();
@@ -106,12 +106,12 @@ function pushFrames() { $$('#frames iframe').forEach(f => { try { if (f.contentW
 // ---------- 저장 (동시에 고쳐도 안 덮어쓰게 트랜잭션)
 class Conf extends Error {}
 const clean = o => JSON.parse(J(o));
-async function save(id, mut) {
+async function save(id, mut, K) {                        // K = {n: 정리 함수, x: 덧붙일 칸} — 특가처럼 행사가 아닌 문서
   const { fs, db } = F, u = me(), by = { uid: u.uid, name: F.nameOf(u), email: F.myEmail() }, ref = fs.doc(db, 'promos', id);
   await fs.runTransaction(db, async t => {
-    const sn = await t.get(ref), old = sn.exists() ? sn.data() : null, cur = old ? nDoc(old) : (BDOC[id] ? nDoc(BDOC[id]) : null);
-    const r = mut(cur), next = clean(nDoc(r.next));
-    const out = { ...next, upd: by, updatedAt: fs.serverTimestamp() };
+    const sn = await t.get(ref), old = sn.exists() ? sn.data() : null, fx = K ? K.n : nDoc, cur = old ? fx(old) : (BDOC[id] ? nDoc(BDOC[id]) : null);
+    const r = mut(cur), next = clean(fx(r.next));
+    const out = { ...(K ? K.x : {}), ...next, upd: by, updatedAt: fs.serverTimestamp() };
     out.crt = old && old.crt || (BDOC[id] ? { name: '기존 일정', email: '' } : { name: by.name, email: by.email });
     out.createdAt = old && old.createdAt || fs.serverTimestamp();
     t.set(ref, out);
@@ -348,16 +348,16 @@ async function logHTML(id) {
 }
 async function restore(id, lid, btn) {
   if (!btn.dataset.ok) { btn.dataset.ok = 1; btn.textContent = '한 번 더 누르면 되돌려요'; return; } btn.disabled = true; const { fs, db } = F;
-  try { const s = await fs.getDoc(fs.doc(db, 'promos', id, 'log', lid)), v = s.data(), n = nDoc(JSON.parse(v.snap)); await save(id, () => ({ next: { ...n, del: false }, lines: [when(tms(v.at)) + ' ' + (v.by && v.by.name || '') + ' 저장본으로 되돌림'] })); toast('되돌렸어요'); drawLog(id); } catch (e) { toast(errTxt(e)); btn.disabled = false; }
+  try { const s = await fs.getDoc(fs.doc(db, 'promos', id, 'log', lid)), v = s.data(), K = X.slots && X.slots.K(id), n = (K ? K.n : nDoc)(JSON.parse(v.snap)); await save(id, () => ({ next: { ...n, del: false }, lines: [when(tms(v.at)) + ' ' + (v.by && v.by.name || '') + ' 저장본으로 되돌림'] }), K); toast('되돌렸어요'); drawLog(id, btn.closest('[data-logid]')); } catch (e) { toast(errTxt(e)); btn.disabled = false; }
 }
-async function drawLog(id) { const b = $('#log52'); if (!b) return; try { const h = await logHTML(id); const c = $('#log52'); if (c && c.dataset.id === id) c.innerHTML = h; } catch (e) { b.innerHTML = '<div class="pempty"><b>기록을 못 불러왔어요</b>' + E(e.code || e.message) + '</div>'; } }
+async function drawLog(id, el) { const b = el || $('#log52'); if (!b) return; try { const h = await logHTML(id); if (b.isConnected && b.dataset.logid === id) b.innerHTML = h; } catch (e) { b.innerHTML = '<div class="pempty"><b>기록을 못 불러왔어요</b>' + E(e.code || e.message) + '</div>'; } }
 
 // ---------- 행사 서랍에 끼우기 (index.html v52 연결부가 부름)
 X.px = {
   saleTable, finOf,
   head(p) { return can() ? '<div class="hb52"><button type="button" class="btn" data-ev52="' + p.id + '">행사 수정</button><button type="button" class="btn" data-up52="' + p.id + '">세일리스트 올리기</button></div>' : ''; },
   foot(p) { return '<div class="pfoot">' + (p.upd ? '마지막 수정 <b>' + stamp(p.upd) + '</b> · <button type="button" class="lk52" data-ptab="log">수정 기록 보기</button>' : '화면에서 고친 적 없는 행사 (처음 옮겨 둔 일정 그대로)') + (can() ? '' : staff() ? ' · 수정은 MD팀만 할 수 있어요' : ' · 수정하려면 회사 계정으로 로그인') + '</div>'; },
-  log(p) { setTimeout(() => drawLog(p.id), 0); return '<div id="log52" data-id="' + p.id + '"><div class="sm muted">불러오는 중…</div></div>'; },
+  log(p) { setTimeout(() => drawLog(p.id), 0); return '<div id="log52" data-logid="' + p.id + '"><div class="sm muted">불러오는 중…</div></div>'; },
   saleTop(p) { const s = p.sale; return (s && s.up ? '<div class="sm" style="margin-bottom:8px"><b>' + stamp(s.up) + '</b> 엑셀로 올림</div>' : '') + (can() && s ? '<div class="hb52" style="margin:0 0 12px"><button type="button" class="btn" data-ar52="' + p.id + '">+ 상품 한 줄 추가</button></div>' : ''); },
   saleNone(p) { return can() ? '<b>이 행사 세일리스트가 아직 없어요</b>엑셀을 올리거나 한 줄씩 넣어 주세요.<div class="hb52" style="justify-content:center;margin-top:12px"><button type="button" class="btn pri" data-up52="' + p.id + '">엑셀 올리기</button><button type="button" class="btn" data-ar52="' + p.id + '">한 줄씩 넣기</button></div>' : '<b>이 행사 세일리스트가 아직 없어요</b>MD팀이 올리면 여기에 보여요.'; }
 };
@@ -367,9 +367,9 @@ function bar() {
   if (!F) return ''; const st = F.ST; if (!st.ready || (staff() && !S.ready)) return '<div class="bar52">불러오는 중…</div>';
   if (!staff()) return '<div class="bar52"><span>' + (st.user ? '회사 계정(@pillowbook.kr)이 아니에요. ' : '') + '회사 계정으로 로그인해야 MD팀이 새로 올리고 고친 행사까지 보여요.</span><button type="button" class="btn" data-login50>로그인</button></div>';
   if (S.err) return '<div class="bar52 no">행사 저장소를 못 열었어요 (' + E(S.err) + ')' + (/permission/.test(S.err) ? ' — Firestore 규칙(v52)을 아직 게시 안 한 상태예요. 지금은 처음 옮겨 둔 일정만 보여요.' : '') + '</div>';
-  const L = Object.keys(S.docs).map(id => ({ id, d: S.docs[id], u: S.raw[id] })).sort((a, b) => b.u.t - a.u.t), l = L[0];
-  return '<div class="bar52' + (S.open ? ' op52' : '') + '"><div class="bt52"><span>' + (l ? '최근 수정 <b>' + E(l.d.ch + ' ' + l.d.t) + '</b>' + (l.d.del ? ' (지움)' : '') + ' · ' + stamp(l.u) : '아직 화면에서 고친 행사가 없어요.') + (can() ? '' : ' · <span class="muted">추가·수정은 MD팀만' + (mdOrg() ? '' : ' — MD팀인데 버튼이 없으면 관리자에게 팀 지정을 부탁해 주세요(휴가 › 구성원·결재선)') + '</span>') + '</span>' + (L.length ? '<button type="button" class="lk52" data-rc52>' + (S.open ? '접기' : '최근 수정 ' + Math.min(L.length, 12) + '개 보기') + '</button>' : '') + (F.isAdminMe() ? '<button type="button" class="lk52" data-ex52 title="판매 업데이트 때 Claude에게 주면 행사 결과까지 자동 계산돼요">행사 파일 받기</button>' : '') + '</div>'
-    + (S.open ? '<div class="rl52">' + L.slice(0, 12).map(x => '<div><button type="button" class="lk52" ' + (x.d.del ? 'disabled' : 'data-promo="' + x.id + '"') + '>' + E((x.d.br === '레세터' ? '레세터 · ' : '') + x.d.ch + ' ' + x.d.t) + '</button><span>' + stamp(x.u) + '</span>' + (x.d.del ? '<em>지움</em>' + (can() ? '<button type="button" class="lk52" data-un52="' + x.id + '">되살리기</button>' : '') : '') + '</div>').join('') + '</div>' : '') + '</div>';
+  const L = Object.keys(S.docs).map(id => ({ id, d: S.docs[id], u: S.raw[id] })).concat(X.slots ? X.slots.recent() : []).sort((a, b) => b.u.t - a.u.t), l = L[0];
+  return '<div class="bar52' + (S.open ? ' op52' : '') + '"><div class="bt52"><span>' + (l ? '최근 수정 <b>' + E(l.d.ch + ' ' + l.d.t) + '</b>' + (l.d.del ? ' (지움)' : '') + ' · ' + stamp(l.u) : '아직 화면에서 고친 게 없어요.') + (can() ? '' : ' · <span class="muted">추가·수정은 MD팀만' + (mdOrg() ? '' : ' — MD팀인데 버튼이 없으면 관리자에게 팀 지정을 부탁해 주세요(휴가 › 구성원·결재선)') + '</span>') + '</span>' + (L.length ? '<button type="button" class="lk52" data-rc52>' + (S.open ? '접기' : '최근 수정 ' + Math.min(L.length, 12) + '개 보기') + '</button>' : '') + (F.isAdminMe() ? '<button type="button" class="lk52" data-ex52 title="판매 업데이트 때 Claude에게 주면 행사 결과까지 자동 계산돼요">행사 파일 받기</button>' : '') + '</div>'
+    + (S.open ? '<div class="rl52">' + L.slice(0, 12).map(x => '<div><button type="button" class="lk52" ' + (x.d.del ? 'disabled' : (x.slot ? 'data-slot="' : 'data-promo="') + x.id + '"') + '>' + E((x.d.br === '레세터' ? '레세터 · ' : '') + x.d.ch + ' ' + x.d.t) + '</button><span>' + stamp(x.u) + '</span>' + (x.d.del ? '<em>지움</em>' + (can() ? '<button type="button" class="lk52" data-un52="' + x.id + '">되살리기</button>' : '') : '') + '</div>').join('') + '</div>' : '') + '</div>';
 }
 const r0 = X.R.promo; X.R.promo = function () { let h = r0.apply(this, arguments); if (can()) h = h.replace('<a class="btn" href="#calendar">', '<button type="button" class="btn pri" data-new52>' + X.ic('plus') + '행사 추가</button><a class="btn" href="#calendar">'); return h.replace('<div class="c pf47', bar() + '<div class="c pf47'); }; X.R.promo_c = X.R.promo;
 const a0 = X.A.promo; X.A.promo = function () { a0.apply(this, arguments); X.PROMO.forEach(p => { if (!p.upd) return; const td = $('tr.prow[data-promo="' + p.id + '"] td:nth-child(2)'); if (td && !td.querySelector('.up52')) td.insertAdjacentHTML('beforeend', '<div class="up52">수정 ' + stamp(p.upd) + '</div>'); }); }; X.A.promo_c = X.A.promo;
@@ -377,9 +377,9 @@ const a0 = X.A.promo; X.A.promo = function () { a0.apply(this, arguments); X.PRO
 document.addEventListener('click', e => {
   const t = s => e.target.closest(s); let b;
   if (t('[data-new52]')) return formEvent(null); if ((b = t('[data-ev52]'))) return formEvent(b.dataset.ev52); if ((b = t('[data-up52]'))) return formSale(b.dataset.up52); if ((b = t('[data-ar52]'))) return formRow(b.dataset.ar52, null);
-  if ((b = t('[data-er52]'))) return formRow($('#pdr').dataset.pid, +b.dataset.er52); if ((b = t('[data-bk52]'))) return restore($('#log52').dataset.id, b.dataset.bk52, b);
+  if ((b = t('[data-er52]'))) return formRow($('#pdr').dataset.pid, +b.dataset.er52); if ((b = t('[data-bk52]'))) return restore(b.closest('[data-logid]').dataset.logid, b.dataset.bk52, b);
   if (t('[data-rc52]')) { S.open = !S.open; const o = $('.bar52'); if (o) o.outerHTML = bar(); return; }
-  if ((b = t('[data-un52]'))) { b.disabled = true; save(b.dataset.un52, cur => ({ next: { ...cur, del: false }, lines: ['지운 행사 되살림'] })).then(() => toast('되살렸어요')).catch(x => { toast(errTxt(x)); b.disabled = false; }); return; }
+  if ((b = t('[data-un52]'))) { b.disabled = true; save(b.dataset.un52, cur => ({ next: { ...cur, del: false }, lines: ['지운 것 되살림'] }), X.slots && X.slots.K(b.dataset.un52)).then(() => toast('되살렸어요')).catch(x => { toast(errTxt(x)); b.disabled = false; }); return; }
   if (t('[data-ex52]')) { const d = new Date(), P = X.PROMO.map(p => { const { upd, ...o } = p; return o; }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([J({ src: '그룹웨어 프로모션 캘린더에서 받음 ' + when(+d), P }, null, 1)], { type: 'application/json' })); a.download = 'promo_' + z2(d.getMonth() + 1) + z2(d.getDate()) + '_' + z2(d.getHours()) + z2(d.getMinutes()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 });
 
@@ -413,6 +413,7 @@ html.dark .acct50{background:rgba(255,255,255,.05);border-color:rgba(255,255,255
 @media(prefers-reduced-motion:reduce){#toast52{transition:none}}
 `; document.head.appendChild(css);
 
+X.pfs = { F, S, $, $$, E, J, tx, num, DAY, DT, put, can, staff, when, stamp, tms, me, save, errTxt, Conf, match, names, dlist, dr_, opts, toast, readFile, cellN, str, hk, off, finOf, won, drawLog, apply, BRS, CHS, ID, xl };
 window.addEventListener('pb-auth', listen); window.addEventListener('pb-org', apply);
 if (F) { if (F.ST.ready) listen(); else apply(); }
 if (X.cur && X.cur.id === 'promo') redraw();
