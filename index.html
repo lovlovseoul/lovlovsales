@@ -2645,7 +2645,7 @@ var _ibR36=ibRender;ibRender=function(){_ibR36.apply(this,arguments);try{
 NORO.push(['스노우퍼 블루종','','지퍼 불량 반복(LIGHT BEIGE) — 지금 재고 판매 후 판매중단, 또는 원웨이 지퍼로 바꿔 재생산','국주 12/8']);
 // 상품 MD 메모 (pmemo.json, 반품 페이지와 같은 파일) — 상품 서랍 맨 위에 표시 (12/8)
 var PMEMO={};fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PMEMO=j||{}}).catch(function(){});
-function pmemoOf(n){var k=nz(n),o=[];Object.keys(PMEMO).forEach(function(x){if(nz(x)===k)o=o.concat(PMEMO[x])});return o}
+function pmemoOf(n){var k=nz(n),o=[];Object.keys(PMEMO).forEach(function(x){if(nz(x)===k)o=o.concat(PMEMO[x])});try{if(window.PBN)o=PBN.memoOf(n).concat(o)}catch(e){}return o}
 function pm37Put(name){var L=pmemoOf(name);var dr=document.getElementById('prdr');if(!L.length||!dr)return;var hd=dr.querySelector('.hd');if(!hd||dr.querySelector('.pm37')||dr.querySelector('.ro28.off'))return;
  var el=document.createElement('div');el.className='pm37';el.innerHTML=L.map(function(m){return '<div class="pm37i '+(m.k||'info')+'"><b>'+esc20(m.k==='stop'?'MD 결정':m.k==='warn'?'MD 메모':'메모')+'</b><span>'+esc20(m.t)+'</span><em>'+esc20(m.s||'')+'</em></div>'}).join('');
  hd.insertAdjacentElement('afterend',el)}
@@ -3542,12 +3542,13 @@ function wire() {
   homeNews(); setTimeout(homeNews, 1500);
   return true;
 }
-window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collection, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction } };
+window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collection, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction, setDoc, updateDoc, deleteDoc } };
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
-<script src="promo_fs.js?v=1216b" defer></script>
+<script src="promo_fs.js?v=1217a" defer></script>
 <script src="slots_fs.js?v=1216b" defer></script>
+<script src="notes_fs.js?v=1217a" defer></script>
 <style id="v51nav">
 /* 12/15 국주·팀 피드백: 아이콘·배지·별 정렬 — 별 위치가 배지 있을 때/없을 때 달랐고(absolute vs static), N 배지 뒤 별은 N 위에 겹쳤음 → 이름 칸이 남는 폭을 다 쓰고 배지·별은 오른쪽에 고정 폭으로 */
 .mi>span:first-of-type{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

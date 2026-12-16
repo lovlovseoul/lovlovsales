@@ -698,7 +698,9 @@ function card(){var v=document.getElementById('views');if(!v||!Object.keys(PM).l
   var c=document.createElement('div');c.className='card pm-card';c.innerHTML='<h3>상품 MD 메모</h3><div class="cs">반품 볼 때 같이 알아야 할 결정·배경 — 그룹웨어 상품 서랍에도 같은 내용</div>'+rows.join('');
   var f=v.querySelector('.card');if(f&&f.nextSibling)v.insertBefore(c,f.nextSibling);else v.appendChild(c)}
 if(typeof render==='function'){var _rd=render;render=function(){var r=_rd.apply(this,arguments);try{card()}catch(e){}return r}}
-fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PM=j||{};if(Object.keys(PM).length&&typeof render==='function')try{render()}catch(e){}}).catch(function(){})})();
+fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).then(function(j){PM=j||{};if(Object.keys(PM).length&&typeof render==='function')try{render()}catch(e){}
+ var P0=PM,sg='{}';window.pbNotes=function(N){if(!N||window._nb)return;window._nb=1;N.on(function(){var o=N.obj('레세터'),g=JSON.stringify(o);if(g===sg)return;sg=g;var m={};[o,P0].forEach(function(q){Object.keys(q).forEach(function(k){m[k]=(m[k]||[]).concat(q[k])})});PM=m;if(typeof render==='function')render()})};try{if(parent!==window)window.pbNotes(parent.PBN)}catch(e){}
+}).catch(function(){})})();
 </script><script id="rstock-js">
 (function(){
 var BR=/lessetter/.test(location.pathname)||document.title.indexOf('레세터')>=0?'레세터':'로브로브';

@@ -51,6 +51,15 @@ function toPromo(id, d, meta) {                        // 화면(PROMO) 형태
   return p;
 }
 const BASE = X.PROMO.slice(), BDOC = {}; BASE.forEach(p => { BDOC[p.id] = nDoc(p); });
+// 파일(index.html PROMO)이 나중에 바뀌면: 화면에서 고친 칸은 화면 값, 안 고친 칸은 새 파일 값 (12/17 — 29CM 클리어런스가 시험 저장본에 가려졌던 것)
+// 문서의 bs = 그 문서를 저장할 때의 파일 값. bs 가 생기기 전 문서는 OLD(12/16 파일 값)로 비교
+const OLD = {"29cl": {"id": "29cl", "br": "로브로브", "ch": "29CM", "t": "단독전 (클리어런스)", "a": "2026-12-21", "ta": "10:00", "b": "2026-12-28", "tb": "10:00", "tbd": 1, "main": "클리어런스 제품 + 미정", "note": "전사 기획전 '클리어런스'", "typ": "excl"}, "29day_2612": {"id": "29day_2612", "br": "로브로브", "ch": "29CM", "t": "이구데이 (12월)", "a": "2026-12-27", "ta": "10:00", "b": "2026-12-31", "tb": "23:59", "sub": [["2026-12-27T10:00", "2026-12-28T23:59", "티징"], ["2026-12-29T00:00", "2026-12-31T23:59", "본편"]], "goal": 13000000, "main": "플러쉬 퍼 하프 코트 · 퍼 라인 엠에이원 자켓 3색 · 스너그 하이넥 퍼 자켓 · 샤기 리버시블 스트링 무스탕 · 밀키 블룸 퍼 자켓 · (캡슐 신상) 보헤미안 리버시블 무스탕", "note": "29CM 매달 정기 행사(12월분, 12/16 신청 완료) · 최저가 조건 아님(29CM 단독전 아님) — 타 플랫폼 최저가를 피해서, 최저가여도 괜찮은 상품만 A안과 같게 제출 · 목표 5일(티징 포함) 1,300만 = 티징 일 200만 · 본편 일 300만 · 주요 노출 지면 없음 · 마케팅: 쇼만마 메타 광고 · 자사 인스타그램", "rules": ["전 상품 참여 신청", "장바구니 쿠폰 30% (29CM 40% 부담)", "할인 기준 = A안(W컨셉)과 동일 · 지그재그 단독·더컨 단독 상품 제외", "캡슐 발매 신상 23개는 W컨셉 캡슐 기획전 할인율과 동일", "메인 최종가(쿠폰 후): 플러쉬 48% 106,603 · MA-1 47% 89,047 · 스너그 47% 131,446 · 샤기 46% 128,526 · 밀키 블룸 45% 112,756 · 보헤미안 36% 197,127"], "items": ["플러쉬 퍼 하프 코트", "퍼 라인 엠에이원 자켓", "스너그 하이넥 퍼 자켓", "샤기 리버시블 스트링 무스탕", "밀키 블룸 퍼 자켓", "보헤미안 리버시블 무스탕"], "typ": "gen"}};
+function reb(id, d, bs) {
+  const nb = BDOC[id]; let ob = null; if (!nb) return d; try { ob = bs ? nDoc(JSON.parse(bs)) : OLD[id] ? nDoc(OLD[id]) : null; } catch (e) {} if (!ob || J(ob) === J(nb)) return d;
+  const o = { ...d }, dn = !bs && d.note.replace(/\s*ㅎㅇ$/, '') === ob.note ? ob.note : d.note;                   // 12/16 저장 시험 글은 고친 걸로 안 침
+  [['br'], ['ch'], ['t'], ['typ'], ['a', 'ta', 'b', 'tb'], ['tbd'], ['goal'], ['main', 'items'], ['note'], ['rules'], ['sub'], ['sale']].forEach(g => { if (g.every(k => J(k === 'note' ? dn : d[k]) === J(ob[k]))) g.forEach(k => { o[k] = nb[k]; }); });
+  return o;
+}
 const ID = /^[\w-]{1,60}$/;
 
 // ---------- 권한 · 시각
@@ -71,7 +80,7 @@ function listen() {
   const { fs, db } = F;
   unP = fs.onSnapshot(fs.query(fs.collection(db, 'promos'), fs.orderBy('b', 'desc'), fs.limit(300)), s => {
     const m = {}, raw = {};
-    s.docs.forEach(d => { if (!ID.test(d.id)) return; const v = d.data(), n = nDoc(v); if (!n.a || !n.b || !n.ch || !n.t) return; m[d.id] = n; raw[d.id] = { n: tx(v.upd && v.upd.name || '?', 40), t: tms(v.updatedAt) }; });
+    s.docs.forEach(d => { if (!ID.test(d.id)) return; const v = d.data(), n = reb(d.id, nDoc(v), v.bs); if (!n.a || !n.b || !n.ch || !n.t) return; m[d.id] = n; raw[d.id] = { n: tx(v.upd && v.upd.name || '?', 40), t: tms(v.updatedAt) }; });
     S.docs = m; S.raw = raw; S.ready = true; S.err = ''; apply();
   }, e => { S.err = e.code || e.message; S.ready = true; apply(); });
 }
@@ -109,11 +118,11 @@ const clean = o => JSON.parse(J(o));
 async function save(id, mut, K) {                        // K = {n: 정리 함수, x: 덧붙일 칸} — 특가처럼 행사가 아닌 문서
   const { fs, db } = F, u = me(), by = { uid: u.uid, name: F.nameOf(u), email: F.myEmail() }, ref = fs.doc(db, 'promos', id);
   await fs.runTransaction(db, async t => {
-    const sn = await t.get(ref), old = sn.exists() ? sn.data() : null, fx = K ? K.n : nDoc, cur = old ? fx(old) : (BDOC[id] ? nDoc(BDOC[id]) : null);
+    const sn = await t.get(ref), old = sn.exists() ? sn.data() : null, fx = K ? K.n : nDoc, cur = old ? (K ? fx(old) : reb(id, fx(old), old.bs)) : (BDOC[id] ? nDoc(BDOC[id]) : null);
     const r = mut(cur), next = clean(fx(r.next));
     const out = { ...(K ? K.x : {}), ...next, upd: by, updatedAt: fs.serverTimestamp() };
     out.crt = old && old.crt || (BDOC[id] ? { name: '기존 일정', email: '' } : { name: by.name, email: by.email });
-    out.createdAt = old && old.createdAt || fs.serverTimestamp();
+    out.createdAt = old && old.createdAt || fs.serverTimestamp(); if (!K && BDOC[id]) out.bs = J(BDOC[id]);
     t.set(ref, out);
     t.set(fs.doc(fs.collection(ref, 'log')), { at: fs.serverTimestamp(), by, txt: r.lines.slice(0, 40), snap: J(next) });
   });
