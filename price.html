@@ -344,6 +344,10 @@ function rtx(r){return r==null?'':r>0?'정가 −'+r+'%':r<0?'정가 +'+(-r)+'%'
 function xo(v){return v&&v.length>4&&v[4]}
 function exOf(p,ch){var me=p.c[ch];if(!me||xo(me)||(p.so||[]).indexOf(ch)>=0)return null;var m=fin(me),b=null;Object.keys(p.c).forEach(function(c){if(c===ch||xo(p.c[c])||(p.so||[]).indexOf(c)>=0)return;var v=fin(p.c[c]);if(b==null||v<b[1])b=[c,v]});return b&&b[1]<=m?{d:m-b[1],bc:b[0],bp:b[1]}:null}
 function exCnt(ch){var n=0,eq=0;D.P.forEach(function(p){var x=exOf(p,ch);if(x){n++;if(!x.d)eq++}});return [n,eq]}
+// 단독전 배너·열 표시 = 그룹웨어 프로모션 캘린더에서 고친 행사 (로그인했을 때, v52)
+window.pbPromos=function(L){if(!D)return;exFrom(L);render()};
+function exFrom(L){var n=new Date(),w=new Date(n.getTime()+7*864e5),t=function(d,h,z){return new Date(d+'T'+(h||z)+':00')},X=L.filter(function(p){return (p.br||'로브로브')==='로브로브'&&(p.typ||(p.k==='big'?'big':'excl'))==='excl'&&t(p.b,p.tb,'23:59')>=n&&CHS.indexOf(p.ch)>=0}),f=function(p){return {ch:p.ch,a:p.a,b:p.b,nm:p.t,id:p.id}};
+ D.run=X.filter(function(p){return t(p.a,p.ta,'00:00')<=n}).map(f);D.soon=X.filter(function(p){var s=t(p.a,p.ta,'00:00');return s>n&&s<=w}).map(f)}
 function banners(){var h='';(D.run||[]).forEach(function(e){var k=exCnt(e.ch);h+='<div class="exb"><span class="tg">진행 중</span>'+dot(e.ch)+'<b>'+esc(e.ch)+' '+esc(e.nm||'단독전')+'</b><span>'+md(e.a)+'~'+md(e.b)+'</span><span>· '+esc(e.ch)+'보다 싸거나 같은 곳 있는 상품 <b>'+k[0]+'개</b>'+(k[1]?' (같은 가격 '+k[1]+')':'')+'</span><button data-ex="'+esc(e.ch)+'"'+(F.ex===e.ch?' class="on"':'')+'>'+(F.ex===e.ch?'전체 보기':'이것만 보기')+'</button></div>'});
  (D.soon||[]).forEach(function(e){var k=exCnt(e.ch);h+='<div class="exb soon"><span class="tg">곧 시작</span>'+dot(e.ch)+'<b>'+esc(e.ch)+' '+esc(e.nm||'단독전')+'</b><span>'+md(e.a)+'~'+md(e.b)+'</span><span>· 지금 가격 그대로면 '+esc(e.ch)+'보다 싸거나 같은 곳 있는 상품 <b>'+k[0]+'개</b></span><button data-ex="'+esc(e.ch)+'"'+(F.ex===e.ch?' class="on"':'')+'>'+(F.ex===e.ch?'전체 보기':'미리 보기')+'</button></div>'});
  $('#exw').innerHTML=h}
@@ -393,7 +397,7 @@ document.addEventListener('click',function(e){var t;
  if((t=e.target.closest('tr.pr'))){var n=t.dataset.p;OPEN[n]=!OPEN[n];rows()}});
 document.addEventListener('change',function(e){if(e.target.id==='srt'){F.sort=e.target.value;rows()}});
 $('#q').addEventListener('input',function(){F.q=this.value;rows()});
-Promise.all([fetch('price.json?'+Date.now()).then(function(r){return r.json()}),fetch('price_hist.json?'+Date.now()).then(function(r){return r.json()}).catch(function(){return null})]).then(function(a){D=a[0];H=a[1];
+Promise.all([fetch('price.json?'+Date.now()).then(function(r){return r.json()}),fetch('price_hist.json?'+Date.now()).then(function(r){return r.json()}).catch(function(){return null})]).then(function(a){D=a[0];H=a[1];try{if(parent!==window&&parent.PBX&&parent.PBX.live)exFrom(parent.PBX.PROMO)}catch(e){}
  var ch=D.ch||{},bad=Object.keys(ch).filter(function(c){return ch[c].ok<ch[c].n});
  $('#fresh').innerHTML='<span>가격 '+md(D.asof)+' '+D.asof.slice(11,16)+' 기준</span><span>'+Object.keys(ch).map(function(c){return c+' '+ch[c].ok+'/'+ch[c].n}).join(' · ')+'</span>'+(bad.length?'<span style="color:#B42318">못 읽은 상품 있음: '+bad.join(', ')+'</span>':'');
  $('#basis').innerHTML='최종가 = 각 플랫폼 상품 페이지에 보이는 <b>쿠폰 적용가</b>(쿠폰 없으면 1차 할인가) · 할인율 = (정가 − 최종가) ÷ 정가 · 정가는 플랫폼 페이지에 표시된 정가 중 가장 높은 값(보통 우리 정가) · 카드·페이 즉시할인, 첫 구매 쿠폰, 적립금은 빼요 · 자사몰·SSF는 쿠폰가가 페이지에 안 나와 1차 할인가 · 퀸잇 쿠폰(컨템위크 등)은 네이버 가격비교에 안 잡히는 비노출 쿠폰이라 최종가는 1차 할인가로 두고 쿠폰가는 회색으로 참고만 · 1차 할인가 = 정가에서 상품 할인만 들어간 가격(쿠폰 전) · 플랫폼마다 상품명이 달라도 <b>상품 등록 현황의 상품번호로 연결</b>해서 이름 때문에 빈칸이 생기지 않아요 · — = 등록은 돼 있는데 가격을 못 읽음 · 같은 상품 컬러가 여러 개면 그 플랫폼에서 제일 싼 컬러(단, 등록 현황에 단독 태그가 붙고 다른 플랫폼에 없는 컬러는 따로 표시하고 비교에서 뺌) · 줄을 누르면 컬러별로 어느 플랫폼에 등록됐는지 ·  레세터는 무신사 한 곳이라 뺐어요 · 칸 위에 마우스를 올리면 1차 할인가→쿠폰가, 줄을 누르면 플랫폼별 상세와 페이지 링크';

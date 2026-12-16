@@ -1612,7 +1612,7 @@ R.promo=function(){var run=PROMO.filter(function(p){return pstat(p)==='run'}),w7
  +'<div class="c"><div class="ch"><h2>행사 목록</h2><span class="pill">11월 결산 보고서 12월 계획 기준</span></div><div class="tblw"><table class="ptbl"><tr><th>브랜드 · 채널</th><th>행사</th><th>기간</th><th>메인 상품</th><th class="r">목표</th><th class="r">실적 (자동)</th><th class="r">달성</th><th>상태</th></tr>'
  +rows.map(function(p){var st=pstat(p),sp=st==='run'?['진행 중','run']:st==='wait'?[dleft(p.a)===0?'오늘 '+(p.ta||'')+' 시작':'D-'+dleft(p.a),'wait']:['종료','ok'];
    return '<tr id="pr_'+p.id+'" data-promo="'+p.id+'" class="prow" title="누르면 오른쪽에 상세"><td><span class="chd"><i style="background:'+pcol(p)+'"></i>'+(p.br==='레세터'?'레세터 · ':'')+p.ch+'</span></td><td><b style="font-weight:500">'+p.t+'</b>'+(p.tbd?' <span class="tbd">TBD</span>':'')+(p.note?'<div class="sm muted" style="margin-top:2px">'+p.note+'</div>':'')+((p.sub||[]).length?'<div class="sm" style="margin-top:2px">'+p.sub.map(function(q){return q[2]+' '+md(q[0])+' '+q[0].slice(11)+'–'+md(q[1])+' '+q[1].slice(11)}).join(' · ')+'</div>':'')+'</td><td class="sm" style="white-space:nowrap">'+ptime(p)+'</td><td class="sm">'+(p.main||'<span class="muted">미정</span>')+'</td><td class="r">'+(p.goal?fm(p.goal):'<span class="muted">'+(p.tbd?'미정':'—')+'</span>')+'</td><td class="r" data-res="'+p.id+'"><span class="muted">'+(st==='wait'?'—':'…')+'</span></td><td class="r" data-ach="'+p.id+'"><span class="muted">—</span></td><td><span class="pill '+sp[1]+'">'+sp[0]+'</span></td></tr>'}).join('')
- +'</table></div><div class="sm muted" style="margin-top:12px;line-height:1.7">실적 = 판매 대시보드의 그 채널 일별 실결제 합(로브로브 행사는 로브로브 판매, 레세터 행사는 레세터 판매). 일 단위라 시작·종료 시각 앞뒤 몇 시간이 섞이고, 오전에 끝나는 행사는 마지막 날을 빼고 더해요. 판매 업데이트가 끝난 날까지만 반영.<br>할인율·쿠폰 분담·재고 준비 칸은 로그인·DB 연결 뒤 직접 입력하게 만들 예정 — 지금은 결산 보고서 계획을 그대로 옮긴 것.</div></div>'};
+ +'</table></div><div class="sm muted" style="margin-top:12px;line-height:1.7">실적 = 판매 대시보드의 그 채널 일별 실결제 합(로브로브 행사는 로브로브 판매, 레세터 행사는 레세터 판매). 일 단위라 시작·종료 시각 앞뒤 몇 시간이 섞이고, 오전에 끝나는 행사는 마지막 날을 빼고 더해요. 판매 업데이트가 끝난 날까지만 반영.<br>행사 추가·수정과 세일리스트 올리기는 MD팀 누구나 — 누가 언제 고쳤는지 같이 남아요.</div></div>'};
 A.promo=function(){LOAD.then(function(){PROMO.forEach(function(p){var r=pres(p),c=document.querySelector('[data-res="'+p.id+'"]'),a=document.querySelector('[data-ach="'+p.id+'"]');if(!c)return;
  if(!r){c.innerHTML='<span class="muted">'+(pstat(p)==='wait'?'—':'집계 전')+'</span>';return}
  c.innerHTML=won(r.amt)+(r.full?'':'<div class="sm muted">'+md(r.thru)+'까지</div>');
@@ -1789,9 +1789,9 @@ function pdrBody(p){var res=(PRES||{})[p.id],R=prepRows(p),S=p.sale,st=pstat(p),
  return h+'<div class="psec2">'+sec[PTAB]+'</div>'}
 function openPromo(id){var p=PROMO.filter(function(x){return x.id===id})[0];if(!p)return;var dr=$('#pdr');if(!dr){dr=document.createElement('aside');dr.id='pdr';dr.className='drawer pdr';dr.setAttribute('role','dialog');document.body.appendChild(dr)}
  var s=pstatTxt(p);dr.dataset.pid=id;if(dr._last!==id)PTAB='sum';dr._last=id;
- var draw=function(){dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><div style="display:flex;gap:6px;align-items:center"><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill" style="background:transparent;padding-left:0"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+pcol(p)+';margin-right:4px"></i>'+(p.br==='레세터'?'레세터 · ':'로브로브 · ')+p.ch+'</span>'+(p.tbd?'<span class="tbd">TBD</span>':'')+'</div><h2 class="pdt">'+p.t+'</h2><div class="sm muted">'+ptime(p)+'</div></div><div class="bd">'+pdrBody(p)+'<div class="pfoot">일정·목표·세일리스트는 결산 보고서·가격 정리 기준(promo_data). 바뀌면 알려줘 — 로그인 붙으면 여기서 직접 수정.</div></div>'};
+ var draw=function(){dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><div style="display:flex;gap:6px;align-items:center"><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill" style="background:transparent;padding-left:0"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+pcol(p)+';margin-right:4px"></i>'+(p.br==='레세터'?'레세터 · ':'로브로브 · ')+p.ch+'</span>'+(p.tbd?'<span class="tbd">TBD</span>':'')+'</div><h2 class="pdt">'+p.t+'</h2><div class="sm muted">'+ptime(p)+'</div>'+(PBX.px?PBX.px.head(p):'')+'</div><div class="bd">'+pdrBody(p)+pfoot52(p)+'</div>'};
  draw();requestAnimationFrame(function(){dr.classList.add('on')});
- dr.onclick=function(e){if(e.target.closest('.x')){dr.classList.remove('on');return}var t=e.target.closest('[data-ptab]');if(t){PTAB=t.dataset.ptab;var b=dr.querySelector('.bd');b.innerHTML=pdrBody(p)+'<div class="pfoot">일정·목표·세일리스트는 결산 보고서·가격 정리 기준(promo_data). 바뀌면 알려줘 — 로그인 붙으면 여기서 직접 수정.</div>';b.scrollTop=0;return}if(e.target.closest('[data-go]'))dr.classList.remove('on')};
+ dr.onclick=function(e){if(e.target.closest('.x')){dr.classList.remove('on');return}var t=e.target.closest('[data-ptab]');if(t){PTAB=t.dataset.ptab;var b=dr.querySelector('.bd');b.innerHTML=pdrBody(p)+pfoot52(p);b.scrollTop=0;return}if(e.target.closest('[data-go]'))dr.classList.remove('on')};
  Promise.all([LOAD,PRESP]).then(function(){if(dr.dataset.pid===id&&dr.classList.contains('on')){var b=dr.querySelector('.bd'),y=b.scrollTop;draw();dr.querySelector('.bd').scrollTop=y}})}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-promo]');if(t&&!e.target.closest('#pdr')){e.preventDefault();openPromo(t.dataset.promo)}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=$('#pdr');if(d)d.classList.remove('on')}});
@@ -1866,8 +1866,8 @@ Promise.all([LOAD,PRESP,RETP]).then(function(){NOTI16=buildNoti();setBadge()});
 
 // ---------- 프로모션 서랍: 실판매가 대조 + 같은 채널 지난 행사 비교
 var _pdb18=pdrBody;pdrBody=function(p){var h=_pdb18(p),res=(PRES||{})[p.id],S=p.sale;
- if(PTAB==='sale'&&S&&res){var chk=S.rows.map(function(r){var t=res.top.filter(function(x){return x[0]===r.n||x[0].indexOf(r.n)===0})[0];if(!t||!t[1])return null;var avg=t[2]/t[1],ref=r.base||r.reg,bad=avg>ref*1.03;return [r.n,avg,r.sp,r.base,bad]}).filter(Boolean);
-  if(chk.length)h=h.replace('<div class="rules">','<div class="pcheck"><b>실판매가 대조</b> <span class="sm muted">행사 기간 평균 실결제 단가 vs 세일리스트 — 일반세일가보다 3% 넘게 높으면 가격 설정 확인</span>'+chk.map(function(c){return '<div class="pc2'+(c[4]?' bad':'')+'"><span>'+c[0]+'</span><b>'+Math.round(c[1]).toLocaleString()+'</b><i>세일 '+(c[3]?c[3].toLocaleString():'—')+' · 특가 '+c[2].toLocaleString()+'</i>'+(c[4]?'<em>확인</em>':'')+'</div>'}).join('')+'</div><div class="rules">')}
+ if(PTAB==='sale'&&S&&res){var chk=S.rows.map(function(r){var t=res.top.filter(function(x){return x[0]===r.n||x[0].indexOf(r.n)===0})[0];if(!t||!t[1])return null;var avg=t[2]/t[1],v2=r.sp==null,ref=v2?finOf(r):(r.base||r.reg),bad=avg>ref*1.03;return [r.n,avg,v2?finOf(r):r.sp,r.base,bad,v2]}).filter(Boolean);
+  if(chk.length)h=h.replace('<div class="rules">','<div class="pcheck"><b>실판매가 대조</b> <span class="sm muted">행사 기간 평균 실결제 단가 vs 세일리스트 — 기준 가격보다 3% 넘게 높으면 가격 설정 확인</span>'+chk.map(function(c){return '<div class="pc2'+(c[4]?' bad':'')+'"><span>'+c[0]+'</span><b>'+Math.round(c[1]).toLocaleString()+'</b><i>세일 '+(c[3]?c[3].toLocaleString():'—')+' · '+(c[5]?'최종 ':'특가 ')+(c[2]!=null?Math.round(c[2]).toLocaleString():'—')+'</i>'+(c[4]?'<em>확인</em>':'')+'</div>'}).join('')+'</div><div class="rules">')}
  if(PTAB==='res'&&res){var prev=PROMO.filter(function(q){return q.id!==p.id&&q.br===p.br&&q.ch===p.ch&&(PRES||{})[q.id]});
   if(prev.length){var row=function(q){var r=PRES[q.id],n=r.days.length;return '<tr'+(q.id===p.id?' class="tot"':'')+'><td>'+q.t+'</td><td class="sm">'+md(q.a)+'–'+md(q.b)+'</td><td class="r">'+won(r.amt/(r.span||n))+'</td><td class="r">'+won(r.days[0][1])+'</td><td class="r">'+(r.lift?r.lift.toFixed(1)+'배':'—')+'</td><td class="r">'+won(r.amt)+'</td></tr>'};
    h+='<h4 class="ph4">같은 채널 다른 행사와 비교</h4><div class="tblw"><table class="stbl"><tr><th>행사</th><th>기간</th><th class="r">하루 평균</th><th class="r">첫날</th><th class="r">평소 대비</th><th class="r">합계</th></tr>'+[p].concat(prev).map(row).join('')+'</table></div>'}}
@@ -1903,11 +1903,11 @@ function psqApply(){var dr=$('#pdr');if(!dr||PTAB!=='sale')return;var p=PROMO.fi
   nEl.innerHTML=terms.map(function(t,i){return '<span class="psqt'+(cnt[i]?'':' no')+'">'+esc20(t)+' <b>'+cnt[i]+'</b></span>'}).join('')+(p.sale?' <span>이 행사 '+here+'개'+(oth.length?' · 다른 행사 '+oth.length+'개':'')+'</span>':'')+(miss.length?' <span class="no">'+miss.map(esc20).join(', ')+' — 세일리스트에 없음</span>':'')}
  else if(p.sale)nEl.innerHTML='';
  var R=$('#psr');if(!R)return;
- R.innerHTML=!oth.length?'':'<h4 class="ph4">'+(p.sale?'다른 행사 세일리스트에도 있어요':'다른 행사 세일리스트에서 찾은 상품')+'</h4><div class="tblw"><table class="stbl sale"><tr><th>행사</th><th>상품</th><th class="r">정상가</th><th class="r">일반 세일</th><th class="r">특가</th></tr>'
-  +oth.map(function(x){var r=x.r,S=x.S,e=enOf(r.n);return '<tr><td class="sm" data-l="행사"><a href="#" data-promo="'+x.p.id+'" class="psqp"><i style="background:'+pcol(x.p)+'"></i>'+esc20(pname(x.p))+'</a><div class="muted">'+md(x.p.a)+'–'+md(x.p.b)+'</div></td><td><b style="font-weight:500">'+esc20(r.n)+'</b>'+(e?'<div class="en20">'+esc20(e)+'</div>':'')+'<div class="sm muted">'+esc20(r.c)+'</div>'+((r.tag||[]).length?'<div class="tg">'+r.tag.map(function(t){return '<span class="'+(t==='재고 소진'?'cl':'')+'">'+esc20(t)+'</span>'}).join('')+'</div>':'')+'</td><td class="r" data-l="정상가"><s class="muted">'+pnum(r.reg)+'</s></td><td class="r" data-l="일반 세일">'+(r.base?pnum(r.base)+(r.bdc?' <span class="pc">'+r.bdc+'%</span>':''):'—')+'</td><td class="r" data-l="특가"><b style="font-weight:600">'+pnum(r.sp)+'</b> <span class="pc dn">'+r.sdc+'%</span></td></tr>'}).join('')+'</table></div>'}
+ R.innerHTML=!oth.length?'':'<h4 class="ph4">'+(p.sale?'다른 행사 세일리스트에도 있어요':'다른 행사 세일리스트에서 찾은 상품')+'</h4><div class="tblw"><table class="stbl sale"><tr><th>행사</th><th>상품</th><th class="r">정상가</th><th class="r">일반 세일</th><th class="r">특가·최종가</th></tr>'
+  +oth.map(function(x){var r=x.r,S=x.S,e=enOf(r.n);return '<tr><td class="sm" data-l="행사"><a href="#" data-promo="'+x.p.id+'" class="psqp"><i style="background:'+pcol(x.p)+'"></i>'+esc20(pname(x.p))+'</a><div class="muted">'+md(x.p.a)+'–'+md(x.p.b)+'</div></td><td><b style="font-weight:500">'+esc20(r.n)+'</b>'+(e?'<div class="en20">'+esc20(e)+'</div>':'')+'<div class="sm muted">'+esc20(r.c)+'</div>'+((r.tag||[]).length?'<div class="tg">'+r.tag.map(function(t){return '<span class="'+(t==='재고 소진'?'cl':'')+'">'+esc20(t)+'</span>'}).join('')+'</div>':'')+'</td><td class="r" data-l="정상가"><s class="muted">'+pnum(r.reg)+'</s></td><td class="r" data-l="일반 세일">'+(r.base?pnum(r.base)+(r.bdc?' <span class="pc">'+r.bdc+'%</span>':''):'—')+'</td><td class="r" data-l="특가">'+sp52(r)+'</td></tr>'}).join('')+'</table></div>'}
 var _pdb19=pdrBody;pdrBody=function(p){var h;
  if(PTAB==='sale'&&!p.sale){PTAB='sum';h=_pdb19(p);PTAB='sale';h=h.replace(/(<button data-ptab="[a-z]+" class=")on"/,'$1"').replace('<button data-ptab="sale" class="','<button data-ptab="sale" class="on');
-  h=h.slice(0,h.indexOf('<div class="psec2">'))+'<div class="psec2"><div class="pempty" style="padding:18px 10px 14px"><b>이 행사 세일리스트 아직 없음</b>세일리스트(엑셀·이미지) 주면 상품·할인율·최종가·특가 구간 넣을게.</div></div>'}
+  h=h.slice(0,h.indexOf('<div class="psec2">'))+'<div class="psec2"><div class="pempty" style="padding:18px 10px 14px">'+(PBX.px?PBX.px.saleNone(p):'<b>이 행사 세일리스트 아직 없음</b>')+'</div></div>'}
  else h=_pdb19(p);
  if(PTAB!=='sale')return h;
  if(p.sale){var i=0;h=h.replace('<table class="stbl sale">','<table class="stbl sale own20">').replace(/<tr><td><b style="font-weight:500">/g,function(m){return '<tr data-i="'+(i++)+'"><td><b style="font-weight:500">'})}
@@ -2011,11 +2011,11 @@ function gsqApply(){var R=$('#gsqr'),N=$('#gsqn');if(!R)return;var terms=psqTerm
  PROMO.forEach(function(p){if(p.sale)return;(p.items||[]).forEach(function(it){var h=psqHit(terms,{n:it,c:''});if(h.length){rows.push({p:p,r:{n:it,c:''},main:1});h.forEach(function(i){cnt[i]++})}})});
  rows.sort(function(a,b){var s=function(p){var t=pstat(p);return t==='live'?0:t==='wait'?1:2};return (s(a.p)-s(b.p))||(a.p.a<b.p.a?-1:a.p.a>b.p.a?1:0)});
  N.innerHTML=terms.map(function(t,i){return '<span class="psqt'+(cnt[i]?'':' no')+'">'+esc20(t)+' <b>'+cnt[i]+'</b></span>'}).join('')+' <span>'+rows.length+'줄</span>';
- R.innerHTML=!rows.length?'<div class="pempty" style="padding:18px"><b>세일리스트에 없음</b>로브로브 W 브랜드데이·29CM 스테이웜 같은 행사는 세일리스트가 아직 안 들어와 있어요.</div>'
-  :'<div class="tblw"><table class="stbl sale"><tr><th>상품</th><th>행사</th><th class="r">정상가</th><th class="r">일반 세일</th><th class="r">특가</th></tr>'+rows.map(function(x){var r=x.r,p=x.p,e=enOf(r.n),s=pstatTxt(p);
+ R.innerHTML=!rows.length?'<div class="pempty" style="padding:18px"><b>세일리스트에 없음</b>세일리스트를 아직 안 올린 행사의 상품은 여기서 안 나와요.</div>'
+  :'<div class="tblw"><table class="stbl sale"><tr><th>상품</th><th>행사</th><th class="r">정상가</th><th class="r">일반 세일</th><th class="r">특가·최종가</th></tr>'+rows.map(function(x){var r=x.r,p=x.p,e=enOf(r.n),s=pstatTxt(p);
    return '<tr><td><b style="font-weight:500">'+esc20(r.n)+'</b>'+(e?'<div class="en20">'+esc20(e)+'</div>':'')+(r.c?'<div class="sm muted">'+esc20(r.c)+'</div>':'')+((r.tag||[]).length?'<div class="tg">'+r.tag.map(function(t){return '<span class="'+(t==='재고 소진'?'cl':'')+'">'+esc20(t)+'</span>'}).join('')+'</div>':'')+'</td>'
     +'<td class="sm" data-l="행사"><a href="#" data-promo="'+p.id+'" class="psqp"><i style="background:'+pcol(p)+'"></i>'+esc20(pname(p))+'</a><div class="muted">'+md(p.a)+'–'+md(p.b)+' · <span class="pill '+s[1]+'" style="font-size:10px;padding:0 6px">'+s[0]+'</span></div></td>'
-    +(x.main?'<td class="r muted" colspan="3" data-l="가격">메인 상품 · 세일리스트 아직 없음</td>':'<td class="r" data-l="정상가"><s class="muted">'+pnum(r.reg)+'</s></td><td class="r" data-l="일반 세일">'+(r.base?pnum(r.base)+(r.bdc?' <span class="pc">'+r.bdc+'%</span>':''):'—')+'</td><td class="r" data-l="특가"><b style="font-weight:600">'+pnum(r.sp)+'</b> <span class="pc dn">'+r.sdc+'%</span></td>')+'</tr>'}).join('')+'</table></div>'}
+    +(x.main?'<td class="r muted" colspan="3" data-l="가격">메인 상품 · 세일리스트 아직 없음</td>':'<td class="r" data-l="정상가"><s class="muted">'+pnum(r.reg)+'</s></td><td class="r" data-l="일반 세일">'+(r.base?pnum(r.base)+(r.bdc?' <span class="pc">'+r.bdc+'%</span>':''):'—')+'</td><td class="r" data-l="특가">'+sp52(r)+'</td>')+'</tr>'}).join('')+'</table></div>'}
 var _ap21=A.promo;A.promo=function(){_ap21();var t=document.querySelector('#page .ptbl');if(t&&!$('#pGsq')){var c=t.closest('.c');if(c)c.insertAdjacentHTML('beforebegin',gsqHTML())}gsqApply();LOAD.then(gsqApply)};
 document.addEventListener('input',function(e){if(e.target.id==='gsq'){GSQ=e.target.value;lsSet('pbGsq',GSQ);gsqApply()}});
 document.addEventListener('click',function(e){if(e.target.closest('#gsqc')){GSQ='';lsSet('pbGsq','');var i=$('#gsq');if(i){i.value='';i.focus()}gsqApply()}});
@@ -2927,7 +2927,7 @@ function pfBar(){var ALL=PROMO,cnt=function(f){return ALL.filter(f).length};
   +row('채널',chs.map(function(c){return [c,c,PCH[c],cnt(function(p){return p.ch===c})]}),PF.ch,'pfc','전체 채널')
   +row('상태',[['run','진행 중'],['wait','예정'],['done','종료']].map(function(x){return [x[0],x[1],null,cnt(function(p){return pstat(p)===x[0]})]}),PF.st,'pfs','전체')
   +'<div class="cfs45"><span>행사 <b>'+vis.length+'</b>개 보는 중 <span class="muted">(전체 '+ALL.length+'개)</span>'+(gl?' · 진행·예정 목표 합 <b>'+fm(gl)+'</b>':'')+'</span>'+(dflt?'':'<button type="button" class="cfrst45" data-pfrst="1">기본으로 (단독전·대형 행사)</button>')+'<span class="muted">· 같은 줄 여러 개 OK · 기본 = 단독전·최저가 + 플랫폼 대형 행사, 일반 기획전은 \'유형\'에서 켜기</span></div>'
-  +(PF.ty.indexOf('gen')>=0&&!ALL.some(function(p){return ptyp(p)==='gen'})?'<div class="pempty" style="margin-top:10px;text-align:left"><b>신청한 일반 기획전이 아직 없어요</b>플랫폼별 신청 내역(기획전명·기간·신청 상품·판매가·할인율·쿠폰·목표)을 주면 여기·타임라인·캘린더에 플랫폼별로 넣을게.</div>':'')
+  +(PF.ty.indexOf('gen')>=0&&!ALL.some(function(p){return ptyp(p)==='gen'})?'<div class="pempty" style="margin-top:10px;text-align:left"><b>신청한 일반 기획전이 아직 없어요</b>오른쪽 위 ‘행사 추가’에서 유형을 ‘일반 기획전’으로 올리면 여기·타임라인·캘린더에 플랫폼별로 보여요.</div>':'')
   +'</div></div>'}
 var _rp47=R.promo;R.promo=function(){var h=pfWith(_rp47);return h.replace('<div class="pk4">',pfBar()+'<div class="pk4">')};R.promo_c=R.promo;
 var _ph47=prepHTML;prepHTML=function(){return pfWith(_ph47)};
@@ -3036,7 +3036,19 @@ document.addEventListener('input',function(e){if(e.target.closest('#cf45'))setTi
 // 3) 모바일: '예시 화면' 안내는 두 줄만(끝에 …) 보이고 누르면 펼침
 document.addEventListener('click',function(e){var m=e.target.closest('.mock-note');if(m&&!m.classList.contains('op49')&&innerWidth<=640)m.classList.add('op49')});
 
-window.PBX={R:R,A:A,go:go,ph:ph,crumbOf:crumbOf,ic:ic,av:av,ITEM:ITEM,menu:menu,get cur(){return cur}};
+// ================= v52 (12/16 국주) — 프로모션 직접 입력 연결부 (본체 = promo_fs.js) : MD 누구나 추가·수정, 수정한 사람·시각, 세일리스트 엑셀
+function sp52(r){var f=finOf(r),d=r.sp!=null&&r.sdc!=null?r.sdc:(r.reg&&f!=null?Math.round((1-f/r.reg)*1000)/10:null);return '<b style="font-weight:600">'+pnum(f)+'</b>'+(d!=null?' <span class="pc dn">'+d+'%</span>':'')}
+function pfoot52(p){return PBX.px?PBX.px.foot(p):''}
+var _pdb52=pdrBody;pdrBody=function(p){var x=PBX.px,h;if(!x)return _pdb52(p);
+ if(PTAB==='log'){PTAB='sum';try{h=_pdb52(p)}finally{PTAB='log'}h=h.replace(/(<button data-ptab="[a-z]+" class=")on"/,'$1"');h=h.slice(0,h.indexOf('<div class="psec2">'))+'<div class="psec2">'+x.log(p)+'</div>'}
+ else h=_pdb52(p);
+ var i=h.indexOf('</div>',h.indexOf('<div class="ptabs">'));h=h.slice(0,i)+'<button data-ptab="log" class="'+(PTAB==='log'?'on':'')+'">수정 기록</button>'+h.slice(i);
+ if(PTAB==='sale'&&p.sale){var a=h.indexOf('<table class="stbl sale'),b=h.indexOf('</table>',a);if(a>=0)h=h.slice(0,a)+x.saleTable(p,(PRES||{})[p.id],saleQty)+h.slice(b+8).replace(/^<div class="sm muted" style="margin-top:6px">최종가 = [^<]*<\/div>/,'');h=h.replace('<div class="psec2">','<div class="psec2">'+x.saleTop(p))}
+ return h};
+function pfShow(p){if(PF.ty.length&&PF.ty.indexOf(ptyp(p))<0)PF.ty.push(ptyp(p));if(PF.br.length&&PF.br.indexOf(p.br)<0)PF.br.push(p.br);if(PF.ch.length&&PF.ch.indexOf(p.ch)<0)PF.ch.push(p.ch);if(PF.st.length&&PF.st.indexOf(pstat(p))<0)PF.st=[];pfSave()}
+
+window.PBX={R:R,A:A,go:go,ph:ph,crumbOf:crumbOf,ic:ic,av:av,ITEM:ITEM,menu:menu,get cur(){return cur},
+ get PROMO(){return PROMO},set PROMO(v){PROMO=v},PCH:PCH,PTY:PTY,ptyp:ptyp,ptime:ptime,md:md,nz:nz,addD:addD,TODAY:TODAY,DATA:DATA,LOAD:LOAD,openPromo:openPromo,pfShow:pfShow,px:null,live:false};
 var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
 })();
 </script>
@@ -3161,7 +3173,7 @@ button:not(:disabled):active,a.btn:active,.chip:active,[data-cat]:active{scale:.
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBUurI2CIE3ZHPT0K3hY3cLGnlpTI2su80",
@@ -3219,6 +3231,7 @@ onAuthStateChanged(auth, async u => {
   ST.user = u; ST.staff = isStaff(u); ST.ready = true; acct(); listen();
   if (ST.staff) { try { await setDoc(doc(db, "users", u.uid), { name: nameOf(u), email: u.email, seen: serverTimestamp() }, { merge: true }); } catch (e) {} }
   if (W.cur && (W.cur.id === "notice" || W.cur.id === "leave") && W.go) W.go(W.cur.id); else refresh();
+  window.dispatchEvent(new Event("pb-auth"));
 });
 
 // ---------- 공지 페이지
@@ -3372,6 +3385,7 @@ function listenLeave() {
   unL = onSnapshot(query(collection(db, "leaves"), orderBy("date", "desc"), limit(600)), s => { LST.leaves = s.docs.map(d => ({ id: d.id, ...d.data() })); refreshLeave(); }, e => { LST.err = e.code || e.message; refreshLeave(); });
 }
 function refreshLeave() {
+  window.dispatchEvent(new Event("pb-org"));
   if (W.cur && W.cur.id === "leave") { const w = $("#page .wrap"); if (w) w.innerHTML = leavePage(); }
 }
 
@@ -3526,9 +3540,11 @@ function wire() {
   homeNews(); setTimeout(homeNews, 1500);
   return true;
 }
+window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collection, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction } };
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
+<script src="promo_fs.js?v=1216a" defer></script>
 <style id="v51nav">
 /* 12/15 국주·팀 피드백: 아이콘·배지·별 정렬 — 별 위치가 배지 있을 때/없을 때 달랐고(absolute vs static), N 배지 뒤 별은 N 위에 겹쳤음 → 이름 칸이 남는 폭을 다 쓰고 배지·별은 오른쪽에 고정 폭으로 */
 .mi>span:first-of-type{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

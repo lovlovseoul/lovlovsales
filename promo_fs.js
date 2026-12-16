@@ -1,0 +1,419 @@
+// 프로모션 캘린더 직접 입력 (v52, 12/16 국주) — 행사 추가·수정은 MD팀 누구나, 누가·언제 고쳤는지 남김. 세일리스트 = 엑셀 올리기 + 화면에서 한 줄 수정.
+// 저장: Firestore promos/{행사 id} + promos/{id}/log/{기록}. index.html 의 PROMO(파일)는 기본값, 같은 id 문서가 있으면 문서가 이김.
+(function () {
+'use strict';
+const X = window.PBX; if (!X) return;
+const F = window.PBFS || null;                       // 로그인 모듈(v50)이 못 떴으면 null → 파일 내용만 보여줌
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const J = JSON.stringify, won = v => v == null || v === '' ? '—' : Math.round(v).toLocaleString('ko-KR');
+const CHS = Object.keys(X.PCH), BRS = ['로브로브', '레세터'];
+const S = { docs: {}, raw: {}, ready: false, err: '', sig: '', sig2: '', open: false, pend: false };
+let unP = null;
+
+// ---------- 값 정리: 화면 코드가 글자를 그대로 HTML 에 넣으므로 저장된 글은 불러올 때 무조건 안전한 글자로 바꿈
+const tx = (s, n) => String(s == null ? '' : s).replace(/</g, '＜').replace(/>/g, '＞').replace(/"/g, '”').slice(0, n || 2000);
+const num = v => { if (v == null || v === '') return undefined; const n = Number(v); return isFinite(n) ? n : undefined; };
+const DAY = /^\d{4}-\d{2}-\d{2}$/, HM = /^\d{2}:\d{2}$/, DT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const put = (o, k, v) => { if (v !== undefined && v !== null && v !== '') o[k] = v; };
+function nRow(r) {
+  const o = { n: tx(r.n, 200), c: tx(r.c, 200) };
+  ['reg', 'base', 'bdc', 'sp', 'sdc', 'cp', 'fin'].forEach(k => put(o, k, num(r[k])));
+  put(o, 'cpBy', r.cpBy ? tx(r.cpBy, 40) : ''); if (r.low === true || r.low === false) o.low = r.low;
+  o.tag = (Array.isArray(r.tag) ? r.tag : []).map(t => tx(t, 60)).filter(Boolean);
+  if (r.u && r.u.t) o.u = { n: tx(r.u.n, 40), t: num(r.u.t) || 0 };
+  return o;
+}
+function nSale(s) {
+  if (!s || !Array.isArray(s.rows) || !s.rows.length) return null;
+  const o = { src: tx(s.src, 400), cols: (s.cols || ['정상가', '판매가', '최종가']).slice(0, 3).map(c => tx(c, 40)), rows: s.rows.map(nRow), rules: (s.rules || []).map(x => tx(x, 500)) };
+  while (o.cols.length < 3) o.cols.push('');
+  if (s.v2) o.v2 = 1;
+  if (s.up && s.up.t) o.up = { n: tx(s.up.n, 40), t: num(s.up.t) || 0, f: tx(s.up.f, 120) };
+  return o;
+}
+// 저장 형태 (Firestore 는 배열 안 배열을 못 넣어서 세부 구간은 {a,b,t} 로)
+function nDoc(d) {
+  const o = { br: d.br === '레세터' ? '레세터' : '로브로브', ch: tx(d.ch, 30), t: tx(d.t, 120), typ: ['excl', 'big', 'gen'].includes(d.typ) ? d.typ : (d.k === 'big' ? 'big' : 'excl'),
+    a: DAY.test(d.a) ? d.a : '', ta: HM.test(d.ta) ? d.ta : '', b: DAY.test(d.b) ? d.b : '', tb: HM.test(d.tb) ? d.tb : '', tbd: !!d.tbd,
+    goal: num(d.goal) || 0, main: tx(d.main, 400), items: (Array.isArray(d.items) ? d.items : []).map(x => tx(x, 120)), note: tx(d.note, 1500), rules: (d.rules || []).map(x => tx(x, 500)),
+    sub: (Array.isArray(d.sub) ? d.sub : []).map(q => Array.isArray(q) ? { a: q[0], b: q[1], t: q[2] } : q).filter(q => q && DT.test(q.a) && DT.test(q.b)).map(q => ({ a: q.a, b: q.b, t: tx(q.t, 60) })),
+    sale: nSale(d.sale), del: !!d.del };
+  return o;
+}
+function toPromo(id, d, meta) {                        // 화면(PROMO) 형태
+  const p = { id, br: d.br, ch: d.ch, t: d.t, typ: d.typ, a: d.a, ta: d.ta, b: d.b, tb: d.tb };
+  if (d.typ === 'big') p.k = 'big';
+  if (d.tbd) p.tbd = 1; if (d.goal) p.goal = d.goal; if (d.main) p.main = d.main; if (d.items.length) p.items = d.items;
+  if (d.note) p.note = d.note; if (d.rules.length) p.rules = d.rules; if (d.sub.length) p.sub = d.sub.map(q => [q.a, q.b, q.t]);
+  if (d.sale) p.sale = d.sale;
+  if (meta) p.upd = meta;
+  return p;
+}
+const BASE = X.PROMO.slice(), BDOC = {}; BASE.forEach(p => { BDOC[p.id] = nDoc(p); });
+const ID = /^[\w-]{1,60}$/;
+
+// ---------- 권한 · 시각
+const me = () => F && F.ST.user, staff = () => !!(F && F.ST.staff);
+const mdOrg = () => { const o = F && F.LST.org || {}, e = F ? F.myEmail() : ''; return !!e && ((o.team || {})[e] === 'md' || ((o.leads || {}).md || '') === e); };
+const can = () => staff() && !S.err && (F.isAdminMe() || mdOrg());
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const z2 = n => String(n).padStart(2, '0');
+const tms = t => !t ? Date.now() : t.toMillis ? t.toMillis() : +t;                 // 저장 직후(서버 시각 오기 전)는 지금
+const when = ms => { const d = new Date(ms); return (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ') ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
+const stamp = u => when(u.t) + ' · ' + E(u.n);
+
+// ---------- 불러오기 → 파일 행사와 합치기 → 화면·다른 페이지에 반영
+function listen() {
+  if (unP) { unP(); unP = null; }
+  S.docs = {}; S.raw = {}; S.ready = false; S.err = '';
+  if (!staff()) { apply(); return; }
+  const { fs, db } = F;
+  unP = fs.onSnapshot(fs.query(fs.collection(db, 'promos'), fs.orderBy('b', 'desc'), fs.limit(300)), s => {
+    const m = {}, raw = {};
+    s.docs.forEach(d => { if (!ID.test(d.id)) return; const v = d.data(), n = nDoc(v); if (!n.a || !n.b || !n.ch || !n.t) return; m[d.id] = n; raw[d.id] = { n: tx(v.upd && v.upd.name || '?', 40), t: tms(v.updatedAt) }; });
+    S.docs = m; S.raw = raw; S.ready = true; S.err = ''; apply();
+  }, e => { S.err = e.code || e.message; S.ready = true; apply(); });
+}
+function merged() {
+  const L = BASE.filter(p => !S.docs[p.id]);
+  Object.keys(S.docs).forEach(id => { if (!S.docs[id].del) L.push(toPromo(id, S.docs[id], S.raw[id])); });
+  return L;
+}
+function apply() {
+  const L = merged(), full = J(L) + S.err + can() + staff() + S.ready + !!(F && F.ST.ready), lite = J(L.map(p => [p.id, p.br, p.ch, p.t, p.typ, p.a, p.ta, p.b, p.tb, p.goal, p.main, p.sub, p.tbd, (p.items || []).length]));
+  const ch1 = full !== S.sig, ch2 = lite !== S.sig2; S.sig = full; S.sig2 = lite;
+  X.PROMO = L; X.live = S.ready && !S.err;
+  if (!ch1) return;
+  const id = X.cur && X.cur.id;
+  if (id === 'promo' || ((id === 'home' || id === 'calendar') && ch2)) redraw();
+  redrawPdr(); if (ch2) pushFrames();
+}
+const FIRST = J(BASE.map(p => [p.id, p.br, p.ch, p.t, p.typ, p.a, p.ta, p.b, p.tb, p.goal, p.main, p.sub, p.tbd, (p.items || []).length])); S.sig2 = FIRST;
+function redraw() {                                      // 검색창에 글 쓰는 중이면 끝난 뒤에
+  const a = document.activeElement; if (a && a.closest && a.closest('#page') && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { S.pend = true; return; }
+  const pg = $('#page'), y = pg ? pg.scrollTop : 0, wy = window.scrollY; X.go(X.cur.id); if (pg) pg.scrollTop = y; window.scrollTo(0, wy);
+}
+document.addEventListener('focusout', () => { if (S.pend) setTimeout(() => { if (S.pend) { S.pend = false; redraw(); } }, 250); });
+function redrawPdr() {
+  const dr = $('#pdr'); if (!dr || !dr.classList.contains('on')) return;
+  const id = dr.dataset.pid; if (!X.PROMO.some(p => p.id === id)) { dr.classList.remove('on'); return; }
+  const b = dr.querySelector('.bd'), y = b ? b.scrollTop : 0; X.openPromo(id); const n = dr.querySelector('.bd'); if (n) n.scrollTop = y;
+}
+// 판매 대시보드 행사 띠 · 가격 비교 단독전 배너도 같은 행사로
+function pushFrames() { $$('#frames iframe').forEach(f => { try { if (f.contentWindow.pbPromos) f.contentWindow.pbPromos(X.PROMO); } catch (e) {} }); }
+
+// ---------- 저장 (동시에 고쳐도 안 덮어쓰게 트랜잭션)
+class Conf extends Error {}
+const clean = o => JSON.parse(J(o));
+async function save(id, mut) {
+  const { fs, db } = F, u = me(), by = { uid: u.uid, name: F.nameOf(u), email: F.myEmail() }, ref = fs.doc(db, 'promos', id);
+  await fs.runTransaction(db, async t => {
+    const sn = await t.get(ref), old = sn.exists() ? sn.data() : null, cur = old ? nDoc(old) : (BDOC[id] ? nDoc(BDOC[id]) : null);
+    const r = mut(cur), next = clean(nDoc(r.next));
+    const out = { ...next, upd: by, updatedAt: fs.serverTimestamp() };
+    out.crt = old && old.crt || (BDOC[id] ? { name: '기존 일정', email: '' } : { name: by.name, email: by.email });
+    out.createdAt = old && old.createdAt || fs.serverTimestamp();
+    t.set(ref, out);
+    t.set(fs.doc(fs.collection(ref, 'log')), { at: fs.serverTimestamp(), by, txt: r.lines.slice(0, 40), snap: J(next) });
+  });
+}
+const errTxt = e => e instanceof Conf ? e.message : /permission-denied/.test(e.code || '') ? '저장 권한이 없어요 — MD팀으로 지정됐는지, Firestore 규칙(v52)이 게시됐는지 확인해 주세요.' : /unavailable|offline/.test((e.code || '') + e.message) ? '인터넷 연결이 끊겨서 저장 못 했어요. 다시 눌러 주세요.' : '저장 실패: ' + (e.code || e.message);
+
+// ---------- 금액 읽기: 6000만 · 1.3억 · 1억 3,000만 · 45,000,000
+function parseWon(s) {
+  s = String(s || '').replace(/[,\s₩원]/g, ''); if (!s) return 0;
+  const m = s.match(/^(?:([\d.]+)억)?(?:([\d.]+)만)?(\d+)?$/); if (!m || (!m[1] && !m[2] && !m[3])) return NaN;
+  return Math.round((+m[1] || 0) * 1e8 + (+m[2] || 0) * 1e4 + (+m[3] || 0));
+}
+const goalIn = g => !g ? '' : g % 1e4 ? g.toLocaleString() : (g >= 1e8 ? Math.floor(g / 1e8) + '억' + (g % 1e8 ? ' ' + (g % 1e8 / 1e4).toLocaleString() + '만' : '') : (g / 1e4).toLocaleString() + '만');
+
+// ---------- 상품 이름 (재고 시트 기준)
+let NM = null;
+function names(br) { const P = X.DATA.stock && X.DATA.stock.P; if (!P) return []; if (!NM) NM = Object.keys(P).map(n => ({ n, b: P[n].b || '로브로브', k: X.nz(n) })); return br ? NM.filter(x => x.b === br) : NM; }
+const grams = s => { const g = new Set(); for (let i = 0; i < s.length - 1; i++) g.add(s.slice(i, i + 2)); return g; };
+function match(raw, br) {                                // → {n, c, ok, sug}
+  const L = names(br), s0 = String(raw || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+  const hit = s => { const k = X.nz(s); return k && L.find(x => x.k === k); };
+  if (!L.length) return { n: s0, c: '', ok: null };
+  let h = hit(s0); if (h) return { n: h.n, c: '', ok: true };
+  const i = s0.lastIndexOf('_'); if (i > 0) { h = hit(s0.slice(0, i)); if (h) return { n: h.n, c: s0.slice(i + 1).trim(), ok: true }; }
+  const k = X.nz(s0), g = grams(k); let best = null, bs = 0;
+  L.forEach(x => { const q = grams(x.k); let c = 0; g.forEach(y => { if (q.has(y)) c++; }); const sc = (2 * c) / Math.max(1, g.size + q.size); if (sc > bs) { bs = sc; best = x.n; } });
+  return { n: s0, c: '', ok: false, sug: bs >= .45 ? best : '' };
+}
+function dlist(br) { let d = $('#nm52'); if (!d) { d = document.createElement('datalist'); d.id = 'nm52'; document.body.appendChild(d); } if (d.dataset.br !== br || !d.children.length) { d.dataset.br = br; d.innerHTML = names(br).map(x => '<option value="' + E(x.n) + '">').join(''); } }
+
+// ---------- 서랍 공통
+function dr_(title, sub, body, wide) {
+  const d = F.drawer(); d.dataset.n50 = ''; document.body.appendChild(d); d.classList.toggle('w52', !!wide);
+  d.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 style="font-size:18px;font-weight:600;margin-right:44px">' + title + '</h2><div class="sm muted">' + sub + '</div></div><div class="bd f50 f52">' + body + '</div>';
+  d.querySelector('.x').onclick = () => d.classList.remove('on'); requestAnimationFrame(() => d.classList.add('on')); return d;
+}
+const opts = (L, v) => L.map(x => Array.isArray(x) ? x : [x, x]).map(x => '<option value="' + E(x[0]) + '"' + (x[0] === v ? ' selected' : '') + '>' + E(x[1]) + '</option>').join('');
+const FL = { br: '브랜드', ch: '채널', t: '행사명', typ: '유형', per: '기간', tbd: '미정 표시', goal: '목표', main: '메인 상품', note: '메모', sub: '세부 구간' };
+const perTxt = d => X.md(d.a) + (d.ta ? ' ' + d.ta : '') + ' – ' + X.md(d.b) + (d.tb ? ' ' + d.tb : '');
+const pick = (d, k) => k === 'per' ? [d.a, d.ta, d.b, d.tb] : k === 'main' ? [d.main, d.items] : d[k];
+function diff(o, n) {
+  const L = []; Object.keys(FL).forEach(k => { if (J(pick(o, k)) === J(pick(n, k))) return;
+    const f = d => k === 'per' ? perTxt(d) : k === 'goal' ? (d.goal ? goalIn(d.goal) : '없음') : k === 'typ' ? X.PTY[d.typ] : k === 'tbd' ? (d.tbd ? '미정' : '확정') : k === 'main' ? (d.main || d.items.join(' · ') || '없음') : k === 'sub' ? (d.sub.length ? d.sub.map(q => q.t).join(' · ') : '없음') : (d[k] || '없음');
+    L.push({ k, s: k === 'note' ? '메모 고침' : FL[k] + ' ' + f(o) + ' → ' + f(n) }); }); return L;
+}
+
+// ---------- 행사 추가·수정
+function formEvent(id) {
+  const orig = id ? nDoc(S.docs[id] || BDOC[id]) : null, T = X.TODAY, d = orig || nDoc({ br: '로브로브', ch: 'W컨셉', typ: 'excl', a: X.addD(T, 7), ta: '10:00', b: X.addD(T, 14), tb: '10:00' });
+  let chips = d.items.length ? d.items.slice() : d.main ? d.main.split(/\s*·\s*/).filter(Boolean) : [], chipCh = false, sub = d.sub.map(q => ({ ...q })), armed = false;
+  const D = dr_(orig ? '행사 수정' : '행사 추가', orig && S.raw[id] ? '마지막 수정 ' + stamp(S.raw[id]) : '저장하면 이름과 시각이 같이 남아요',
+    '<div class="g2"><div><label for="br52">브랜드</label><select id="br52">' + opts(BRS, d.br) + '</select></div><div><label for="ch52">채널</label><select id="ch52">' + opts(CHS.includes(d.ch) ? CHS : CHS.concat([d.ch]), d.ch) + '</select></div></div>'
+    + '<label for="t52">행사명</label><input type="text" id="t52" maxlength="80" value="' + E(d.t) + '" placeholder="예: 단독전 (클리어런스)">'
+    + '<label>유형</label><div class="seg52" id="ty52">' + Object.keys(X.PTY).map(k => '<button type="button" data-v="' + k + '" class="' + (d.typ === k ? 'on' : '') + '" aria-pressed="' + (d.typ === k) + '">' + X.PTY[k] + '</button>').join('') + '</div>'
+    + '<div class="g2"><div><label for="a52">시작</label><div class="dt52"><input type="date" id="a52" value="' + d.a + '"><input type="time" id="ta52" aria-label="시작 시각" value="' + d.ta + '"></div></div><div><label for="b52">끝</label><div class="dt52"><input type="date" id="b52" value="' + d.b + '"><input type="time" id="tb52" aria-label="끝나는 시각" value="' + d.tb + '"></div></div></div>'
+    + '<div class="ck"><label><input type="checkbox" id="tbd52"' + (d.tbd ? ' checked' : '') + '> 기간·구성 아직 미정 (TBD로 표시)</label></div><div class="hint52" id="ov52"></div>'
+    + '<label for="g52">목표 매출 <span class="muted" style="font-weight:400">이 채널 기준 · 취소·반품 제외</span></label><input type="text" id="g52" inputmode="text" value="' + goalIn(d.goal) + '" placeholder="예: 6,000만 · 1.3억 (모르면 비워 두기)"><div class="hint52" id="gh52"></div>'
+    + '<label for="m52">메인 상품</label><div class="chips52" id="mc52"></div><div class="add52"><input type="text" id="m52" list="nm52" placeholder="상품명 입력 후 Enter"><button type="button" class="btn" id="ma52">넣기</button></div><div class="hint52">재고에 있는 이름이면 행사 준비(재고 부족)까지 자동 계산돼요.</div>'
+    + '<label>세부 구간 <span class="muted" style="font-weight:400">하루특가·24H 브랜드데이처럼 행사 안의 특별한 시간</span></label><div id="sb52"></div><button type="button" class="lk52" id="sa52">+ 구간 추가</button>'
+    + '<label for="n52">메모</label><textarea id="n52" style="min-height:90px" placeholder="쿠폰 조건·신청 내용·협의한 것">' + E(d.note) + '</textarea>'
+    + '<div class="err" id="e52p" role="alert"></div><div class="act52"><button class="btn pri" id="s52p">' + (orig ? '수정 저장' : '행사 추가') + '</button><button class="btn" id="c52p">취소</button>' + (orig ? '<button class="btn del52" id="d52p">행사 지우기</button>' : '') + '</div>');
+  let typ = d.typ; const br = () => $('#br52').value;
+  const drawC = () => { const L = names(br()); $('#mc52').innerHTML = chips.map((c, i) => { const ok = !L.length || L.some(x => x.n === c); return '<span class="chip52' + (ok ? '' : ' no') + '"' + (ok ? '' : ' title="재고에 없는 이름 — 행사 준비 계산에서 빠져요"') + '>' + E(c) + (ok ? '' : ' <em>재고에 없음</em>') + '<button type="button" data-rm="' + i + '" aria-label="' + E(c) + ' 빼기">✕</button></span>'; }).join('') || '<span class="sm muted">아직 없음</span>'; };
+  const addC = () => { const v = $('#m52').value.trim(); if (!v) return; const m = match(v, br()), n = m.ok ? m.n : v; if (!chips.includes(n)) { chips.push(n); chipCh = true; } $('#m52').value = ''; drawC(); };
+  const drawS = () => { $('#sb52').innerHTML = sub.map((q, i) => '<div class="sub52"><input type="text" data-s="t" data-i="' + i + '" aria-label="구간 이름" placeholder="예: 24H 브랜드데이" value="' + E(q.t) + '"><button type="button" data-sx="' + i + '" aria-label="구간 빼기">✕</button><input type="datetime-local" data-s="a" data-i="' + i + '" aria-label="구간 시작" value="' + q.a + '"><input type="datetime-local" data-s="b" data-i="' + i + '" aria-label="구간 끝" value="' + q.b + '"></div>').join(''); };
+  const hint = () => {
+    const g = parseWon($('#g52').value); $('#gh52').textContent = isNaN(g) ? '금액을 못 읽었어요 — 6,000만 처럼 적어 주세요.' : g ? g.toLocaleString() + '원' : '';
+    const a = $('#a52').value, b = $('#b52').value, o = typ === 'excl' && a && b ? X.PROMO.filter(p => p.id !== id && X.ptyp(p) === 'excl' && (p.br || '로브로브') === br() && p.ch !== $('#ch52').value && p.a + (p.ta || '00:00') < b + ($('#tb52').value || '23:59') && a + ($('#ta52').value || '00:00') < p.b + (p.tb || '23:59')) : [];
+    $('#ov52').innerHTML = o.length ? '<b>기간이 겹치는 다른 단독전:</b> ' + o.map(p => E(p.ch + ' ' + p.t) + ' ' + X.ptime(p)).join(' · ') + ' — 최저가 상품이 겹치지 않는지 봐 주세요.' : '';
+  };
+  drawC(); drawS(); hint(); X.LOAD.then(() => { if ($('#mc52')) { dlist(br()); drawC(); } }); dlist(br());
+  D.oninput = e => { const s = e.target.dataset.s; if (s) sub[+e.target.dataset.i][s] = e.target.value; hint(); }; D.onchange = e => { if (e.target.id === 'br52') { dlist(br()); drawC(); } if (e.target.id === 'a52' && $('#b52').value < $('#a52').value) $('#b52').value = $('#a52').value; hint(); };
+  $('#m52').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addC(); } }; $('#ma52').onclick = addC;
+  $('#sa52').onclick = () => { const a = $('#a52').value || T; sub.push({ t: '', a: a + 'T' + ($('#ta52').value || '10:00'), b: X.addD(a, 1) + 'T' + ($('#ta52').value || '10:00') }); drawS(); };
+  D.onclick = e => { const t = e.target.closest('#ty52 button'); if (t) { typ = t.dataset.v; $$('#ty52 button').forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); hint(); return; }
+    const r = e.target.closest('[data-rm]'); if (r) { chips.splice(+r.dataset.rm, 1); chipCh = true; drawC(); return; } const s = e.target.closest('[data-sx]'); if (s) { sub.splice(+s.dataset.sx, 1); drawS(); } };
+  $('#c52p').onclick = () => D.classList.remove('on');
+  const err = m => { $('#e52p').textContent = m; };
+  $('#s52p').onclick = async () => {
+    addC(); const g = parseWon($('#g52').value), n = { ...d, br: br(), ch: $('#ch52').value, t: $('#t52').value.trim(), typ, a: $('#a52').value, ta: $('#ta52').value, b: $('#b52').value, tb: $('#tb52').value, tbd: $('#tbd52').checked, goal: g, note: $('#n52').value.trim(), sub };
+    if (chipCh || !orig) { const L = names(n.br); n.items = L.length ? chips.filter(c => L.some(x => x.n === c)) : chips; n.main = chips.join(' · '); }
+    if (!n.t) return err('행사명을 적어 주세요.'); if (!DAY.test(n.a) || !DAY.test(n.b)) return err('시작·끝 날짜를 골라 주세요.');
+    if (n.b + (n.tb || '23:59') <= n.a + (n.ta || '00:00')) return err('끝나는 시각이 시작보다 빨라요.'); if (isNaN(g)) return err('목표 매출을 6,000만 처럼 적어 주세요.');
+    const bad = sub.find(q => !q.t.trim() || !DT.test(q.a) || !DT.test(q.b) || q.b <= q.a); if (bad) return err('세부 구간의 이름과 시작·끝을 확인해 주세요.');
+    const nx = nDoc(n), df = orig ? diff(orig, nx) : []; if (orig && !df.length) return err('바뀐 게 없어요.');
+    const b = $('#s52p'); b.disabled = true; err('저장 중…'); const nid = id || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try {
+      await save(nid, cur => {
+        if (!orig) return { next: nx, lines: ['행사 추가 — ' + nx.ch + ' ' + nx.t + ' · ' + perTxt(nx)] };
+        const cf = df.filter(x => J(pick(cur, x.k)) !== J(pick(orig, x.k))); if (cf.length) throw new Conf('그사이 다른 사람이 ' + cf.map(x => FL[x.k]).join('·') + '을(를) 바꿨어요. 창을 닫고 다시 열어서 최신 내용을 보고 고쳐 주세요.');
+        const next = { ...cur }; df.forEach(x => { if (x.k === 'per') ['a', 'ta', 'b', 'tb'].forEach(k => next[k] = nx[k]); else if (x.k === 'main') { next.main = nx.main; next.items = nx.items; } else next[x.k] = nx[x.k]; });
+        return { next, lines: df.map(x => x.s) };
+      });
+      D.classList.remove('on'); toast(orig ? '행사를 고쳤어요' : '행사를 추가했어요');
+      if (!orig) { if (X.pfShow) X.pfShow(nx); setTimeout(() => { if (X.PROMO.some(p => p.id === nid)) X.openPromo(nid); }, 250); }
+    } catch (e) { err(errTxt(e)); b.disabled = false; }
+  };
+  const db = $('#d52p'); if (db) db.onclick = async () => {
+    if (!armed) { armed = true; db.textContent = '정말 지울까요? 한 번 더 누르기'; setTimeout(() => { if (db.isConnected) { armed = false; db.textContent = '행사 지우기'; } }, 5000); return; }
+    db.disabled = true; try { await save(id, cur => ({ next: { ...cur, del: true }, lines: ['행사 지움'] })); D.classList.remove('on'); const q = $('#pdr'); if (q) q.classList.remove('on'); toast('행사를 지웠어요 — 위쪽 ‘최근 수정’에서 되살릴 수 있어요'); } catch (e) { err(errTxt(e)); db.disabled = false; }
+  };
+}
+function toast(s) { let t = $('#toast52'); if (!t) { t = document.createElement('div'); t.id = 'toast52'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = s; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); }
+
+// ---------- 세일리스트 표 (모든 행사 공통)
+const finOf = r => r.fin != null ? r.fin : r.cp ? Math.round((r.sp || r.base || r.reg) * (1 - r.cp / 100)) : (r.sp || r.base);
+const off = (v, reg) => reg && v != null ? Math.round((1 - v / reg) * 1000) / 10 : null;
+function saleTable(p, res, qty) {
+  const s = p.sale, R = s.rows, any = k => R.some(r => r[k] != null && r[k] !== ''), hb = any('base'), hs = any('sp'), hc = any('cp'), hf = s.v2 || hc || any('fin'), hl = any('low'), ed = can();
+  const L0 = s.cols[0] || '정상가', L1 = s.cols[1] || '판매가', L2 = s.v2 ? '특가' : (s.cols[2] || '특가'), L3 = s.v2 ? (s.cols[2] || '최종가') : '최종가';
+  return '<table class="stbl sale own20 sv47"><tr><th>상품</th><th>컬러·구성</th><th class="r">' + L0 + '</th>' + (hb ? '<th class="r">' + L1 + '</th>' : '') + (hs ? '<th class="r">' + L2 + '</th>' : '') + (hc ? '<th class="r">쿠폰</th>' : '') + (hf ? '<th class="r">' + L3 + '</th>' : '') + (hl ? '<th>최저가</th>' : '') + (res ? '<th class="r">판매</th>' : '') + (ed ? '<th></th>' : '') + '</tr>'
+    + R.map((r, i) => { const f = finOf(r), q = res ? qty(res, r.n) : null, pc = (v, c) => v == null ? '' : ' <span class="pc' + (c || '') + '">' + v + '%</span>';
+      return '<tr data-i="' + i + '"><td><b style="font-weight:500">' + r.n + '</b><div class="tg">' + (r.tag || []).map(t => '<span class="' + (t === '재고 소진' ? 'cl' : '') + '">' + t + '</span>').join('') + '</div>' + (r.u ? '<div class="up52">수정 ' + stamp(r.u) + '</div>' : '') + '</td><td class="sm" data-l="컬러·구성">' + (r.c || '—') + '</td><td class="r" data-l="' + L0 + '"><s class="muted">' + won(r.reg) + '</s></td>'
+        + (hb ? '<td class="r" data-l="' + L1 + '">' + won(r.base) + pc(r.bdc != null ? r.bdc : off(r.base, r.reg)) + '</td>' : '') + (hs ? '<td class="r" data-l="' + L2 + '">' + (hf ? won(r.sp) : '<b style="font-weight:600">' + won(r.sp) + '</b>') + (r.sp ? pc(r.sdc != null ? r.sdc : off(r.sp, r.reg), ' dn') : '') + '</td>' : '')
+        + (hc ? '<td class="r" data-l="쿠폰">' + (r.cp ? r.cp + '%' + (r.cpBy ? '<div class="sm muted">' + r.cpBy + '</div>' : '') : '—') + '</td>' : '') + (hf ? '<td class="r" data-l="' + L3 + '"><b>' + won(f) + '</b>' + pc(off(f, r.reg)) + '</td>' : '')
+        + (hl ? '<td data-l="최저가">' + (r.low ? '<span class="lw47">최저가</span>' : r.low === false ? '<span class="muted sm">아님</span>' : '') + '</td>' : '') + (res ? '<td class="r" data-l="판매">' + (q == null ? '—' : q + '장') + '</td>' : '') + (ed ? '<td class="r"><button type="button" class="lk52" data-er52="' + i + '" aria-label="' + r.n + ' 수정">수정</button></td>' : '') + '</tr>'; }).join('') + '</table>'
+    + '<div class="sm muted" style="margin-top:6px">' + (hf ? '최종가 = 쿠폰까지 적용한 고객 결제가 · ' : '') + '가격 옆 % = 정상가 대비 할인율</div>';
+}
+const CPBY = ['', '반반', '플랫폼 100%', '브랜드 100%'];
+function formRow(id, i) {
+  const ev = nDoc(S.docs[id] || BDOC[id]), s = ev.sale, o = i == null ? null : s && s.rows[i]; if (i != null && !o) return;
+  const r = o || { n: '', c: '', tag: [] }, v = k => r[k] == null ? '' : r[k], sale2 = !s || s.v2, showSp = s && s.rows.some(x => x.sp != null); let fa = r.fin == null, armed = false;
+  const by = CPBY.includes(r.cpBy || '') ? CPBY : CPBY.concat([r.cpBy]);
+  const D = dr_(o ? '세일리스트 한 줄 수정' : '상품 추가', E(ev.ch + ' ' + ev.t) + (o && r.u ? ' · 이 줄 마지막 수정 ' + stamp(r.u) : ''),
+    '<label for="rn">상품명</label><input type="text" id="rn" list="nm52" maxlength="120" value="' + E(r.n) + '"><div class="hint52" id="rnh"></div><label for="rc">컬러·구성</label><input type="text" id="rc" maxlength="120" value="' + E(r.c) + '" placeholder="예: BLACK · 2PACK (전 컬러면 비워 두기)">'
+    + '<label for="rg">정상가</label><input type="text" inputmode="numeric" id="rg" value="' + (r.reg ? won(r.reg) : '') + '">'
+    + '<div class="g2"><div><label for="rb">' + (s && s.cols[1] || '판매가') + ' <span class="muted" style="font-weight:400">쿠폰 전</span></label><input type="text" inputmode="numeric" id="rb" value="' + (r.base ? won(r.base) : '') + '"></div><div><label for="rd">1차 할인율 %</label><input type="text" inputmode="decimal" id="rd" value="' + (r.bdc != null ? r.bdc : r.base ? off(r.base, r.reg) : '') + '"></div></div>'
+    + (showSp ? '<div class="g2"><div><label for="rs">' + E(sale2 ? '특가' : s.cols[2] || '특가') + '</label><input type="text" inputmode="numeric" id="rs" value="' + (r.sp ? won(r.sp) : '') + '"></div><div></div></div>' : '')
+    + '<div class="g2"><div><label for="rp">쿠폰 %</label><input type="text" inputmode="decimal" id="rp" value="' + v('cp') + '" placeholder="없으면 비워 두기"></div><div><label for="rq">쿠폰 분담</label><select id="rq">' + opts(by.map(x => [x, x || '—']), r.cpBy || '') + '</select></div></div>'
+    + '<label for="rf">최종가 <span class="muted" style="font-weight:400">비워 두면 자동 계산</span></label><input type="text" inputmode="numeric" id="rf" value="' + (r.fin != null ? won(r.fin) : '') + '"><div class="sum52" id="rsum"></div>'
+    + '<div class="g2"><div><label for="rl">최저가 여부</label><select id="rl">' + opts([['', '표시 안 함'], ['1', '최저가'], ['0', '최저가 아님']], r.low === true ? '1' : r.low === false ? '0' : '') + '</select></div><div><label for="rt">태그</label><input type="text" id="rt" value="' + E((r.tag || []).join(', ')) + '" placeholder="쉼표로 여러 개"></div></div>'
+    + '<div class="err" id="re" role="alert"></div><div class="act52"><button class="btn pri" id="rsv">' + (o ? '수정 저장' : '추가') + '</button><button class="btn" id="rcx">취소</button>' + (o ? '<button class="btn del52" id="rdl">이 줄 빼기</button>' : '') + '</div>');
+  dlist(ev.br); const g = k => $('#' + k), n_ = k => { const e = g(k); if (!e) return undefined; const t = e.value.replace(/[,%\s원₩]/g, ''); if (!t) return undefined; const x = Number(t); return isFinite(x) ? x : NaN; };
+  const read = () => { const m = match(g('rn').value.trim(), ev.br), x = { n: m.ok ? m.n : g('rn').value.trim(), c: g('rc').value.trim() || m.c || '', tag: g('rt').value.split(/[,，]/).map(t => t.trim()).filter(Boolean) };
+    put(x, 'reg', n_('rg')); put(x, 'base', n_('rb')); put(x, 'bdc', n_('rd')); if (showSp) { put(x, 'sp', n_('rs')); if (x.sp && x.reg) x.sdc = x.sp === r.sp && x.reg === r.reg && r.sdc != null ? r.sdc : Math.round((1 - x.sp / x.reg) * 100); } put(x, 'cp', n_('rp')); if (x.cp) put(x, 'cpBy', g('rq').value); if (!fa) put(x, 'fin', n_('rf')); if (g('rl').value) x.low = g('rl').value === '1'; return x; };
+  const calc = () => { const x = read(), f = finOf(x), m = match(x.n, ev.br); g('rnh').innerHTML = !x.n || m.ok !== false ? '' : '재고에 없는 이름이에요.' + (m.sug ? ' <button type="button" class="lk52" data-sug="' + E(m.sug) + '">' + E(m.sug) + ' 로 바꾸기</button>' : '');
+    g('rf').placeholder = f ? won(f) + ' (자동)' : ''; g('rsum').innerHTML = f && x.reg ? '고객 최종가 <b>' + won(f) + '원</b> · 정상가 대비 <b>' + off(f, x.reg) + '%</b>' : ''; };
+  D.oninput = e => { const id2 = e.target.id, reg = n_('rg');
+    if (id2 === 'rb' && reg && n_('rb')) g('rd').value = off(n_('rb'), reg); if (id2 === 'rd' && reg && n_('rd') != null) g('rb').value = won(Math.round(reg * (1 - n_('rd') / 100) / 10) * 10); if (id2 === 'rg' && reg && n_('rb')) g('rd').value = off(n_('rb'), reg);
+    if (['rb', 'rd', 'rg', 'rp', 'rs'].includes(id2)) { fa = true; g('rf').value = ''; } if (id2 === 'rf') fa = !g('rf').value.trim(); calc(); };
+  D.onclick = e => { const b = e.target.closest('[data-sug]'); if (b) { g('rn').value = b.dataset.sug; calc(); } }; D.onchange = calc; calc();
+  g('rcx').onclick = () => D.classList.remove('on'); const err = m => { g('re').textContent = m; };
+  const run = async (btn, fn, ok) => { btn.disabled = true; err('저장 중…'); try { await save(id, fn); D.classList.remove('on'); toast(ok); } catch (e) { err(errTxt(e)); btn.disabled = false; } };
+  const at = rows => { const k = rows.findIndex(x => J(nRow(x)) === J(nRow(o))); if (k < 0) throw new Conf('그사이 다른 사람이 이 줄을 바꿨어요. 창을 닫고 다시 열어서 고쳐 주세요.'); return k; };
+  g('rsv').onclick = () => {
+    const x = read(); if (!x.n) return err('상품명을 적어 주세요.'); if (['reg', 'base', 'bdc', 'sp', 'cp', 'fin'].some(k => Number.isNaN(x[k]))) return err('숫자 칸에 글자가 섞여 있어요.'); if (!x.reg) return err('정상가를 적어 주세요.'); if (!x.base && !x.sp) return err('판매가나 할인율을 적어 주세요.');
+    if (x.base > x.reg) return err('판매가가 정상가보다 커요.'); if (x.cp > 90 || x.cp < 0) return err('쿠폰 %를 확인해 주세요.'); if (finOf(x) > (x.sp || x.base)) return err('최종가가 판매가보다 커요.');
+    const ln = rowDiff(o, x); if (o && !ln.length) return err('바뀐 게 없어요.'); x.u = { n: F.nameOf(me()), t: Date.now() };
+    run(g('rsv'), cur => { const sl = cur.sale || { v2: 1, src: '', cols: ['정상가', '판매가', '최종가'], rows: [], rules: [] }, rows = sl.rows.slice(); if (o) rows[at(rows)] = x; else rows.push(x);
+      return { next: { ...cur, sale: { ...sl, rows } }, lines: o ? [rlab(x) + ' — ' + ln.join(', ')] : ['세일리스트에 상품 추가 — ' + rlab(x) + ' ' + won(finOf(x)) + '원'] }; }, o ? '이 줄을 고쳤어요' : '상품을 추가했어요');
+  };
+  const dl = g('rdl'); if (dl) dl.onclick = () => { if (!armed) { armed = true; dl.textContent = '한 번 더 누르면 빠져요'; return; } run(dl, cur => { const rows = cur.sale.rows.slice(); rows.splice(at(rows), 1); return { next: { ...cur, sale: rows.length ? { ...cur.sale, rows } : null }, lines: ['세일리스트에서 뺌 — ' + rlab(o)] }; }, '세일리스트에서 뺐어요'); };
+}
+const rlab = r => r.n + (r.c ? ' ' + r.c : '');
+const RF = { n: '상품명', c: '컬러·구성', reg: '정상가', base: '판매가', sp: '특가', cp: '쿠폰', cpBy: '쿠폰 분담', low: '최저가' };
+function rowDiff(o, x) { if (!o) return []; const L = [], s = (k, v) => v == null || v === '' ? '없음' : ['reg', 'base', 'sp', 'fin'].includes(k) ? won(v) : k === 'cp' ? v + '%' : k === 'low' ? (v ? '최저가' : '아님') : v; Object.keys(RF).forEach(k => { const a = o[k] === '' ? null : o[k], b = x[k] === '' ? null : x[k]; if ((a == null ? null : a) !== (b == null ? null : b)) L.push(RF[k] + ' ' + s(k, a) + ' → ' + s(k, b)); }); const fo = finOf(o), fx = finOf(x); if (fo !== fx) L.push('최종가 ' + won(fo) + ' → ' + won(fx)); if (J(o.tag || []) !== J(x.tag || [])) L.push('태그 고침'); return L; }
+
+// ---------- 세일리스트 엑셀 올리기
+const COLS = [['n', '상품명', ['상품명', '제품명', '품명', '아이템명', '스타일명', '상품', '제품', '아이템', 'product', 'productname']], ['c', '컬러·구성', ['컬러구성', '컬러', '색상', '컬러옵션', '옵션', '옵션명', '구성', 'color', 'option']],
+  ['reg', '정상가', ['정상가', '소비자가', '정가', '최초판매가', '택가', 'tag가', '정상판매가', '소비자가격']], ['base', '판매가 (쿠폰 전)', ['판매가', '1차할인가', '할인가', '할인판매가', '세일가', '행사가', '셀러할인가', '일반세일가', '행사판매가', '판매가격', '할인적용가']],
+  ['bdc', '1차 할인율', ['할인율', '1차할인율', '셀러할인율', '세일율', '상품할인율', '판매가할인율', '행사할인율']], ['sp', '특가', ['특가', '하루특가', '타임특가', '특가가격']], ['cp', '쿠폰 %', ['쿠폰율', '쿠폰', '쿠폰할인율', '상품쿠폰', '쿠폰할인']], ['cpBy', '쿠폰 분담', ['쿠폰분담', '분담', '분담율', '분담률', '쿠폰분담율', '쿠폰분담률']],
+  ['fin', '최종가', ['최종가', '쿠폰적용가', '최종판매가', '최종할인가', '최종가격', '고객가', '쿠폰가', '실판매가', '최종혜택가']], ['fdc', '최종 할인율', ['최종할인율', '총할인율', '최종할인', '쿠폰적용할인율']], ['low', '최저가 여부', ['최저가', '최저가여부', '최저가ox']], ['tag', '태그·비고', ['태그', '비고', '메모', '특이사항']]];
+const PRI = ['fdc', 'fin', 'cpBy', 'cp', 'low', 'sp', 'bdc', 'reg', 'base', 'n', 'c', 'tag'];
+const hk = s => String(s == null ? '' : s).toLowerCase().replace(/[\s()\[\]·/%_\-:*※.\n\r]/g, '');
+function fieldOf(h) { const k = hk(h); if (!k || k.length > 24) return ''; for (const f of COLS) if (f[2].includes(k)) return f[0]; for (const p of PRI) { const f = COLS.find(x => x[0] === p); if (f[2].some(a => a.length >= 3 && k.includes(a))) return p; } return ''; }
+let XL = null;
+function xl() { return XL || (XL = new Promise((ok, no) => { if (window.XLSX) return ok(window.XLSX); const s = document.createElement('script'); s.src = 'xlsx.core.min.js?v=0.20.3'; s.onload = () => ok(window.XLSX); s.onerror = () => { XL = null; no(new Error('엑셀 읽는 파일을 못 불러왔어요. 새로고침 후 다시 해 주세요.')); }; document.head.appendChild(s); })); }
+async function readFile(f) {
+  const Z = await xl(), buf = await f.arrayBuffer(); let wb;
+  try { if (/\.(csv|tsv|txt)$/i.test(f.name)) { let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('euc-kr').decode(buf); } wb = Z.read(t, { type: 'string' }); } else wb = Z.read(buf, { type: 'array' }); }
+  catch (e) { throw new Error(/password|encrypt/i.test(e.message) ? '암호가 걸린 엑셀이에요. 암호를 풀고 저장한 파일을 올려 주세요.' : '엑셀을 못 읽었어요 (' + e.message + ')'); }
+  return wb.SheetNames.map(n => { const ws = wb.Sheets[n]; if (!ws || !ws['!ref']) return null; const R = Z.utils.decode_range(ws['!ref']), rows = []; const er = Math.min(R.e.r, R.s.r + 3000), ec = Math.min(R.e.c, R.s.c + 59);
+    for (let r = R.s.r; r <= er; r++) { const a = []; for (let c = R.s.c; c <= ec; c++) { const x = ws[Z.utils.encode_cell({ r, c })]; let v = x ? x.v : null; if (x && x.t === 'e') v = null; if (x && x.t === 'n' && /%/.test((x.w || '') + (x.z || ''))) v = { p: Math.round(x.v * 1000) / 10 }; a.push(v == null || v === '' ? null : v); } rows.push(a); }
+    (ws['!merges'] || []).forEach(m => { const v = (rows[m.s.r - R.s.r] || [])[m.s.c - R.s.c]; if (v == null) return; for (let r = m.s.r; r <= Math.min(m.e.r, er); r++) if (rows[r - R.s.r] && m.s.c - R.s.c < rows[0].length) rows[r - R.s.r][m.s.c - R.s.c] = v; });   // 세로로 합친 칸만 아래로 채움
+    return { name: n, rows }; }).filter(x => x && x.rows.some(r => r.some(v => v != null)));
+}
+function detect(sh) { let best = { h: -1, sc: 0, map: {} }; sh.rows.slice(0, 25).forEach((r, i) => { const m = {}; r.forEach((v, c) => { const f = typeof v === 'string' ? fieldOf(v) : ''; if (f && m[f] == null) m[f] = c; }); const sc = Object.keys(m).length + (m.n != null ? 2 : 0); if (sc > best.sc) best = { h: i, sc, map: m }; }); if (best.map.n == null || Object.keys(best.map).length < 2) best.weak = true; return best; }
+const cellN = v => { if (v == null) return undefined; if (typeof v === 'object' && v.p != null) return v.p; if (typeof v === 'number') return v; const m = String(v).replace(/[,\s₩원]/g, '').match(/^-?\d+(\.\d+)?%?$/); return m ? parseFloat(m[0]) : undefined; };
+const pct = v => { const n = cellN(v); if (n == null) return undefined; return Math.round((typeof v === 'number' && n > 0 && n < 1 ? n * 100 : n) * 10) / 10; };
+const str = v => v == null ? '' : typeof v === 'object' ? v.p + '%' : String(v).replace(/\s+/g, ' ').trim();
+function parseRows(sh, h, map, br) {
+  const out = []; for (let i = h + 1; i < sh.rows.length; i++) { const r = sh.rows[i], g = k => map[k] == null ? null : r[map[k]], raw = str(g('n')); if (!raw || /^(합계|소계|총계|total)$/i.test(raw) || fieldOf(raw) === 'n') continue;
+    const m = match(raw, br), x = { n: m.n, c: str(g('c')) || m.c, tag: str(g('tag')) ? [str(g('tag')).slice(0, 40)] : [] }, W = []; const pr = k => { const v = cellN(g(k)); return v != null && v > 0 ? Math.round(v) : undefined; };
+    put(x, 'reg', pr('reg')); put(x, 'base', pr('base')); put(x, 'sp', pr('sp')); put(x, 'fin', pr('fin')); let bdc = pct(g('bdc')); const cp = pct(g('cp')), fdc = pct(g('fdc')); if (cp) x.cp = cp; if (cp) put(x, 'cpBy', str(g('cpBy')).slice(0, 20));
+    const lv = g('low'), ls = typeof lv === 'boolean' ? (lv ? 'o' : 'x') : str(lv).toLowerCase(); if (/^(o|○|◯|y|yes|예|최저가|v|✓|true|참여)$/.test(ls)) x.low = true; else if (/^(x|✕|×|n|no|아니오|아님|false|불가)$/.test(ls)) x.low = false;
+    if (!x.reg && x.base == null && x.fin == null && x.sp == null) continue;                  // 가격이 하나도 없는 줄(구분 제목 등)
+    if (x.base == null && bdc != null && x.reg) x.base = Math.round(x.reg * (1 - bdc / 100) / 10) * 10; if (x.base == null && x.fin && x.cp && !x.sp) x.base = Math.round(x.fin / (1 - x.cp / 100)); if (x.base == null && !x.sp && x.fin) x.base = x.fin; if (x.fin == null && fdc != null && x.reg) x.fin = Math.round(x.reg * (1 - fdc / 100) / 10) * 10;
+    const real = off(x.base, x.reg); if (bdc != null && real != null && Math.abs(bdc - real) > 1.01) W.push('할인율 칸(' + bdc + '%)과 판매가 계산(' + real + '%)이 달라요'); if (real != null) x.bdc = real; if (x.sp && x.reg) x.sdc = Math.round((1 - x.sp / x.reg) * 100);
+    const auto = x.cp ? Math.round((x.sp || x.base) * (1 - x.cp / 100)) : null; if (auto && x.fin && Math.abs(x.fin - auto) / auto > .015) W.push('최종가가 쿠폰 계산(' + won(auto) + ')과 달라요'); if (fdc != null && x.reg && Math.abs(off(finOf(x), x.reg) - fdc) > 1.01) W.push('최종 할인율 칸(' + fdc + '%)과 달라요');
+    let bad = ''; if (!x.reg) bad = '정상가가 없어요'; else if (!x.base && !x.sp) bad = '판매가가 없어요'; else if (x.base > x.reg) bad = '판매가가 정상가보다 커요'; else if (finOf(x) > (x.sp || x.base)) bad = '최종가가 판매가보다 커요'; const fo = off(finOf(x), x.reg); if (!bad && fo > 65) W.push('최종 ' + fo + '% 할인 — 맞는지 봐 주세요');
+    out.push({ x, W, bad, nm: m, line: i + 1 }); }
+  const k = {}; out.forEach(o => { const q = X.nz(o.x.n) + '|' + X.nz(o.x.c); if (k[q]) o.W.push('같은 상품·컬러가 두 번 있어요'); k[q] = 1; }); return out;
+}
+function formSale(id) {
+  const ev = nDoc(S.docs[id] || BDOC[id]), has = ev.sale ? ev.sale.rows.length : 0; let shs = null, si = 0, det = null, rows = [], fname = '', mode = 'all';
+  const D = dr_('세일리스트 엑셀 올리기', E(ev.ch + ' ' + ev.t) + ' · ' + perTxt(ev) + (has ? ' · 지금 ' + has + '줄' : ''), '<div id="u1"><label class="drop52" for="uf"><b>엑셀 파일 고르기</b><span>.xlsx · .xls · .csv — 끌어다 놓아도 돼요</span><input type="file" id="uf" accept=".xlsx,.xlsm,.xls,.csv"></label><div class="hint52">플랫폼에 낸 세일리스트를 그대로 올려도 돼요. ‘상품명 · 정상가 · 판매가(할인율) · 쿠폰 · 최종가’ 같은 칸 이름을 찾아서 읽어요. <button type="button" class="lk52" id="utp">' + (has ? '지금 세일리스트를 엑셀로 받기' : '빈 양식 받기') + '</button></div></div><div id="u2"></div><div class="err" id="ue" role="alert"></div>', true);
+  const err = m => { const e = $('#ue'); if (e) e.textContent = m || ''; }, key = r => X.nz(r.n) + '|' + X.nz(r.c), strip = r => { const { u, ...o } = nRow(r); return J(o); };
+  const plan = cur => { const good = rows.filter(r => !r.bad).map(r => r.x), O = {}, N = {}; (cur || []).forEach(r => { (O[key(r)] = O[key(r)] || []).push(r); }); let add = 0, chg = 0; good.forEach(x => { N[key(x)] = 1; const o = O[key(x)]; if (!o) add++; else if (!o.some(q => strip(q) === strip(x))) chg++; }); const gone = (cur || []).filter(r => !N[key(r)]); return { good, add, chg, gone, next: mode === 'all' ? good : (() => { const seen = {}; const L = (cur || []).map(r => { const k = key(r), q = good.find(x => key(x) === k); if (q && !seen[k]) { seen[k] = 1; return q; } return r; }); good.forEach(x => { if (!O[key(x)]) L.push(x); }); return L; })() }; };
+  const draw = () => {
+    const sh = shs[si], hd = det.h >= 0 ? sh.rows[det.h] : [], bad = rows.filter(r => r.bad).length, nn = rows.filter(r => !r.bad && r.nm.ok === false).length, w = rows.filter(r => !r.bad && r.W.length).length, P = plan(ev.sale && ev.sale.rows), cn = c => { let s = ''; c++; while (c) { s = String.fromCharCode(65 + (c - 1) % 26) + s; c = Math.floor((c - 1) / 26); } return s; };
+    const lab = (hd || []).map((v, c) => [String(c), cn(c) + ' · ' + (str(v) || '(제목 없음)').slice(0, 18)]);
+    $('#u2').innerHTML = (shs.length > 1 ? '<label for="us">시트</label><select id="us">' + opts(shs.map((s, i) => [String(i), s.name + ' (' + s.rows.length + '줄)']), String(si)) + '</select>' : '')
+      + '<details class="map52"' + (det.weak || !rows.length ? ' open' : '') + '><summary>읽은 칸 ' + Object.keys(det.map).length + '개 · 제목 줄 ' + (det.h + 1) + '번째 — 다르게 읽었으면 여기서 바꾸기</summary><div class="g3"><div><label for="uh">제목 줄</label><input type="number" id="uh" min="1" max="' + sh.rows.length + '" value="' + (det.h + 1) + '"></div>' + COLS.map(f => '<div><label for="um_' + f[0] + '">' + f[1] + '</label><select id="um_' + f[0] + '" data-um="' + f[0] + '">' + opts([['', '— 없음 —']].concat(lab), det.map[f[0]] == null ? '' : String(det.map[f[0]])) + '</select></div>').join('') + '</div></details>'
+      + (rows.length ? '<div class="pk52"><span><b>' + (rows.length - bad) + '</b>줄 올림</span>' + (has ? '<span>새로 <b>' + P.add + '</b></span><span>바뀜 <b>' + P.chg + '</b></span><span>파일에 없음 <b>' + P.gone.length + '</b></span>' : '') + (bad ? '<span class="no">못 올림 <b>' + bad + '</b></span>' : '') + (nn ? '<span class="wn">재고에 없는 이름 <b>' + nn + '</b></span>' : '') + (w ? '<span class="wn">확인할 것 <b>' + w + '</b></span>' : '') + '</div>'
+        + (has ? '<div class="seg52" id="umd"><button type="button" data-v="all" class="' + (mode === 'all' ? 'on' : '') + '">이 파일로 전부 바꾸기</button><button type="button" data-v="add" class="' + (mode === 'add' ? 'on' : '') + '">있는 건 고치고 새 것만 추가</button></div>' + (mode === 'all' && P.gone.length ? '<div class="hint52">빠지는 상품: ' + P.gone.slice(0, 8).map(r => E(rlab(r))).join(', ') + (P.gone.length > 8 ? ' 외 ' + (P.gone.length - 8) + '개' : '') + '</div>' : '') : '')
+        + '<div class="tblw up52t"><table class="stbl sale"><tr><th>상품</th><th class="r">정상가</th><th class="r">판매가</th>' + (rows.some(r => r.x.sp) ? '<th class="r">특가</th>' : '') + '<th class="r">쿠폰</th><th class="r">최종가</th><th>최저가</th></tr>' + rows.map((o, i) => [o, i]).sort((a, b) => (!!b[0].bad - !!a[0].bad) || ((b[0].W.length || b[0].nm.ok === false) - (a[0].W.length || a[0].nm.ok === false) ? (b[0].W.length || b[0].nm.ok === false ? 1 : 0) - (a[0].W.length || a[0].nm.ok === false ? 1 : 0) : 0) || a[1] - b[1]).map(([o, i]) => { const x = o.x, f = finOf(x); return '<tr class="' + (o.bad ? 'bad52' : '') + '"><td><b style="font-weight:500">' + E(x.n) + '</b>' + (x.c ? ' <span class="sm muted">' + E(x.c) + '</span>' : '') + (o.bad ? '<div class="no52">' + E(o.bad) + ' — 이 줄은 안 올라가요 (엑셀 ' + o.line + '줄)</div>' : '') + (o.nm.ok === false ? '<div class="wn52">재고에 없는 이름' + (o.nm.sug ? ' · <button type="button" class="lk52" data-fx="' + i + '">' + E(o.nm.sug) + ' 로 바꾸기</button>' : '') + '</div>' : '') + o.W.map(t => '<div class="wn52">' + E(t) + '</div>').join('') + '</td><td class="r" data-l="정상가">' + won(x.reg) + '</td><td class="r" data-l="판매가">' + won(x.base) + (x.bdc != null ? ' <span class="pc">' + x.bdc + '%</span>' : '') + '</td>' + (rows.some(r => r.x.sp) ? '<td class="r" data-l="특가">' + won(x.sp) + '</td>' : '') + '<td class="r" data-l="쿠폰">' + (x.cp ? x.cp + '%' + (x.cpBy ? '<div class="sm muted">' + E(x.cpBy) + '</div>' : '') : '—') + '</td><td class="r" data-l="최종가"><b>' + won(f) + '</b>' + (off(f, x.reg) != null ? ' <span class="pc">' + off(f, x.reg) + '%</span>' : '') + '</td><td data-l="최저가">' + (x.low ? '최저가' : x.low === false ? '아님' : '') + '</td></tr>'; }).join('') + '</table></div>'
+        + '<div class="act52"><button class="btn pri" id="usv"' + (P.good.length ? '' : ' disabled') + '>' + P.next.length + '줄로 저장</button><button class="btn" id="ucx">취소</button></div>' : '<div class="empty50">읽을 수 있는 상품 줄이 없어요. 위에서 ‘상품명’과 가격 칸을 골라 주세요.</div>');
+  };
+  const reparse = () => { rows = parseRows(shs[si], det.h, det.map, ev.br); draw(); };
+  const load = async f => { if (!f) return; err('읽는 중…'); try { await X.LOAD; shs = await readFile(f); if (!shs.length) throw new Error('내용이 없는 파일이에요.'); fname = f.name; const ds = shs.map(detect); si = ds.reduce((b, d, i) => d.sc > ds[b].sc ? i : b, 0); det = ds[si]; if (det.h < 0) det.h = 0; err(''); reparse(); } catch (e) { err(e.message); } };
+  D.oninput = null; D.onchange = e => { const t = e.target; if (t.id === 'uf') { load(t.files[0]); t.value = ''; } else if (t.id === 'us') { si = +t.value; det = detect(shs[si]); if (det.h < 0) det.h = 0; reparse(); } else if (t.id === 'uh') { const h = Math.max(0, (+t.value || 1) - 1), m = {}; (shs[si].rows[h] || []).forEach((v, c) => { const f = typeof v === 'string' ? fieldOf(v) : ''; if (f && m[f] == null) m[f] = c; }); det = { h, map: m, weak: true }; reparse(); } else if (t.dataset.um) { if (t.value === '') delete det.map[t.dataset.um]; else det.map[t.dataset.um] = +t.value; det.weak = true; reparse(); } };
+  const dz = D.querySelector('.drop52'); ['dragover', 'dragleave', 'drop'].forEach(v => dz.addEventListener(v, e => { e.preventDefault(); dz.classList.toggle('ov', v === 'dragover'); if (v === 'drop') load(e.dataTransfer.files[0]); }));
+  D.onclick = async e => {
+    if (e.target.id === 'utp') { try { const Z = await xl(), H = ['상품명', '컬러/구성', '정상가', '판매가', '할인율(%)', '특가', '쿠폰(%)', '쿠폰 분담', '최종가', '최저가(O/X)', '태그'], R = ev.sale ? ev.sale.rows.map(r => [r.n, r.c, r.reg, r.base, r.bdc != null ? r.bdc : off(r.base, r.reg), r.sp, r.cp, r.cpBy, finOf(r), r.low === true ? 'O' : r.low === false ? 'X' : '', (r.tag || []).join(', ')]) : ev.items.map(n => [n]); const ws = Z.utils.aoa_to_sheet([H].concat(R)); ws['!cols'] = [30, 16, 11, 11, 10, 11, 9, 11, 11, 11, 18].map(w => ({ wch: w })); const wb = Z.utils.book_new(); Z.utils.book_append_sheet(wb, ws, '세일리스트'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Z.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = '세일리스트_' + (ev.ch + '_' + ev.t).replace(/[^\w가-힣]+/g, '_').replace(/_+$/, '') + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (x) { err(x.message); } return; }
+    if (e.target.id === 'ucx') { D.classList.remove('on'); return; }
+    const m = e.target.closest('#umd button'); if (m) { mode = m.dataset.v; draw(); return; }
+    const fx = e.target.closest('[data-fx]'); if (fx) { const o = rows[+fx.dataset.fx], from = o.x.n, to = o.nm.sug; rows.forEach(r => { if (r.x.n === from) { r.x.n = to; r.nm = { ok: true, n: to }; } }); draw(); return; }
+    if (e.target.id === 'usv') { const b = e.target, snap = J(ev.sale && ev.sale.rows.map(nRow)), P = plan(ev.sale && ev.sale.rows); b.disabled = true; err('저장 중…'); const now = Date.now(), nm = F.nameOf(me());
+      try { await save(id, cur => { if (J(cur.sale && cur.sale.rows.map(nRow)) !== snap) throw new Conf('그사이 다른 사람이 세일리스트를 바꿨어요. 창을 닫고 다시 올려 주세요.');
+          const base = cur.sale || { cols: ['정상가', '판매가', '최종가'], rules: [] }, sp = P.next.some(r => r.sp != null), v2 = !(cur.sale && !cur.sale.v2 && sp && !P.next.some(r => r.cp));
+          return { next: { ...cur, sale: { ...base, v2, cols: v2 ? ['정상가', base.v2 && base.cols[1] || '판매가', '최종가'] : base.cols, rows: P.next, src: '엑셀 ‘' + fname + '’ 올린 것', up: { n: nm, t: now, f: fname } } }, lines: ['세일리스트 엑셀 올림 (' + fname + ') — ' + P.next.length + '줄' + (has ? ' · 새로 ' + P.add + ' · 바뀜 ' + P.chg + (mode === 'all' ? ' · 빠짐 ' + P.gone.length : '') : '')] }; });
+        D.classList.remove('on'); toast('세일리스트 ' + P.next.length + '줄을 올렸어요'); } catch (x) { err(errTxt(x)); b.disabled = false; } }
+  };
+}
+
+// ---------- 수정 기록 · 되돌리기
+async function logHTML(id) {
+  if (!staff()) return '<div class="pempty"><b>로그인하면 볼 수 있어요</b></div>'; const { fs, db } = F;
+  const q = await fs.getDocs(fs.query(fs.collection(fs.doc(db, 'promos', id), 'log'), fs.orderBy('at', 'desc'), fs.limit(40)));
+  if (!q.docs.length) return '<div class="pempty"><b>아직 고친 기록이 없어요</b>화면에서 고치기 시작한 12/16부터 남아요.</div>';
+  return '<div class="log52">' + q.docs.map((d, i) => { const v = d.data(); return '<div class="lr52"><div class="lh52"><b>' + E(tx(v.by && v.by.name)) + '</b> <span>' + when(tms(v.at)) + '</span>' + (i && can() ? '<button type="button" class="lk52" data-bk52="' + d.id + '">이때로 되돌리기</button>' : i ? '' : '<span class="pill ok">지금 상태</span>') + '</div><ul>' + (v.txt || []).map(t => '<li>' + E(t) + '</li>').join('') + '</ul></div>'; }).join('') + '</div>';
+}
+async function restore(id, lid, btn) {
+  if (!btn.dataset.ok) { btn.dataset.ok = 1; btn.textContent = '한 번 더 누르면 되돌려요'; return; } btn.disabled = true; const { fs, db } = F;
+  try { const s = await fs.getDoc(fs.doc(db, 'promos', id, 'log', lid)), v = s.data(), n = nDoc(JSON.parse(v.snap)); await save(id, () => ({ next: { ...n, del: false }, lines: [when(tms(v.at)) + ' ' + (v.by && v.by.name || '') + ' 저장본으로 되돌림'] })); toast('되돌렸어요'); drawLog(id); } catch (e) { toast(errTxt(e)); btn.disabled = false; }
+}
+async function drawLog(id) { const b = $('#log52'); if (!b) return; try { const h = await logHTML(id); const c = $('#log52'); if (c && c.dataset.id === id) c.innerHTML = h; } catch (e) { b.innerHTML = '<div class="pempty"><b>기록을 못 불러왔어요</b>' + E(e.code || e.message) + '</div>'; } }
+
+// ---------- 행사 서랍에 끼우기 (index.html v52 연결부가 부름)
+X.px = {
+  saleTable, finOf,
+  head(p) { return can() ? '<div class="hb52"><button type="button" class="btn" data-ev52="' + p.id + '">행사 수정</button><button type="button" class="btn" data-up52="' + p.id + '">세일리스트 올리기</button></div>' : ''; },
+  foot(p) { return '<div class="pfoot">' + (p.upd ? '마지막 수정 <b>' + stamp(p.upd) + '</b> · <button type="button" class="lk52" data-ptab="log">수정 기록 보기</button>' : '화면에서 고친 적 없는 행사 (처음 옮겨 둔 일정 그대로)') + (can() ? '' : staff() ? ' · 수정은 MD팀만 할 수 있어요' : ' · 수정하려면 회사 계정으로 로그인') + '</div>'; },
+  log(p) { setTimeout(() => drawLog(p.id), 0); return '<div id="log52" data-id="' + p.id + '"><div class="sm muted">불러오는 중…</div></div>'; },
+  saleTop(p) { const s = p.sale; return (s && s.up ? '<div class="sm" style="margin-bottom:8px"><b>' + stamp(s.up) + '</b> 엑셀로 올림</div>' : '') + (can() && s ? '<div class="hb52" style="margin:0 0 12px"><button type="button" class="btn" data-ar52="' + p.id + '">+ 상품 한 줄 추가</button></div>' : ''); },
+  saleNone(p) { return can() ? '<b>이 행사 세일리스트가 아직 없어요</b>엑셀을 올리거나 한 줄씩 넣어 주세요.<div class="hb52" style="justify-content:center;margin-top:12px"><button type="button" class="btn pri" data-up52="' + p.id + '">엑셀 올리기</button><button type="button" class="btn" data-ar52="' + p.id + '">한 줄씩 넣기</button></div>' : '<b>이 행사 세일리스트가 아직 없어요</b>MD팀이 올리면 여기에 보여요.'; }
+};
+
+// ---------- 프로모션 페이지: 행사 추가 버튼 · 최근 수정 · 줄마다 수정 시각
+function bar() {
+  if (!F) return ''; const st = F.ST; if (!st.ready || (staff() && !S.ready)) return '<div class="bar52">불러오는 중…</div>';
+  if (!staff()) return '<div class="bar52"><span>' + (st.user ? '회사 계정(@pillowbook.kr)이 아니에요. ' : '') + '회사 계정으로 로그인해야 MD팀이 새로 올리고 고친 행사까지 보여요.</span><button type="button" class="btn" data-login50>로그인</button></div>';
+  if (S.err) return '<div class="bar52 no">행사 저장소를 못 열었어요 (' + E(S.err) + ')' + (/permission/.test(S.err) ? ' — Firestore 규칙(v52)을 아직 게시 안 한 상태예요. 지금은 처음 옮겨 둔 일정만 보여요.' : '') + '</div>';
+  const L = Object.keys(S.docs).map(id => ({ id, d: S.docs[id], u: S.raw[id] })).sort((a, b) => b.u.t - a.u.t), l = L[0];
+  return '<div class="bar52' + (S.open ? ' op52' : '') + '"><div class="bt52"><span>' + (l ? '최근 수정 <b>' + E(l.d.ch + ' ' + l.d.t) + '</b>' + (l.d.del ? ' (지움)' : '') + ' · ' + stamp(l.u) : '아직 화면에서 고친 행사가 없어요.') + (can() ? '' : ' · <span class="muted">추가·수정은 MD팀만' + (mdOrg() ? '' : ' — MD팀인데 버튼이 없으면 관리자에게 팀 지정을 부탁해 주세요(휴가 › 구성원·결재선)') + '</span>') + '</span>' + (L.length ? '<button type="button" class="lk52" data-rc52>' + (S.open ? '접기' : '최근 수정 ' + Math.min(L.length, 12) + '개 보기') + '</button>' : '') + (F.isAdminMe() ? '<button type="button" class="lk52" data-ex52 title="판매 업데이트 때 Claude에게 주면 행사 결과까지 자동 계산돼요">행사 파일 받기</button>' : '') + '</div>'
+    + (S.open ? '<div class="rl52">' + L.slice(0, 12).map(x => '<div><button type="button" class="lk52" ' + (x.d.del ? 'disabled' : 'data-promo="' + x.id + '"') + '>' + E((x.d.br === '레세터' ? '레세터 · ' : '') + x.d.ch + ' ' + x.d.t) + '</button><span>' + stamp(x.u) + '</span>' + (x.d.del ? '<em>지움</em>' + (can() ? '<button type="button" class="lk52" data-un52="' + x.id + '">되살리기</button>' : '') : '') + '</div>').join('') + '</div>' : '') + '</div>';
+}
+const r0 = X.R.promo; X.R.promo = function () { let h = r0.apply(this, arguments); if (can()) h = h.replace('<a class="btn" href="#calendar">', '<button type="button" class="btn pri" data-new52>' + X.ic('plus') + '행사 추가</button><a class="btn" href="#calendar">'); return h.replace('<div class="c pf47', bar() + '<div class="c pf47'); }; X.R.promo_c = X.R.promo;
+const a0 = X.A.promo; X.A.promo = function () { a0.apply(this, arguments); X.PROMO.forEach(p => { if (!p.upd) return; const td = $('tr.prow[data-promo="' + p.id + '"] td:nth-child(2)'); if (td && !td.querySelector('.up52')) td.insertAdjacentHTML('beforeend', '<div class="up52">수정 ' + stamp(p.upd) + '</div>'); }); }; X.A.promo_c = X.A.promo;
+
+document.addEventListener('click', e => {
+  const t = s => e.target.closest(s); let b;
+  if (t('[data-new52]')) return formEvent(null); if ((b = t('[data-ev52]'))) return formEvent(b.dataset.ev52); if ((b = t('[data-up52]'))) return formSale(b.dataset.up52); if ((b = t('[data-ar52]'))) return formRow(b.dataset.ar52, null);
+  if ((b = t('[data-er52]'))) return formRow($('#pdr').dataset.pid, +b.dataset.er52); if ((b = t('[data-bk52]'))) return restore($('#log52').dataset.id, b.dataset.bk52, b);
+  if (t('[data-rc52]')) { S.open = !S.open; const o = $('.bar52'); if (o) o.outerHTML = bar(); return; }
+  if ((b = t('[data-un52]'))) { b.disabled = true; save(b.dataset.un52, cur => ({ next: { ...cur, del: false }, lines: ['지운 행사 되살림'] })).then(() => toast('되살렸어요')).catch(x => { toast(errTxt(x)); b.disabled = false; }); return; }
+  if (t('[data-ex52]')) { const d = new Date(), P = X.PROMO.map(p => { const { upd, ...o } = p; return o; }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([J({ src: '그룹웨어 프로모션 캘린더에서 받음 ' + when(+d), P }, null, 1)], { type: 'application/json' })); a.download = 'promo_' + z2(d.getMonth() + 1) + z2(d.getDate()) + '_' + z2(d.getHours()) + z2(d.getMinutes()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+});
+
+// ---------- 모양
+const css = document.createElement('style'); css.id = 'v52'; css.textContent = `
+.bar52{font-size:12.5px;color:var(--ink2);background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:16px;padding:10px 16px;margin-bottom:12px;line-height:1.6}
+.bar52:not(:has(.bt52)){display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.bar52.no{color:#B42318}
+.bt52{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.bt52>span:first-child{flex:1 1 280px;min-width:0}.bar52 b{font-weight:600;color:var(--ink)}
+.rl52{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.rl52>div{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 0;align-items:baseline}.rl52 span{color:var(--ink3);font-size:12px}.rl52 em{font-style:normal;color:#B42318;font-size:12px}
+.lk52{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:none;border:0;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2);cursor:pointer;text-align:left}.lk52:hover{text-decoration-color:currentColor}.lk52:disabled{color:var(--ink3);text-decoration:none;cursor:default}
+.lw47{white-space:nowrap}.up52{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.hb52{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hb52 .btn{height:34px;font-size:12.5px;padding:0 14px}
+#drawer.w52{width:min(860px,96vw)}
+.f52 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.f52 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.f52 input[type=date],.f52 input[type=time],.f52 input[type=datetime-local],.f52 input[type=number]{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line-2);border-radius:12px;padding:9px 10px;background:#fff;outline:0;min-width:0}
+.f52 input:focus-visible,.f52 select:focus-visible,.f52 textarea:focus-visible,.f52 button:focus-visible,.lk52:focus-visible{outline:2px solid #2563EB;outline-offset:1px}
+.dt52{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px}
+.seg52{display:flex;flex-wrap:wrap;gap:6px}.seg52 button{font:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--ink2)}.seg52 button.on{background:#111;color:#fff;border-color:#111}
+.hint52{font-size:12px;color:var(--ink3);line-height:1.6;margin-top:6px}.hint52 b{color:#B45309;font-weight:600}.hint52:empty{margin:0}
+.chips52{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip52{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;background:rgba(17,17,17,.06);border-radius:999px;padding:3px 4px 3px 12px}.chip52.no{background:#FEF3E2}.chip52 em{font-style:normal;color:#B45309;font-size:11px}.chip52 button{width:24px;height:24px;border-radius:50%;font-size:11px;color:var(--ink3)}
+.add52{display:flex;gap:8px}.add52 .btn{flex:none;height:auto}
+.sub52{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;margin-bottom:10px}.sub52 input[type=text]{grid-column:1/3}.sub52 [data-sx]{grid-column:3;grid-row:1;color:var(--ink3)}
+.act52{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.del52{margin-left:auto;color:#B42318}.sum52{font-size:13px;margin-top:8px}.sum52 b{font-weight:600}
+.drop52{display:flex!important;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed var(--line-2);border-radius:18px;padding:26px 16px!important;cursor:pointer;text-align:center;background:rgba(255,255,255,.5);margin-top:0!important}.drop52.ov{border-color:#111;background:#fff}.drop52 b{font-size:14px;color:var(--ink)}.drop52 span{font-weight:400}.drop52 input{position:absolute;opacity:0;width:1px;height:1px}.drop52:focus-within{outline:2px solid #2563EB}
+.map52{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:10px 14px}.map52 summary{cursor:pointer;font-size:12.5px;font-weight:600}.map52 label{margin-top:10px!important}
+.pk52{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:14px 0 10px}.pk52 b{font-size:16px;font-weight:600}.pk52 .no,.no52{color:#B42318}.pk52 .wn,.wn52{color:#B45309}.no52,.wn52{font-size:12px;line-height:1.5}.wn52 .lk52{color:#B45309;padding:0}.bad52{opacity:.75}.up52t{margin-top:12px;max-height:46vh;overflow:auto}
+.log52 .lr52{padding:12px 0;border-bottom:1px solid var(--line)}.lh52{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px}.lh52 b{font-weight:600}.lh52 span:not(.pill){color:var(--ink3)}.lh52 .lk52{margin-left:auto}.log52 ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2);line-height:1.6;list-style:disc}
+#toast52{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#111;color:#fff;font-size:13px;font-weight:500;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:120;max-width:92vw}#toast52.on{opacity:1;transform:translate(-50%,0)}
+html.dark .acct50{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}html.dark .bar52{background:rgba(30,30,30,.82);border-color:rgba(255,255,255,.08)}html.dark .f52 input,html.dark .f52 select,html.dark .f52 textarea,html.dark .seg52 button,html.dark .drop52.ov{background:#1d1d1d!important;color:var(--ink);border-color:rgba(255,255,255,.16)!important;color-scheme:dark}html.dark .seg52 button.on{background:#ECECEA!important;color:#111}html.dark .drop52{background:rgba(255,255,255,.03)}html.dark .chip52{background:rgba(255,255,255,.1)}html.dark .chip52.no{background:rgba(240,170,80,.18)}html.dark .chip52 em,html.dark .wn52,html.dark .pk52 .wn,html.dark .hint52 b,html.dark .wn52 .lk52{color:#F3B562}html.dark .no52,html.dark .pk52 .no,html.dark .del52,html.dark .bar52.no,html.dark .rl52 em,html.dark .f52 .err{color:#FF9A8B}html.dark #toast52{background:#ECECEA;color:#111}
+@media(max-width:760px){#drawer.w52{width:100vw}.f52 .g3{grid-template-columns:repeat(2,minmax(0,1fr))}.f52 input:not([type=checkbox]):not([type=file]),.f52 select,.f52 textarea{font-size:16px!important}.dt52{grid-template-columns:minmax(0,1fr)}.sub52{grid-template-columns:minmax(0,1fr) 34px}.sub52 input[type=text]{grid-column:1}.sub52 [data-sx]{grid-column:2}.sub52 input[type=datetime-local]{grid-column:1/-1}.del52{margin-left:0}.lk52{padding:8px 2px}.f52{padding-bottom:110px!important}.up52t{max-height:none}}
+@media(prefers-reduced-motion:reduce){#toast52{transition:none}}
+`; document.head.appendChild(css);
+
+window.addEventListener('pb-auth', listen); window.addEventListener('pb-org', apply);
+if (F) { if (F.ST.ready) listen(); else apply(); }
+if (X.cur && X.cur.id === 'promo') redraw();
+})();
