@@ -9,7 +9,7 @@ if (me === OLD) {
   try { if (sessionStorage.getItem('pbMvLater')) return; } catch (e) {}
   let w = null;
   const b = document.createElement('div'); b.id = 'mv60'; b.setAttribute('role', 'status');
-  b.innerHTML = '<div><b>그룹웨어 주소가 바뀌었어요</b><span id="mv60t">pillowbook.pages.dev · 회사 메일로 인증번호를 받아 들어가요. 이 주소는 곧 닫혀요.</span></div><button type="button" class="go">새 주소로 옮기기</button><button type="button" class="no">나중에</button>';
+  b.innerHTML = '<div><b>그룹웨어 주소가 바뀌었어요</b><span id="mv60t">pillowbook.pages.dev · 회사 구글 계정으로 로그인해요. 이 주소는 곧 닫혀요.</span></div><button type="button" class="go">새 주소로 옮기기</button><button type="button" class="no">나중에</button>';
   const st = document.createElement('style'); st.textContent = '#mv60{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9000;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 24px);background:#111;color:#fff;border-radius:18px;padding:12px 14px 12px 18px;box-shadow:0 12px 36px rgba(0,0,0,.3);font-size:13px;line-height:1.45}#mv60 b{display:block;font-weight:600;font-size:14px}#mv60 span{color:#CFCFCB}#mv60 button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:9px 15px;white-space:nowrap;cursor:pointer}#mv60 .go{background:#fff;color:#111}#mv60 .no{background:transparent;color:#CFCFCB;padding:9px 8px}@media(max-width:760px){#mv60{bottom:92px;flex-wrap:wrap;width:auto;left:12px;right:12px;transform:none}#mv60>div{flex:1 1 100%}}';
   const put = () => { document.head.appendChild(st); document.body.appendChild(b); }; document.body ? put() : addEventListener('DOMContentLoaded', put);
   b.querySelector('.no').onclick = () => { try { sessionStorage.setItem('pbMvLater', '1'); } catch (e) {} b.remove(); };
