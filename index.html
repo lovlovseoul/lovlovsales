@@ -1084,7 +1084,7 @@ var IA=[
  {id:'home',name:'홈',icon:'home',groups:[{t:'',items:[{id:'home',name:'오늘',icon:'home'}]}]},
  {id:'work',name:'소통·업무',icon:'work',groups:[
   {t:'전사 게시판',items:[{id:'notice',name:'공지',icon:'notice',st:'mock',nw:1},{id:'share',name:'주간 업무',icon:'work',st:'mock',nw:1},{id:'files',name:'자료실',icon:'refs',st:'mock'},{id:'rules',name:'규정·양식',icon:'manual',st:'mock'},{id:'meeting',name:'회의록',icon:'calendar',st:'mock',nw:1},{id:'free',name:'라운지',icon:'cs',st:'mock'}]},
-  {t:'팀 게시판',items:[{id:'t_md',name:'MD팀',icon:'sales',st:'mock',nw:1},{id:'t_design',name:'디자인팀',icon:'season',st:'mock'},{id:'t_logi',name:'물류팀',icon:'inout',st:'mock',nw:1},{id:'t_fin',name:'경영(재무)팀 요청',icon:'pay',st:'mock'}]},
+  {t:'팀 게시판',items:[{id:'t_md',name:'MD팀',icon:'sales',st:'mock',nw:1},{id:'t_design',name:'디자인팀',icon:'season',st:'mock'},{id:'t_logi',name:'물류팀',icon:'inout',st:'mock',nw:1},{id:'t_fin',name:'재무팀 요청',icon:'pay',st:'mock'}]},
   {t:'결재·근무',items:[{id:'approval',name:'전자결재',icon:'approval',st:'mock'},{id:'where',name:'근무 현황',icon:'pin',st:'mock'},{id:'leave',name:'휴가',icon:'leave',st:'mock'}]},
   {t:'일정',items:[{id:'calendar',name:'캘린더·일정',icon:'calendar'},{id:'promo_c',name:'프로모션 캘린더',icon:'promo',alias:'promo'}]}]},
  {id:'sales',name:'세일즈',icon:'sales',groups:[
@@ -1144,9 +1144,9 @@ var PCH={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':
 var AVC=['#111','#3A3A38','#5E5E5B','#77756F','#8E8E8A','#A6A6A2'];
 var av=function(t,i){return '<span class="av" style="background:'+AVC[i%AVC.length]+'">'+t+'</span>'};
 function ph(o){return '<div class="ph"><div><div class="crumb">'+o.crumb+'</div><h1>'+o.title+'</h1>'+(o.desc?'<p>'+o.desc+'</p>':'')+'</div><div class="act">'+(o.act||'')+'</div></div>'+(o.mock?'<div class="mock-note">'+ic('approval')+'<span><b class="exb">예시 화면</b> 실제 데이터가 아니에요 — '+o.mock+'</span></div>':'')}
-var OWN={guide:'전 직원',issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 경영(재무)팀',files:'전 직원 · 정리 경영(재무)팀',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 경영(재무)팀',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영(재무)팀'};
-var TC={'MD팀':'var(--t-md)','디자인팀':'var(--t-ds)','물류팀':'var(--t-lg)','경영(재무)팀':'var(--t-fn)'};
-function tdot(x){return x.replace(/MD팀|디자인팀|물류팀|경영\(재무\)팀/g,function(m){return '<i class="td" style="background:'+TC[m]+'"></i>'+m})}
+var OWN={guide:'전 직원',issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 재무팀',files:'전 직원 · 정리 재무팀',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 재무팀',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'재무팀'};
+var TC={'MD팀':'var(--t-md)','디자인팀':'var(--t-ds)','물류팀':'var(--t-lg)','재무팀':'var(--t-fn)'};
+function tdot(x){return x.replace(/MD팀|디자인팀|물류팀|재무팀/g,function(m){return '<i class="td" style="background:'+TC[m]+'"></i>'+m})}
 function crumbOf(id){var s=IA.filter(function(x){return x.id===SPACE_OF[id]})[0];return s.name+' <span>›</span> '+ITEM[id].name+(OWN[id]?' <span class="pill" style="margin-left:6px;font-weight:500">담당 '+tdot(OWN[id])+'</span>':'')}
 function spark(vals,w,h,col){var mx=Math.max.apply(null,vals.concat([1])),n=vals.length;if(n<2)return '';var p=vals.map(function(v,i){return [(i/(n-1))*w,h-2-v/mx*(h-6)]});var d=p.map(function(q,i){return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" preserveAspectRatio="none"><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="'+col+'" fill-opacity=".12"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>'}
 // ---------- 데이터 (실데이터: 판매·재고·랭킹·검색어 / 나머지 예시)
@@ -1269,7 +1269,7 @@ var DK={
   posts:[['생산·공장','칸 어패럴 12월 생산 일정·입고 예정','디자인 팀장','12/3',1,2,1],['샘플','SS 1차 샘플 입고 현황','디자인 A','12/2',0,2,1],['촬영','룩북 촬영 콘티 (12/4)','디자인 B','12/1',0,4,1],['원단·부자재','SS 2차 원단 스와치 요청','디자인 H','11/29',0,1,0]]},
  t_logi:{t:'물류팀',d:'배송·입출고·재고·CS·고객문의·반품 양품화·혜림사(시야게/검품) 핸들링. 판매 대시보드 재고 알림과 같이 봐요.',tags:['입고','출고·배송','재고·실사','CS·문의','반품·양품화','혜림사'],
   posts:[['반품·양품화','12/2 반품 일괄 처리 완료 (월요일분 포함)','물류 C','12/3',1,2,0],['CS·문의','무스탕 구김·사용감 문의 대응 방법','물류 F','12/3',1,3,0],['혜림사','코지 팬츠 2차 시야게·검품 일정 → 12/8 입고','물류 팀장','12/2',0,2,1],['입고','26FW 2차 입고 예정표','물류 C','12/2',0,1,1],['CS·문의','배송 지연 안내 문구 수정 제안','물류 F','11/29',0,1,0],['재고·실사','연말 재고실사 준비물·동선','물류 팀장','11/30',0,3,1]]},
- t_fin:{t:'경영(재무)팀 요청',d:'소장님 1인 팀이라 게시판보다 "요청 창구"로. 증빙 제출, 법인카드, 서류 발급, 급여·4대보험 문의를 여기로 보내면 상태(접수·처리 중·완료)가 보여요.',tags:['요청','지출·증빙','법인카드','서류 발급','안내'],
+ t_fin:{t:'재무팀 요청',d:'소장님 1인 팀이라 게시판보다 "요청 창구"로. 증빙 제출, 법인카드, 서류 발급, 급여·4대보험 문의를 여기로 보내면 상태(접수·처리 중·완료)가 보여요.',tags:['요청','지출·증빙','법인카드','서류 발급','안내'],
   posts:[['안내','12월 지출결의·증빙 마감 12/26','소장님','12/1',1,0,1],['요청','재직증명서 발급 요청 — 처리 완료','물류 C','11/30',0,1,0],['법인카드','촬영 소품 법인카드 영수증 제출','디자인 B','11/28',0,0,1],['지출·증빙','쇼만마 11월 광고비 세금계산서','MD E','11/27',0,1,1]]}
 };
 function deskTools(d){return '<div class="dk-tools"><div class="tabs">'+['전체'].concat(d.tags).map(function(t,i){return '<button class="'+(i?'':'on')+'" data-tag="'+t+'">'+t+'</button>'}).join('')+'</div></div><div class="dk-tools"><label class="dk-search">'+ic('search')+'<input placeholder="제목·작성자·태그로 검색" aria-label="글 검색"></label><div class="dk-my"><span>★ 즐겨찾기<b>4</b></span><span>내가 쓴 글<b>12</b></span><span>임시보관<b>1</b></span></div></div>'}
@@ -1289,12 +1289,12 @@ function openPost(p,reads){var dr=$('#drawer');if(!dr){dr=document.createElement
  requestAnimationFrame(function(){dr.classList.add('on')});dr.querySelector('.x').onclick=function(){dr.classList.remove('on')}}
 ['notice','rules','meeting','free','t_md','t_design','t_logi','t_fin'].forEach(function(id){R[id]=function(){return deskPage(id)};A[id]=function(){deskBind(id)}});
 // 주간 업무: 주간 업무 공유 (이번 주 / 다음 주 / 도움 필요)
-R.share=function(){var W=[['MD팀','MD 팀장',['지그재그 단독전 12/24–31 확정, 선물 연합전 연계','코지 히트 밴딩 팬츠 추가 오더 650장','판매중단 상품 10개 대시보드·입출고 시트 반영','쇼만마 11월 리포트 정리'],['W컨셉 브랜드데이 운영(12/4–7)','29CM 12월 세일리스트 확정','지그재그 리뷰컷·세팅컷 촬영 (MD팀 · 스튜디오 직접 예약)','지그재그 인앱광고 소재 3종'],['리뷰컷 촬영 스튜디오 대관비 결재 — 경영(재무)팀'],1],
+R.share=function(){var W=[['MD팀','MD 팀장',['지그재그 단독전 12/24–31 확정, 선물 연합전 연계','코지 히트 밴딩 팬츠 추가 오더 650장','판매중단 상품 10개 대시보드·입출고 시트 반영','쇼만마 11월 리포트 정리'],['W컨셉 브랜드데이 운영(12/4–7)','29CM 12월 세일리스트 확정','지그재그 리뷰컷·세팅컷 촬영 (MD팀 · 스튜디오 직접 예약)','지그재그 인앱광고 소재 3종'],['리뷰컷 촬영 스튜디오 대관비 결재 — 재무팀'],1],
  ['디자인팀','디자인 팀장',['SS 1차 샘플 4종 입고','룩북 촬영 콘티 확정','칸 어패럴 12월 생산 일정 확인'],['12/4 룩북 촬영','SS 2차 원단 스와치'],[],0],
  ['물류팀','물류 팀장',['12/2 반품 일괄 처리(월요일분 포함)','무스탕 양품화 재검수','CS 문의 처리 — 무스탕 구김·사용감'],['코지 팬츠 2차 혜림사 검품 → 입고(12/8)','연말 재고실사 준비'],['보관 공간 부족 — 무스탕 구김 이슈'],1],
- ['경영(재무)팀','소장님',['11월 급여·4대보험 처리','11월 지출 증빙 정리'],['12월 지출결의 마감 안내(12/26)','연말정산 서류 안내'],[],0]];
+ ['재무팀','소장님',['11월 급여·4대보험 처리','11월 지출 증빙 정리'],['12월 지출결의 마감 안내(12/26)','연말정산 서류 안내'],[],0]];
  return ph({crumb:crumbOf('share'),title:'주간 업무',desc:'팀별로 매주 한 번 "한 일 / 할 일 / 도움 필요"를 같은 양식으로. 다른 팀이 뭘 하는지, 누가 막혀 있는지 한 화면에서 봐요.',act:'<div class="tabs"><button class="on">12월 1주차</button><button>11월 4주차</button><button>지난 주차</button></div><button class="btn pri">'+ic('plus')+'이번 주 공유 쓰기</button>',mock:'예시 내용(이번 주 실제 업무를 참고해 적은 예시). 금요일 오후에 안 쓴 팀에 알림 가는 기능은 로그인 단계에서.'})
- +'<div class="mock-note" style="border-style:solid;background:rgba(255,255,255,.7)"><b>이번 주 공유</b> '+tdot('MD팀 · 디자인팀 · 물류팀 · 경영(재무)팀')+' <span class="muted">4팀 모두 작성</span><span style="margin-left:auto" class="muted">도움 필요 2건</span></div>'
+ +'<div class="mock-note" style="border-style:solid;background:rgba(255,255,255,.7)"><b>이번 주 공유</b> '+tdot('MD팀 · 디자인팀 · 물류팀 · 재무팀')+' <span class="muted">4팀 모두 작성</span><span style="margin-left:auto" class="muted">도움 필요 2건</span></div>'
  +'<div class="wkc">'+W.map(function(w,i){return '<div class="c"><h3>'+av(w[1].slice(-1)==='장'?'팀':w[1].slice(-1),i)+tdot(w[0])+'<span class="sm muted" style="font-weight:400">'+w[1]+' · 12/3</span>'+(w[4]?'<span class="nw" style="width:16px;height:16px;border-radius:4px;background:#D63B2F;color:#fff;font-size:9.5px;font-weight:700;display:inline-grid;place-items:center">N</span>':'')+'<span class="sm muted" style="margin-left:auto;font-weight:400">'+ic('cs')+(i+1)+'</span></h3>'
   +'<div class="sec"><div class="l">이번 주 한 일</div><ul>'+w[2].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div class="sec"><div class="l">다음 주 할 일</div><ul>'+w[3].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+(w[4].length?'':'')+(w[4]&&w[4].length?'<div class="sec help"><div class="l">도움 필요</div><ul>'+w[4].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>':'')+'</div>'}).join('')+'</div>'};
 // 자료실: 폴더 + 최근 파일 (실파일 = 구글 공유드라이브)
@@ -1461,7 +1461,7 @@ R.approval=function(){var docs=[
  ['완료','생산결제','코지 히트 밴딩 팬츠 2차 공임','MD E','11/28',['기안','팀장','대표'],3,'₩6,500,000'],
  ['반려','지출결의','촬영 소품 구매','디자인 F','11/27',['기안','팀장'],1,'₩240,000']];
  var pc={'대기':'wait','진행':'run','완료':'ok','반려':'no'};
- return ph({crumb:crumbOf('approval'),title:'전자결재',desc:'20명 규모에 맞춰 결재선은 짧게: 기안 → 팀장 → 대표, 돈 나가는 문서는 승인 뒤 경영(재무)팀이 처리 완료까지 표시. 지출·구매·생산결제·휴가를 한 곳에서. 승인되면 생산 결제·근태로 자동 반영(예정).',act:'<button class="btn">'+ic('search')+'문서 검색</button><button class="btn pri">'+ic('plus')+'결재 올리기</button>',mock:'실제 작성·승인·알림은 로그인(구글 워크스페이스 계정) 붙는 단계에서. 공개 주소에는 개인·금액 정보를 올리지 않아요.'})
+ return ph({crumb:crumbOf('approval'),title:'전자결재',desc:'20명 규모에 맞춰 결재선은 짧게: 기안 → 팀장 → 대표, 돈 나가는 문서는 승인 뒤 재무팀이 처리 완료까지 표시. 지출·구매·생산결제·휴가를 한 곳에서. 승인되면 생산 결제·근태로 자동 반영(예정).',act:'<button class="btn">'+ic('search')+'문서 검색</button><button class="btn pri">'+ic('plus')+'결재 올리기</button>',mock:'실제 작성·승인·알림은 로그인(구글 워크스페이스 계정) 붙는 단계에서. 공개 주소에는 개인·금액 정보를 올리지 않아요.'})
  +'<div class="grid" style="margin-bottom:16px">'+[['지출결의','approval','촬영·광고·소모품'],['구매요청','pay','원단·샘플·부자재'],['생산결제','ops','공임·원단 대금'],['휴가신청','leave','연차·반차·경조'],['출장·외근','work','미팅·시장조사']].map(function(t,i){return '<button class="c gl s3" style="text-align:left;'+(i===4?'':'')+'grid-column:span '+(i<4?3:12)+'" type="button"><div style="display:flex;align-items:center;gap:10px">'+ic(t[1])+'<b style="font-size:14px;font-weight:600">'+t[0]+'</b><span class="muted sm" style="margin-left:auto">새로 쓰기 →</span></div><div class="sm muted" style="margin-top:8px">'+t[2]+'</div></button>'}).join('').replace('grid-column:span 12','grid-column:span 12;display:none')+'</div>'
  +'<div class="c"><div class="ch"><div class="tabs"><button class="on">결재할 문서<span class="n">3</span></button><button>내가 올린 문서<span class="n">2</span></button><button>참조<span class="n">1</span></button><button>완료</button></div></div><div class="tblw"><table><tr><th>상태</th><th>종류</th><th>제목</th><th>기안</th><th>결재선</th><th class="r">금액</th><th class="r">올린 날</th></tr>'
  +docs.map(function(d,i){return '<tr><td><span class="pill '+pc[d[0]]+'">'+d[0]+'</span></td><td class="sm">'+d[1]+'</td><td><b style="font-weight:500">'+d[2]+'</b></td><td><span style="display:inline-flex;align-items:center;gap:8px">'+av(d[3].slice(-1),i)+d[3]+'</span></td><td><div class="steps" title="'+d[5].join(' → ')+'">'+d[5].map(function(s,j){return '<i class="'+(j<d[6]?'d':(j===d[6]&&d[0]!=='완료'&&d[0]!=='반려'?'cur':''))+'"></i>'}).join('')+'</div><div class="sm muted" style="margin-top:4px">'+d[5].join(' → ')+'</div></td><td class="r">'+d[7]+'</td><td class="r muted">'+d[4]+'</td></tr>'}).join('')+'</table></div></div>'};
@@ -3434,7 +3434,7 @@ function formN(p) {
 
 // ---------- v51 휴가 (연차·반차) + 구성원·결재선 (12/15)
 const ADMIN0 = "gj.choi@pillowbook.kr";
-const TEAMS = [["md", "MD팀"], ["design", "디자인팀"], ["logi", "물류팀"], ["fin", "경영(재무)팀"], ["ceo", "대표"]];
+const TEAMS = [["md", "MD팀"], ["design", "디자인팀"], ["logi", "물류팀"], ["fin", "재무팀"], ["ceo", "대표"]];
 const TEAMN = Object.fromEntries(TEAMS);
 const LTYPE = ["연차", "오전 반차", "오후 반차"];
 const LST = { org: null, orgReady: false, leaves: [], err: "", y: new Date().getFullYear(), m: new Date().getMonth() };
@@ -3457,11 +3457,11 @@ function lineFor(email) {
 }
 const leaveTx0 = l => (l.type === "연차" ? (l.date === l.end ? dlab(l.date) : dlab(l.date) + " ~ " + dlab(l.end)) + " 연차 " + l.days + "일" : dlab(l.date) + " " + l.type);
 const leaveTxt = l => l.cx ? "휴가 취소 · " + leaveTx0(l) : leaveTx0(l) + (l.chg && l.was ? " (변경 전 " + l.was + ")" : "");
-// 12/18 국주: 승인된 휴가를 바꾸는 건 새 신청으로 다시 팀장 → 대표 → 경영(재무)팀. chg = 원래 휴가 id, cx = 쉬지 않기로(취소). 새 신청이 최종 승인되면 원래 휴가는 화면에서 '변경됨'(저장된 문서는 그대로)
+// 12/18 국주: 승인된 휴가를 바꾸는 건 새 신청으로 다시 팀장 → 대표 → 재무팀. chg = 원래 휴가 id, cx = 쉬지 않기로(취소). 새 신청이 최종 승인되면 원래 휴가는 화면에서 '변경됨'(저장된 문서는 그대로)
 function chgMark(L) { const M = {}; L.forEach(l => { M[l.id] = l; }); L.forEach(l => { const o = l.chg && M[l.chg]; if (!o || o.uid !== l.uid) return; if (l.status === "승인") { o.status = l.cx ? "취소됨" : "변경됨"; o.chBy = l.id; } else if (l.status === "대기") o.chW = l.id; }); return L; }
 const stPill = s => '<span class="pill ' + ({ "승인": "ok", "대기": "wait", "반려": "no", "취소": "" }[s] || "") + '">' + E(s) + "</span>";
 const lineTxt = l => ((l.line || []).map((x, i) => E(x.role) + " " + E(nameByEmail(x.email)) + (x.st === "승인" ? " ✓" : x.st === "반려" ? " ✕" : i === l.step && l.status === "대기" ? " (대기)" : "")).join(" → ") || "결재선 없음")
-  + (l.status === "승인" || l.recv ? " → 경영(재무)팀 " + (l.recv ? "접수 ✓" : "(접수 대기)") : "") + (l.late ? " · 사후 제출" : "");
+  + (l.status === "승인" || l.recv ? " → 재무팀 " + (l.recv ? "접수 ✓" : "(접수 대기)") : "") + (l.late ? " · 사후 제출" : "");
 const isFinMe = () => { const o = LST.org || {}, e = myEmail(); return !!e && ((o.team || {})[e] === "fin" || ((o.leads || {}).fin || "") === e); };
 
 function listenLeave() {
@@ -3497,7 +3497,7 @@ function heat() {
 function leavePage() {
   const g = gate();
   const adm = !g && isAdminMe();
-  const head = W.ph({ crumb: W.crumbOf ? W.crumbOf("leave") : "휴가", title: "휴가", desc: "연차·오전 반차(14시 출근)·오후 반차(14시 퇴근)만 관리해요. 신청하면 팀장 → 대표 순서로 결재되고(팀장이 없는 디자인팀은 대표 바로), 대표 결재가 끝나면 경영(재무)팀이 접수해요. 승인된 휴가를 바꾸거나 취소할 땐 ‘변경 신청’을 올리면 같은 순서로 다시 결재돼요. 급해서 먼저 다녀온 휴가는 ‘사후 제출’로 올리면 돼요.",
+  const head = W.ph({ crumb: W.crumbOf ? W.crumbOf("leave") : "휴가", title: "휴가", desc: "연차·오전 반차(14시 출근)·오후 반차(14시 퇴근)만 관리해요. 신청하면 팀장 → 대표 순서로 결재되고(팀장이 없는 디자인팀은 대표 바로), 대표 결재가 끝나면 재무팀이 접수해요. 승인된 휴가를 바꾸거나 취소할 땐 ‘변경 신청’을 올리면 같은 순서로 다시 결재돼요. 급해서 먼저 다녀온 휴가는 ‘사후 제출’로 올리면 돼요.",
     act: g ? "" : (adm ? '<button class="btn" data-org51>' + (W.ic ? W.ic("ops") : "") + "구성원·결재선</button>" : "") + '<button class="btn pri" data-new51>' + (W.ic ? W.ic("plus") : "") + "휴가 신청</button>" });
   if (g) return head + g;
   if (!LST.orgReady) return head + '<div class="c"><div class="empty50">불러오는 중…</div></div>';
@@ -3510,12 +3510,12 @@ function leavePage() {
   const used = mine.filter(l => !l.cx && l.status === "승인" && l.date.slice(0, 4) === Y).reduce((a, l) => a + (l.days || 0), 0);
   const wait = mine.filter(l => !l.cx && l.status === "대기").reduce((a, l) => a + (l.days || 0), 0);
   const todo = LST.leaves.filter(l => l.status === "대기" && (l.next || "").toLowerCase() === mail);
-  const bal = '<div class="c s5"><div class="ch"><h2>내 연차</h2><span class="pill">' + Y + "년</span></div><div class=\"bal\"><div class=\"k dk\"><div class=\"l\">남은 연차</div><div class=\"v\" style=\"font-size:15px\">정리 전</div></div><div class=\"k\"><div class=\"l\">사용 (승인)</div><div class=\"v\">" + used + "<small>일</small></div></div><div class=\"k\"><div class=\"l\">승인 대기</div><div class=\"v\">" + wait + '<small>일</small></div></div></div><div class="sm muted" style="margin-top:12px">남은 연차는 경영(재무)팀에서 연차 일수 받으면 넣을 예정 · 반차 = 0.5일 · 주말은 빼고 계산 (공휴일은 직접 빼서 신청)</div></div>';
+  const qm = window.PBQ && PBQ.mine(Y), bal = '<div class="c s5"><div class="ch"><h2>내 연차</h2><span class="pill">' + Y + "년</span></div><div class=\"bal\"><div class=\"k dk\"><div class=\"l\">남은 연차</div>" + (qm && qm.set ? "<div class=\"v\">" + PBQ.fmt(qm.left) + "<small>일</small></div>" : "<div class=\"v\" style=\"font-size:15px\">일수 넣기 전</div>") + "</div><div class=\"k\"><div class=\"l\">사용 (승인)</div><div class=\"v\">" + (qm ? PBQ.fmt(qm.p + used) : used) + "<small>일</small></div></div><div class=\"k\"><div class=\"l\">승인 대기</div><div class=\"v\">" + wait + '<small>일</small></div></div></div><div class="sm muted" style="margin-top:12px">' + (qm && qm.set ? "총 " + PBQ.fmt(qm.t) + "일" + (qm.p ? " · 그룹웨어 전에 쓴 " + PBQ.fmt(qm.p) + "일 포함" : "") : "총 연차 일수는 재무팀이나 관리자가 넣어요") + ' · 반차 = 0.5일 · 주말은 빼고 계산 (공휴일은 직접 빼서 신청)</div></div>';
   const appr = '<div class="c s7"><div class="ch"><h2>내가 승인할 것</h2><span class="pill' + (todo.length ? " wait" : "") + '">' + todo.length + "</span></div>" + (todo.length ? '<div class="list">' + todo.map(l => '<div class="row"><div class="t" data-lo68="' + l.id + '" style="cursor:pointer"><b>' + E(l.name) + " · " + E(leaveTxt(l)) + "</b><span>" + E(TEAMN[l.team] || "팀 미지정") + (l.reason ? " · " + E(l.reason) : "") + " · " + lineTxt(l) + '</span></div><button class="btn pri" data-ok51="' + l.id + '">승인</button><button class="btn" data-no51="' + l.id + '">반려</button></div>').join("") + "</div>" : '<div class="empty50">승인할 휴가가 없어요.</div>') + "</div>";
   const hist = '<div class="c s12"><div class="ch"><h2>내 신청 내역</h2></div>' + (mine.length ? '<div class="list">' + mine.slice(0, 60).map(l => '<div class="row"><div class="t" data-lo68="' + l.id + '" style="cursor:pointer"><b>' + E(leaveTxt(l)) + "</b><span>" + lineTxt(l) + (l.reason ? " · " + E(l.reason) : "") + (l.why ? " · 반려 사유: " + E(l.why) : "") + (l.chW ? " · 변경 신청 결재 중" : "") + (+l.cn > 0 ? " · 메모 " + l.cn : "") + "</span></div>" + stPill(l.status) + (l.status === "승인" && !l.cx && !l.chW ? '<button class="btn" data-ch68="' + l.id + '">변경 신청</button>' : "") + (l.status === "대기" ? '<button class="btn" data-cx51="' + l.id + '">신청 취소</button>' : "") + "</div>").join("") + "</div>" : '<div class="empty50">아직 신청한 휴가가 없어요.</div>') + "</div>";
   const rq = isFinMe() ? LST.leaves.filter(l => l.status === "승인" && !l.recv) : [];
-  const fin = isFinMe() ? '<div class="c s12"><div class="ch"><h2>경영(재무)팀 접수</h2><span class="pill' + (rq.length ? " wait" : "") + '">' + rq.length + '</span><span class="sm muted" style="margin-left:auto">대표 결재까지 끝난 휴가 신청서 · 확인하면 접수 완료</span></div>' + (rq.length ? '<div class="list">' + rq.map(l => '<div class="row"><div class="t" data-lo68="' + l.id + '" style="cursor:pointer"><b>' + E(l.name) + " · " + E(leaveTxt(l)) + "</b><span>" + E(TEAMN[l.team] || "팀 미지정") + " · " + lineTxt(l) + (l.reason ? " · " + E(l.reason) : "") + '</span></div><button class="btn pri" data-rc51="' + l.id + '">접수 완료</button></div>').join("") + "</div>" : '<div class="empty50">접수할 신청서가 없어요.</div>') + "</div>" : "";
-  return head + warn + '<div class="grid">' + bal + appr + fin + heat() + hist + "</div>";
+  const fin = isFinMe() ? '<div class="c s12"><div class="ch"><h2>재무팀 접수</h2><span class="pill' + (rq.length ? " wait" : "") + '">' + rq.length + '</span><span class="sm muted" style="margin-left:auto">대표 결재까지 끝난 휴가 신청서 · 확인하면 접수 완료</span></div>' + (rq.length ? '<div class="list">' + rq.map(l => '<div class="row"><div class="t" data-lo68="' + l.id + '" style="cursor:pointer"><b>' + E(l.name) + " · " + E(leaveTxt(l)) + "</b><span>" + E(TEAMN[l.team] || "팀 미지정") + " · " + lineTxt(l) + (l.reason ? " · " + E(l.reason) : "") + '</span></div><button class="btn pri" data-rc51="' + l.id + '">접수 완료</button></div>').join("") + "</div>" : '<div class="empty50">접수할 신청서가 없어요.</div>') + "</div>" : "";
+  return head + warn + '<div class="grid">' + bal + appr + fin + (window.PBQ ? PBQ.card(+Y) : "") + heat() + hist + "</div>";
 }
 
 function openL(l) {      // 휴가 상세 + 메모
@@ -3527,7 +3527,7 @@ function openL(l) {      // 휴가 상세 + 메모
 function formLeave(old) {
   const dr = drawer(); dr.dataset.n50 = ""; dr.dataset.ap68 = "";
   const t = old ? old.date : ymd(new Date()), L = lineFor(myEmail());
-  dr.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 style="font-size:18px;font-weight:600">' + (old ? "휴가 변경 신청" : "휴가 신청") + '</h2><div class="sm muted">' + (old ? "지금 승인된 휴가: " + E(leaveTx0(old)) + "<br>" : "") + "결재선: " + (L.length ? L.map(x => E(x.role) + " " + E(nameByEmail(x.email))).join(" → ") + " → 경영(재무)팀" : "설정 전") + "</div></div>"
+  dr.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 style="font-size:18px;font-weight:600">' + (old ? "휴가 변경 신청" : "휴가 신청") + '</h2><div class="sm muted">' + (old ? "지금 승인된 휴가: " + E(leaveTx0(old)) + "<br>" : "") + "결재선: " + (L.length ? L.map(x => E(x.role) + " " + E(nameByEmail(x.email))).join(" → ") + " → 재무팀" : "설정 전") + "</div></div>"
     + '<div class="bd f50">' + (old ? '<label>어떻게 바꿀까요?</label><div class="kd59"><button type="button" class="chip on" data-cm68="">날짜·종류 바꾸기</button><button type="button" class="chip" data-cm68="1">휴가 취소 (안 쉬기로 함)</button></div>' : "") + '<div id="lw68"><label for="lt51">종류</label><select id="lt51">' + LTYPE.map(x => "<option" + (old && old.type === x ? " selected" : "") + ">" + x + "</option>").join("") + "</select>"
     + '<label for="ld51">날짜</label><input type="text" id="ld51" value="' + t + '" placeholder="YYYY-MM-DD">'
     + '<div id="le51w"><label for="le51">끝나는 날 (연차 여러 날일 때)</label><input type="text" id="le51" value="' + (old ? old.end : t) + '" placeholder="YYYY-MM-DD"></div>'
@@ -3639,7 +3639,7 @@ function wire() {
   homeNews(); setTimeout(homeNews, 1500);
   return true;
 }
-window.PBFS = { db, au: { auth, signInWithCredential, OAuthProvider }, ST, LST, isAdminMe, isFinMe, lineFor, nameByEmail, teamOf, TEAMN, leaveTxt, openNotice: id => { const p = ST.notices.find(x => x.id === id); if (p) openN(p); }, myEmail, nameOf, drawer, fs: { collection, where, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction, setDoc, updateDoc, deleteDoc, writeBatch, increment, Bytes } };
+window.PBFS = { refreshLeave, db, au: { auth, signInWithCredential, OAuthProvider }, ST, LST, isAdminMe, isFinMe, lineFor, nameByEmail, teamOf, TEAMN, leaveTxt, openNotice: id => { const p = ST.notices.find(x => x.id === id); if (p) openN(p); }, myEmail, nameOf, drawer, fs: { collection, where, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction, setDoc, updateDoc, deleteDoc, writeBatch, increment, Bytes } };
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
@@ -3647,10 +3647,11 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="slots_fs.js?v=1216b" defer></script>
 <script src="clr_fs.js?v=1218d" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
-<script src="notice_fs.js?v=1218a" defer></script>
-<script src="files_fs.js?v=1218a" defer></script>
-<script src="appr_fs.js?v=1218a" defer></script>
-<script src="seat_fs.js?v=1218a" defer></script>
+<script src="notice_fs.js?v=1218b" defer></script>
+<script src="files_fs.js?v=1218b" defer></script>
+<script src="appr_fs.js?v=1218b" defer></script>
+<script src="leave_fs.js?v=1218b" defer></script>
+<script src="seat_fs.js?v=1218b" defer></script>
 <script src="move_addr.js?v=1217b" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">

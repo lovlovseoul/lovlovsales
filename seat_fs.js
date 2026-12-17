@@ -5,7 +5,7 @@
 const X = window.PBX, F = window.PBFS, B = window.PBF; if (!X || !F || !B) return;
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KS = ['외근', '직출', '직퇴', '출장'], TN = { md: 'MD팀', design: '디자인팀', logi: '물류팀', fin: '경영(재무)팀', ceo: '대표' }, WD = '일월화수목금토';
+const KS = ['외근', '직출', '직퇴', '출장'], TN = { md: 'MD팀', design: '디자인팀', logi: '물류팀', fin: '재무팀', ceo: '대표' }, WD = '일월화수목금토';
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }, add = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const today = () => ymd(new Date()), lab = s => (+s.slice(5, 7)) + '/' + (+s.slice(8)) + ' (' + WD[pd(s).getDay()] + ')', DT = /^\d{4}-\d{2}-\d{2}$/;
@@ -41,7 +41,7 @@ function inner() {
     + '<div class="c" style="margin-top:14px"><div class="ch"><h2>이후 7일</h2><span class="sm muted" style="margin-left:8px">' + lab(add(P.d, 1)) + ' ~ ' + lab(add(P.d, 7)) + '</span></div>' + (wk.join('') || '<div class="empty50">등록된 일정이 없어요.</div>') + '</div>';
 }
 function page() {
-  const g = gate(), head = X.ph({ crumb: X.crumbOf('where'), title: '근무 현황', desc: '외근·출장, 연차, 반차를 날짜별로 봐요. 지난 날짜도 남아 있어요. 외근·직출·직퇴·출장은 본인이 등록하고, 연차·반차는 휴가 신청이 올라오면 자동으로 떠요. 출퇴근 시간은 기록하지 않아요.', act: g ? '' : '<button class="btn" data-sl59>' + X.ic('leave') + '휴가 신청</button><button class="btn pri" data-sn59>' + X.ic('pin') + '외근·출장 등록</button>' });
+  const g = gate(), head = X.ph({ crumb: X.crumbOf('where'), title: '근무 현황', desc: '외근·출장, 연차, 반차를 날짜별로 봐요. 지난 날짜도 남아 있어요. 외근·직출·직퇴·출장은 본인이 등록하고, 연차·반차는 휴가 신청이 올라오면 자동으로 떠요.', act: g ? '' : '<button class="btn" data-sl59>' + X.ic('leave') + '휴가 신청</button><button class="btn pri" data-sn59>' + X.ic('pin') + '외근·출장 등록</button>' });
   return g ? head + g : head + '<div id="wb68">' + inner() + '</div><div class="c" id="wm68w" style="margin-top:14px"><div id="wm68"></div></div>';
 }
 let mk = '';
@@ -73,15 +73,17 @@ function form(id) {
 // ---------- 홈 '결재 대기' 카드
 function homeHTML() {
   if (!ST.ready) return '<div class="sm muted">로그인 확인 중…</div>'; if (!ST.user) return '<div class="sm muted">회사 계정으로 로그인하면 내 결재와 오늘 근무 현황이 떠요.</div>'; if (!ST.staff) return '<div class="sm muted">회사 계정(@pillowbook.kr)으로 로그인해야 볼 수 있어요.</div>';
-  const A = X.appr || { todo: () => [], recv: () => [], mine: () => [] }, a = todo(), b = recv(), m = mine(), t = today(), o = outs(t), l = offs(t), row = (h, s, p) => '<div class="row" data-go="leave" style="cursor:pointer"><div class="t"><b>' + h + '</b><span>' + s + '</span></div>' + p + '</div>';
-  const aw = (x, s, p) => '<div class="row" data-nofmt data-go="approval" data-ao68="' + x.id + '" style="cursor:pointer"><div class="t"><b>' + E(x.title) + '</b><span>' + s + '</span></div>' + p + '</div>', won = x => x.amt ? ' · ₩' + Number(x.amt).toLocaleString('ko-KR') : '';
-  const L = A.todo().map(x => aw(x, E(x.kind) + ' · ' + E(x.name) + won(x), '<span class="pill wait">결재하기</span>')).concat(A.recv().map(x => aw(x, E(x.kind) + ' · 승인 끝남' + won(x), '<span class="pill wait">처리하기</span>')), a.map(x => row(E(x.name) + ' · ' + E(ltx(x)), '휴가 신청 · ' + (TN[x.team] || '팀 미지정'), '<span class="pill wait">승인하기</span>')).concat(b.map(x => row(E(x.name) + ' · ' + E(ltx(x)), '대표 결재 끝남', '<span class="pill wait">접수하기</span>')), m.map(x => row('내 휴가 · ' + E(ltx(x)), '다음 결재: ' + E(nameOf((x.next || '').toLowerCase())), '<span class="pill">기다리는 중</span>')), A.mine().map(x => aw(x, '다음 결재: ' + E(nameOf((x.next || '').toLowerCase())), '<span class="pill">기다리는 중</span>'))));
-  return (L.length ? '<div class="list">' + L.slice(0, 4).join('') + '</div>' + (L.length > 4 ? '<button class="pmore" data-go="approval">' + (L.length - 4) + '개 더 보기</button>' : '') : '<div class="sm muted">지금 내가 처리할 결재가 없어요.</div>')
-    + '<div class="sh59"><b>오늘 근무 현황</b><a href="#where" data-go="where">전체 ' + (X.ic ? X.ic('arrow') : '') + '</a></div>' + (o.length || l.length ? '<div>' + o.map(x => '<span class="ch59"><em>' + x.k + '</em>' + E(x.n) + (x.p ? ' · ' + E(x.p) : '') + (x.t ? ' · ' + E(x.t) : '') + '</span>').concat(l.map(x => '<span class="ch59 lv' + (x.w ? ' w' : '') + '"><em>' + E(x.l.type) + '</em>' + E(x.n) + (x.w ? ' (승인 대기)' : '') + '</span>')).join('') + '</div>' : '<div class="sm muted">오늘 등록된 외근·휴가가 없어요.</div>');
+  const A = X.appr || { todo: () => [], recv: () => [], mine: () => [] }, a = todo(), b = recv(), m = mine(), t = today(), o = outs(t), l = offs(t), nx = x => '다음 결재: ' + E(nameOf((x.next || '').toLowerCase())), PW = s => '<span class="pill wait">' + s + '</span>', PG = '<span class="pill">기다리는 중</span>';
+  const row = (h, s, p) => '<div class="row" data-go="leave" style="cursor:pointer"><div class="t"><b>' + h + '</b><span>' + s + '</span></div>' + p + '</div>', aw = (x, s, p) => '<div class="row" data-nofmt data-go="approval" data-ao68="' + x.id + '" style="cursor:pointer"><div class="t"><b>' + E(x.title) + '</b><span>' + s + '</span></div>' + p + '</div>', won = x => x.amt ? ' · ₩' + Number(x.amt).toLocaleString('ko-KR') : '';
+  const L1 = A.todo().map(x => aw(x, E(x.kind) + ' · ' + E(x.name) + won(x), PW('결재하기'))).concat(A.recv().map(x => aw(x, E(x.kind) + ' · 승인 끝남' + won(x), PW('처리하기'))), A.mine().map(x => aw(x, '내가 올림 · ' + nx(x), PG)));
+  const L2 = a.map(x => row(E(x.name) + ' · ' + E(ltx(x)), '휴가 신청 · ' + (TN[x.team] || '팀 미지정'), PW('승인하기'))).concat(b.map(x => row(E(x.name) + ' · ' + E(ltx(x)), '대표 결재 끝남', PW('접수하기'))), m.map(x => row('내 휴가 · ' + E(ltx(x)), nx(x), PG)));
+  const hd = (n, c, g) => '<div class="sh59"><b>' + n + (c ? ' <span class="pill' + (c > 0 ? ' wait' : '') + '">' + c + '</span>' : '') + '</b><a href="#' + g + '" data-go="' + g + '">' + { approval: '전자결재로 가기 ', leave: '휴가로 가기 ', where: '전체 보기 ' }[g] + (X.ic ? X.ic('arrow') : '') + '</a></div>', sec = (n, L, g, none) => hd(n, L.length, g) + (L.length ? '<div class="list">' + L.slice(0, 3).join('') + '</div>' + (L.length > 3 ? '<button class="pmore" data-go="' + g + '">' + (L.length - 3) + '개 더 보기</button>' : '') : '<div class="sm muted">' + none + '</div>');
+  return sec('전자결재', L1, 'approval', '처리할 전자결재가 없어요.') + sec('휴가', L2, 'leave', '처리할 휴가가 없어요.')
+    + hd('근무 현황', 0, 'where') + (o.length || l.length ? '<div>' + chips(o, l) + '</div>' : '<div class="sm muted">오늘 등록된 외근·휴가가 없어요.</div>');
 }
 function home() {
   if (!X.cur || X.cur.id !== 'home') return; const h = $$('#page .c h2').find(x => x.textContent.trim() === '결재 대기'), c = h && h.closest('.c'); if (!c) return;
-  c.classList.remove('exc'); const pe = $('.ch .pill.ex', c); if (pe) pe.remove(); const mo = $('.ch .more', c); if (mo && !mo.dataset.v68) { mo.dataset.v68 = 1; mo.setAttribute('href', '#approval'); mo.innerHTML = '전자결재 ' + (X.ic ? X.ic('arrow') : ''); }
+  c.classList.remove('exc'); const pe = $('.ch .pill.ex', c); if (pe) pe.remove(); const mo = $('.ch .more', c); if (mo) mo.remove();
   let b = $('.seat59', c); if (!b) { Array.from(c.children).forEach(x => { if (!x.classList.contains('ch') && !x.classList.contains('hedt')) x.remove(); }); b = document.createElement('div'); b.className = 'seat59'; c.appendChild(b); } const n = homeHTML(); if (b._h !== n) { b.innerHTML = n; b._h = n; }
 }
 // 캘린더 · 홈 '이번 주' 에 실제 휴가 (예시 휴가는 지움)
@@ -102,7 +104,7 @@ const st = document.createElement('style'); st.textContent = `
 .wt68{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.wt68>.btn{margin-left:auto}.mr68{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;width:100%;text-align:left;font:inherit;color:inherit;padding:10px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:start}.mr68>b{font-weight:600;padding-top:4px}.mr68:hover>b{text-decoration:underline;text-underline-offset:3px}.mr68 .ch59{margin-bottom:4px}.ps68 td,.ps68 th{white-space:nowrap}.wr59{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start;font-size:12.5px}.wr59:first-of-type{border-top:0}.wr59>b{font-weight:600;padding-top:4px}
 .ch59{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(17,17,17,.05);margin:0 6px 6px 0;max-width:100%;overflow-wrap:anywhere}.ch59 em{font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#E3ECF7;color:#1F4E86;white-space:nowrap}.ch59.lv em{background:#E4F0E6;color:#2C6A3F}.ch59.w{opacity:.65}
 html.dark .ch59{background:rgba(255,255,255,.08)}html.dark .ch59 em{background:#23405F;color:#CFE2F8}html.dark .ch59.lv em{background:#23472E;color:#CDEBD5}
-.sh59{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}.sh59 b{font-weight:600}.sh59 a{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:4px}.sh59 svg{width:14px;height:14px}
+.seat59 .sh59:first-child{margin-top:0;padding-top:0;border-top:0}.sh59{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}.sh59 b{font-weight:600}.sh59 a{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:4px}.sh59 svg{width:14px;height:14px}
 .kd59{display:flex;gap:6px;flex-wrap:wrap}.g59{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f50 input[type=date]{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--card,#fff);color:var(--ink);outline:0}html.dark .f50 input[type=date]{color-scheme:dark}
 `; document.head.appendChild(st);
 if (X.cur && X.cur.id === 'where') X.go('where'); sync();
