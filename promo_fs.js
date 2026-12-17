@@ -33,10 +33,11 @@ function nSale(s) {
   return o;
 }
 // 저장 형태 (Firestore 는 배열 안 배열을 못 넣어서 세부 구간은 {a,b,t} 로)
+const nMkt = L => (Array.isArray(L) ? L : []).slice(0, 60).map(m => ({ i: String(m && m.i || '').replace(/[^\w]/g, '').slice(0, 24), t: tx(m && m.t, 200), w: tx(m && m.w, 40), d: DAY.test(m && m.d) ? m.d : '', m: tx(m && m.m, 400), ok: !!(m && m.ok), u: tx(m && m.u, 40) })).filter(m => m.i && m.t);   // 마케팅 준비 (v62)
 function nDoc(d) {
-  const o = { br: d.br === '레세터' ? '레세터' : '로브로브', ch: tx(d.ch, 30), t: tx(d.t, 120), typ: ['excl', 'big', 'gen'].includes(d.typ) ? d.typ : (d.k === 'big' ? 'big' : 'excl'),
+  const o = { br: d.br === '레세터' ? '레세터' : '로브로브', ch: tx(d.ch, 30), t: tx(d.t, 120), typ: ['excl', 'big', 'gen', 'clr'].includes(d.typ) ? d.typ : (d.k === 'big' ? 'big' : 'excl'),
     a: DAY.test(d.a) ? d.a : '', ta: HM.test(d.ta) ? d.ta : '', b: DAY.test(d.b) ? d.b : '', tb: HM.test(d.tb) ? d.tb : '', tbd: !!d.tbd,
-    goal: num(d.goal) || 0, main: tx(d.main, 400), items: (Array.isArray(d.items) ? d.items : []).map(x => tx(x, 120)), note: tx(d.note, 1500), rules: (d.rules || []).map(x => tx(x, 500)),
+    goal: num(d.goal) || 0, gs: Math.min(100, Math.max(0, num(d.gs) || 0)), mkt: nMkt(d.mkt), main: tx(d.main, 400), items: (Array.isArray(d.items) ? d.items : []).map(x => tx(x, 120)), note: tx(d.note, 1500), rules: (d.rules || []).map(x => tx(x, 500)),
     sub: (Array.isArray(d.sub) ? d.sub : []).map(q => Array.isArray(q) ? { a: q[0], b: q[1], t: q[2] } : q).filter(q => q && DT.test(q.a) && DT.test(q.b)).map(q => ({ a: q.a, b: q.b, t: tx(q.t, 60) })),
     sale: nSale(d.sale), del: !!d.del };
   return o;
@@ -44,20 +45,20 @@ function nDoc(d) {
 function toPromo(id, d, meta) {                        // 화면(PROMO) 형태
   const p = { id, br: d.br, ch: d.ch, t: d.t, typ: d.typ, a: d.a, ta: d.ta, b: d.b, tb: d.tb };
   if (d.typ === 'big') p.k = 'big';
-  if (d.tbd) p.tbd = 1; if (d.goal) p.goal = d.goal; if (d.main) p.main = d.main; if (d.items.length) p.items = d.items;
+  if (d.tbd) p.tbd = 1; if (d.goal) p.goal = d.goal; if (d.gs) p.gs = d.gs; if (d.mkt.length) p.mkt = d.mkt; if (d.main) p.main = d.main; if (d.items.length) p.items = d.items;
   if (d.note) p.note = d.note; if (d.rules.length) p.rules = d.rules; if (d.sub.length) p.sub = d.sub.map(q => [q.a, q.b, q.t]);
   if (d.sale) p.sale = d.sale;
   if (meta) p.upd = meta;
   return p;
 }
-const BASE = X.PROMO.slice(), BDOC = {}; BASE.forEach(p => { BDOC[p.id] = nDoc(p); });
+const BASE = X.PROMO.concat(X.CLR || []), BDOC = {}; BASE.forEach(p => { BDOC[p.id] = nDoc(p); });
 // 파일(index.html PROMO)이 나중에 바뀌면: 화면에서 고친 칸은 화면 값, 안 고친 칸은 새 파일 값 (12/17 — 29CM 클리어런스가 시험 저장본에 가려졌던 것)
 // 문서의 bs = 그 문서를 저장할 때의 파일 값. bs 가 생기기 전 문서는 OLD(12/16 파일 값)로 비교
 const OLD = {"29cl": {"id": "29cl", "br": "로브로브", "ch": "29CM", "t": "단독전 (클리어런스)", "a": "2026-12-21", "ta": "10:00", "b": "2026-12-28", "tb": "10:00", "tbd": 1, "main": "클리어런스 제품 + 미정", "note": "전사 기획전 '클리어런스'", "typ": "excl"}, "29day_2612": {"id": "29day_2612", "br": "로브로브", "ch": "29CM", "t": "이구데이 (12월)", "a": "2026-12-27", "ta": "10:00", "b": "2026-12-31", "tb": "23:59", "sub": [["2026-12-27T10:00", "2026-12-28T23:59", "티징"], ["2026-12-29T00:00", "2026-12-31T23:59", "본편"]], "goal": 13000000, "main": "플러쉬 퍼 하프 코트 · 퍼 라인 엠에이원 자켓 3색 · 스너그 하이넥 퍼 자켓 · 샤기 리버시블 스트링 무스탕 · 밀키 블룸 퍼 자켓 · (캡슐 신상) 보헤미안 리버시블 무스탕", "note": "29CM 매달 정기 행사(12월분, 12/16 신청 완료) · 최저가 조건 아님(29CM 단독전 아님) — 타 플랫폼 최저가를 피해서, 최저가여도 괜찮은 상품만 A안과 같게 제출 · 목표 5일(티징 포함) 1,300만 = 티징 일 200만 · 본편 일 300만 · 주요 노출 지면 없음 · 마케팅: 쇼만마 메타 광고 · 자사 인스타그램", "rules": ["전 상품 참여 신청", "장바구니 쿠폰 30% (29CM 40% 부담)", "할인 기준 = A안(W컨셉)과 동일 · 지그재그 단독·더컨 단독 상품 제외", "캡슐 발매 신상 23개는 W컨셉 캡슐 기획전 할인율과 동일", "메인 최종가(쿠폰 후): 플러쉬 48% 106,603 · MA-1 47% 89,047 · 스너그 47% 131,446 · 샤기 46% 128,526 · 밀키 블룸 45% 112,756 · 보헤미안 36% 197,127"], "items": ["플러쉬 퍼 하프 코트", "퍼 라인 엠에이원 자켓", "스너그 하이넥 퍼 자켓", "샤기 리버시블 스트링 무스탕", "밀키 블룸 퍼 자켓", "보헤미안 리버시블 무스탕"], "typ": "gen"}};
 function reb(id, d, bs) {
   const nb = BDOC[id]; let ob = null; if (!nb) return d; try { ob = bs ? nDoc(JSON.parse(bs)) : OLD[id] ? nDoc(OLD[id]) : null; } catch (e) {} if (!ob || J(ob) === J(nb)) return d;
   const o = { ...d }, dn = !bs && d.note.replace(/\s*ㅎㅇ$/, '') === ob.note ? ob.note : d.note;                   // 12/16 저장 시험 글은 고친 걸로 안 침
-  [['br'], ['ch'], ['t'], ['typ'], ['a', 'ta', 'b', 'tb'], ['tbd'], ['goal'], ['main', 'items'], ['note'], ['rules'], ['sub'], ['sale']].forEach(g => { if (g.every(k => J(k === 'note' ? dn : d[k]) === J(ob[k]))) g.forEach(k => { o[k] = nb[k]; }); });
+  [['br'], ['ch'], ['t'], ['typ'], ['a', 'ta', 'b', 'tb'], ['tbd'], ['goal'], ['gs'], ['mkt'], ['main', 'items'], ['note'], ['rules'], ['sub'], ['sale']].forEach(g => { if (g.every(k => J(k === 'note' ? dn : d[k]) === J(ob[k]))) g.forEach(k => { o[k] = nb[k]; }); });
   return o;
 }
 const ID = /^[\w-]{1,60}$/;
@@ -92,7 +93,7 @@ function merged() {
 function apply() {
   const L = merged(), full = J(L) + S.err + can() + staff() + S.ready + !!(F && F.ST.ready) + (X.slots ? X.slots.sig() : ''), lite = J(L.map(p => [p.id, p.br, p.ch, p.t, p.typ, p.a, p.ta, p.b, p.tb, p.goal, p.main, p.sub, p.tbd, (p.items || []).length]));
   const ch1 = full !== S.sig, ch2 = lite !== S.sig2; S.sig = full; S.sig2 = lite;
-  X.PROMO = X.ALLP = L; X.live = S.ready && !S.err;
+  X.ALLP = L; X.PROMO = L.filter(p => p.typ !== 'clr'); X.CLR = L.filter(p => p.typ === 'clr'); X.live = S.ready && !S.err;
   if (!ch1) return;
   const id = X.cur && X.cur.id;
   if (id === 'promo' || ((id === 'home' || id === 'calendar') && ch2)) redraw();
@@ -106,7 +107,7 @@ function redraw() {                                      // 검색창에 글 쓰
 document.addEventListener('focusout', () => { if (S.pend) setTimeout(() => { if (S.pend) { S.pend = false; redraw(); } }, 250); });
 function redrawPdr() {
   const dr = $('#pdr'); if (!dr || !dr.classList.contains('on')) return;
-  const id = dr.dataset.pid; if (!X.PROMO.some(p => p.id === id)) { dr.classList.remove('on'); return; }
+  const id = dr.dataset.pid; if (!X.ALLP.some(p => p.id === id)) { dr.classList.remove('on'); return; }
   const b = dr.querySelector('.bd'), y = b ? b.scrollTop : 0; X.openPromo(id); const n = dr.querySelector('.bd'); if (n) n.scrollTop = y;
 }
 // 가격 비교 페이지에 붙일 특가: 행사 세일리스트에 따로 넣은 특가 + 상품별 특가(구좌). 지났거나 2주보다 먼 것은 뺌
@@ -162,32 +163,32 @@ function dlist(br) { let d = $('#nm52'); if (!d) { d = document.createElement('d
 
 // ---------- 서랍 공통
 function dr_(title, sub, body, wide) {
-  const d = F.drawer(); d.dataset.n50 = ''; document.body.appendChild(d); d.classList.toggle('w52', !!wide);
+  const d = F.drawer(); d.dataset.n50 = ''; d.oninput = d.onchange = d.onclick = null; document.body.appendChild(d); d.classList.toggle('w52', !!wide);
   d.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 style="font-size:18px;font-weight:600;margin-right:44px">' + title + '</h2><div class="sm muted">' + sub + '</div></div><div class="bd f50 f52">' + body + '</div>';
   d.querySelector('.x').onclick = () => d.classList.remove('on'); requestAnimationFrame(() => d.classList.add('on')); return d;
 }
 const opts = (L, v) => L.map(x => Array.isArray(x) ? x : [x, x]).map(x => '<option value="' + E(x[0]) + '"' + (x[0] === v ? ' selected' : '') + '>' + E(x[1]) + '</option>').join('');
-const FL = { br: '브랜드', ch: '채널', t: '행사명', typ: '유형', per: '기간', tbd: '미정 표시', goal: '목표', main: '메인 상품', note: '메모', sub: '세부 구간' };
+const FL = { br: '브랜드', ch: '채널', t: '행사명', typ: '유형', per: '기간', tbd: '미정 표시', goal: '목표', gs: '목표 소진율', main: '메인 상품', note: '메모', sub: '세부 구간' };
 const perTxt = d => X.md(d.a) + (d.ta ? ' ' + d.ta : '') + ' – ' + X.md(d.b) + (d.tb ? ' ' + d.tb : '');
 const pick = (d, k) => k === 'per' ? [d.a, d.ta, d.b, d.tb] : k === 'main' ? [d.main, d.items] : d[k];
 function diff(o, n) {
   const L = []; Object.keys(FL).forEach(k => { if (J(pick(o, k)) === J(pick(n, k))) return;
-    const f = d => k === 'per' ? perTxt(d) : k === 'goal' ? (d.goal ? goalIn(d.goal) : '없음') : k === 'typ' ? X.PTY[d.typ] : k === 'tbd' ? (d.tbd ? '미정' : '확정') : k === 'main' ? (d.main || d.items.join(' · ') || '없음') : k === 'sub' ? (d.sub.length ? d.sub.map(q => q.t).join(' · ') : '없음') : (d[k] || '없음');
+    const f = d => k === 'per' ? perTxt(d) : k === 'goal' ? (d.goal ? goalIn(d.goal) : '없음') : k === 'gs' ? (d.gs ? d.gs + '%' : '없음') : k === 'typ' ? X.PTY[d.typ] : k === 'tbd' ? (d.tbd ? '미정' : '확정') : k === 'main' ? (d.main || d.items.join(' · ') || '없음') : k === 'sub' ? (d.sub.length ? d.sub.map(q => q.t).join(' · ') : '없음') : (d[k] || '없음');
     L.push({ k, s: k === 'note' ? '메모 고침' : FL[k] + ' ' + f(o) + ' → ' + f(n) }); }); return L;
 }
 
 // ---------- 행사 추가·수정
-function formEvent(id) {
-  const orig = id ? nDoc(S.docs[id] || BDOC[id]) : null, T = X.TODAY, d = orig || nDoc({ br: '로브로브', ch: 'W컨셉', typ: 'excl', a: X.addD(T, 7), ta: '10:00', b: X.addD(T, 14), tb: '10:00' });
+function formEvent(id, pre) {
+  const orig = id ? nDoc(S.docs[id] || BDOC[id]) : null, T = X.TODAY, d = orig || nDoc({ br: '로브로브', ch: 'W컨셉', typ: 'excl', a: X.addD(T, 7), ta: '10:00', b: X.addD(T, 14), tb: '10:00', ...(pre || {}) });
   let chips = d.items.length ? d.items.slice() : d.main ? d.main.split(/\s*·\s*/).filter(Boolean) : [], chipCh = false, sub = d.sub.map(q => ({ ...q })), armed = false;
   const D = dr_(orig ? '행사 수정' : '행사 추가', orig && S.raw[id] ? '마지막 수정 ' + stamp(S.raw[id]) : '저장하면 이름과 시각이 같이 남아요',
     '<div class="g2"><div><label for="br52">브랜드</label><select id="br52">' + opts(BRS, d.br) + '</select></div><div><label for="ch52">채널</label><select id="ch52">' + opts(CHS.includes(d.ch) ? CHS : CHS.concat([d.ch]), d.ch) + '</select></div></div>'
     + '<label for="t52">행사명</label><input type="text" id="t52" maxlength="80" value="' + E(d.t) + '" placeholder="예: 시즌 피날레">'
-    + '<label>유형</label><div class="seg52" id="ty52">' + Object.keys(X.PTY).map(k => '<button type="button" data-v="' + k + '" class="' + (d.typ === k ? 'on' : '') + '" aria-pressed="' + (d.typ === k) + '">' + X.PTY[k] + '</button>').join('') + '</div><div class="hint52">‘단독전(최저가 기획전)’을 고르면 화면마다 표시가 자동으로 붙어요. 행사명에는 안 적어도 돼요.</div>'
+    + '<label>유형</label><div class="seg52" id="ty52">' + Object.keys(X.PTY).map(k => '<button type="button" data-v="' + k + '" class="' + (d.typ === k ? 'on' : '') + '" aria-pressed="' + (d.typ === k) + '">' + X.PTY[k] + '</button>').join('') + '</div><div class="hint52">‘단독전(최저가 기획전)’을 고르면 화면마다 표시가 자동으로 붙어요. 행사명에는 안 적어도 돼요. ‘클리어런스’는 전체 캘린더엔 안 나오고 클리어런스 보기에서만 보여요.</div>'
     + '<div class="g2"><div><label for="a52">시작</label><div class="dt52"><input type="date" id="a52" value="' + d.a + '"><input type="time" id="ta52" aria-label="시작 시각" value="' + d.ta + '"></div></div><div><label for="b52">끝</label><div class="dt52"><input type="date" id="b52" value="' + d.b + '"><input type="time" id="tb52" aria-label="끝나는 시각" value="' + d.tb + '"></div></div></div>'
     + '<div class="ck"><label><input type="checkbox" id="tbd52"' + (d.tbd ? ' checked' : '') + '> 기간·구성 아직 미정 (TBD로 표시)</label></div><div class="hint52" id="ov52"></div>'
-    + '<label for="g52">목표 매출 <span class="muted" style="font-weight:400">이 채널 기준 · 취소·반품 제외</span></label><input type="text" id="g52" inputmode="text" value="' + goalIn(d.goal) + '" placeholder="예: 6,000만 · 1.3억 (모르면 비워 두기)"><div class="hint52" id="gh52"></div>'
-    + '<label for="m52">메인 상품</label><div class="chips52" id="mc52"></div><div class="add52"><input type="text" id="m52" list="nm52" placeholder="상품명 입력 후 Enter"><button type="button" class="btn" id="ma52">넣기</button></div><div class="hint52">재고에 있는 이름이면 행사 준비(재고 부족)까지 자동 계산돼요.</div>'
+    + '<label for="g52">목표 매출 <span class="muted" style="font-weight:400">이 채널 기준 · 취소·반품 제외</span></label><input type="text" id="g52" inputmode="text" value="' + goalIn(d.goal) + '" placeholder="예: 6,000만 · 1.3억 (모르면 비워 두기)"><div class="hint52" id="gh52"></div><div id="gsw62"><label for="gs62">목표 소진율 % <span class="muted" style="font-weight:400">대상 재고 중 이 채널에서 팔 비율</span></label><input type="text" id="gs62" inputmode="decimal" value="' + (d.gs || '') + '" placeholder="예: 15 (모르면 비워 두기)"></div>'
+    + '<label for="m52" id="ml62">메인 상품</label><div class="chips52" id="mc52"></div><div class="add52"><input type="text" id="m52" list="nm52" placeholder="상품명 입력 후 Enter"><button type="button" class="btn" id="ma52">넣기</button></div><div class="hint52" id="mh62">재고에 있는 이름이면 행사 준비(재고 부족)까지 자동 계산돼요.</div>'
     + '<label>세부 구간 <span class="muted" style="font-weight:400">하루특가·24H 브랜드데이처럼 행사 안의 특별한 시간</span></label><div id="sb52"></div><button type="button" class="lk52" id="sa52">+ 구간 추가</button>'
     + '<label for="n52">메모</label><textarea id="n52" style="min-height:90px" placeholder="쿠폰 조건·신청 내용·협의한 것">' + E(d.note) + '</textarea>'
     + '<div class="err" id="e52p" role="alert"></div><div class="act52"><button class="btn pri" id="s52p">' + (orig ? '수정 저장' : '행사 추가') + '</button><button class="btn" id="c52p">취소</button>' + (orig ? '<button class="btn del52" id="d52p">행사 지우기</button>' : '') + '</div>');
@@ -195,10 +196,14 @@ function formEvent(id) {
   const drawC = () => { const L = names(br()); $('#mc52').innerHTML = chips.map((c, i) => { const ok = !L.length || L.some(x => x.n === c); return '<span class="chip52' + (ok ? '' : ' no') + '"' + (ok ? '' : ' title="재고에 없는 이름 — 행사 준비 계산에서 빠져요"') + '>' + E(c) + (ok ? '' : ' <em>재고에 없음</em>') + '<button type="button" data-rm="' + i + '" aria-label="' + E(c) + ' 빼기">✕</button></span>'; }).join('') || '<span class="sm muted">아직 없음</span>'; };
   const addC = () => { const v = $('#m52').value.trim(); if (!v) return; const m = match(v, br()), n = m.ok ? m.n : v; if (!chips.includes(n)) { chips.push(n); chipCh = true; } $('#m52').value = ''; drawC(); };
   const drawS = () => { $('#sb52').innerHTML = sub.map((q, i) => '<div class="sub52"><input type="text" data-s="t" data-i="' + i + '" aria-label="구간 이름" placeholder="예: 24H 브랜드데이" value="' + E(q.t) + '"><button type="button" data-sx="' + i + '" aria-label="구간 빼기">✕</button><input type="datetime-local" data-s="a" data-i="' + i + '" aria-label="구간 시작" value="' + q.a + '"><input type="datetime-local" data-s="b" data-i="' + i + '" aria-label="구간 끝" value="' + q.b + '"></div>').join(''); };
+  const mh0 = $('#mh62').textContent, isC = () => { const c = typ === 'clr'; $('#gsw62').hidden = !c; $('#ml62').textContent = c ? '이 채널 대상 상품' : '메인 상품'; $('#mh62').textContent = c ? '비워 두면 클리어런스 공통 리스트를 그대로 써요.' : mh0; };
   const hint = () => {
+    isC();
     const g = parseWon($('#g52').value); $('#gh52').textContent = isNaN(g) ? '금액을 못 읽었어요 — 6,000만 처럼 적어 주세요.' : g ? g.toLocaleString() + '원' : '';
     const a = $('#a52').value, b = $('#b52').value, o = typ === 'excl' && a && b ? X.PROMO.filter(p => p.id !== id && X.ptyp(p) === 'excl' && (p.br || '로브로브') === br() && p.ch !== $('#ch52').value && p.a + (p.ta || '00:00') < b + ($('#tb52').value || '23:59') && a + ($('#ta52').value || '00:00') < p.b + (p.tb || '23:59')) : [];
     $('#ov52').innerHTML = o.length ? '<b>기간이 겹치는 다른 단독전:</b> ' + o.map(p => E(p.ch + ' ' + p.t) + ' ' + X.ptime(p)).join(' · ') + ' — 최저가 상품이 겹치지 않는지 봐 주세요.' : '';
+    const cl = typ !== 'clr' && a && b && (X.CLR || []).find(c => !c.tbd && c.ch === $('#ch52').value && (c.br || '로브로브') === br() && c.a + (c.ta || '00:00') < b + ($('#tb52').value || '23:59') && a + ($('#ta52').value || '00:00') < c.b + (c.tb || '23:59'));
+    if (cl) $('#ov52').innerHTML += (o.length ? '<br>' : '') + '<b>' + E(cl.ch) + ' 클리어런스 기간이에요</b> ' + X.ptime(cl) + ' — 전체 캘린더에 ‘클리어런스 중’으로 같이 표시돼요.';
   };
   drawC(); drawS(); hint(); X.LOAD.then(() => { if ($('#mc52')) { dlist(br()); drawC(); } }); dlist(br());
   D.oninput = e => { const s = e.target.dataset.s; if (s) sub[+e.target.dataset.i][s] = e.target.value; hint(); }; D.onchange = e => { if (e.target.id === 'br52') { dlist(br()); drawC(); } if (e.target.id === 'a52' && $('#b52').value < $('#a52').value) $('#b52').value = $('#a52').value; hint(); };
@@ -209,10 +214,10 @@ function formEvent(id) {
   $('#c52p').onclick = () => D.classList.remove('on');
   const err = m => { $('#e52p').textContent = m; };
   $('#s52p').onclick = async () => {
-    addC(); const g = parseWon($('#g52').value), n = { ...d, br: br(), ch: $('#ch52').value, t: $('#t52').value.trim(), typ, a: $('#a52').value, ta: $('#ta52').value, b: $('#b52').value, tb: $('#tb52').value, tbd: $('#tbd52').checked, goal: g, note: $('#n52').value.trim(), sub };
+    addC(); const g = parseWon($('#g52').value), n = { ...d, br: br(), ch: $('#ch52').value, t: $('#t52').value.trim(), typ, a: $('#a52').value, ta: $('#ta52').value, b: $('#b52').value, tb: $('#tb52').value, tbd: $('#tbd52').checked, goal: g, gs: typ === 'clr' ? Number($('#gs62').value.replace(/[%\s]/g, '')) : d.gs, note: $('#n52').value.trim(), sub };
     if (chipCh || !orig) { const L = names(n.br); n.items = L.length ? chips.filter(c => L.some(x => x.n === c)) : chips; n.main = chips.join(' · '); }
     if (!n.t) return err('행사명을 적어 주세요.'); if (!DAY.test(n.a) || !DAY.test(n.b)) return err('시작·끝 날짜를 골라 주세요.');
-    if (n.b + (n.tb || '23:59') <= n.a + (n.ta || '00:00')) return err('끝나는 시각이 시작보다 빨라요.'); if (isNaN(g)) return err('목표 매출을 6,000만 처럼 적어 주세요.');
+    if (n.b + (n.tb || '23:59') <= n.a + (n.ta || '00:00')) return err('끝나는 시각이 시작보다 빨라요.'); if (isNaN(g)) return err('목표 매출을 6,000만 처럼 적어 주세요.'); if (!(n.gs >= 0 && n.gs <= 100)) return err('목표 소진율은 0~100 사이 숫자로 적어 주세요.');
     const bad = sub.find(q => !q.t.trim() || !DT.test(q.a) || !DT.test(q.b) || q.b <= q.a); if (bad) return err('세부 구간의 이름과 시작·끝을 확인해 주세요.');
     const nx = nDoc(n), df = orig ? diff(orig, nx) : []; if (orig && !df.length) return err('바뀐 게 없어요.');
     const b = $('#s52p'); b.disabled = true; err('저장 중…'); const nid = id || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -224,7 +229,7 @@ function formEvent(id) {
         return { next, lines: df.map(x => x.s) };
       });
       D.classList.remove('on'); toast(orig ? '행사를 고쳤어요' : '행사를 추가했어요');
-      if (!orig) { if (X.pfShow) X.pfShow(nx); setTimeout(() => { if (X.PROMO.some(p => p.id === nid)) X.openPromo(nid); }, 250); }
+      if (!orig) { if (X.pfShow) X.pfShow(nx); if (X.cur && X.cur.id === 'promo') redraw(); setTimeout(() => { if (X.ALLP.some(p => p.id === nid)) X.openPromo(nid); }, 250); }
     } catch (e) { err(errTxt(e)); b.disabled = false; }
   };
   const db = $('#d52p'); if (db) db.onclick = async () => {
@@ -453,7 +458,7 @@ async function logHTML(id) {
 }
 async function restore(id, lid, btn) {
   if (!btn.dataset.ok) { btn.dataset.ok = 1; btn.textContent = '한 번 더 누르면 되돌려요'; return; } btn.disabled = true; const { fs, db } = F;
-  try { const s = await fs.getDoc(fs.doc(db, 'promos', id, 'log', lid)), v = s.data(), K = X.slots && X.slots.K(id), n = (K ? K.n : nDoc)(JSON.parse(v.snap)); await save(id, () => ({ next: { ...n, del: false }, lines: [when(tms(v.at)) + ' ' + (v.by && v.by.name || '') + ' 저장본으로 되돌림'] }), K); toast('되돌렸어요'); drawLog(id, btn.closest('[data-logid]')); } catch (e) { toast(errTxt(e)); btn.disabled = false; }
+  try { const s = await fs.getDoc(fs.doc(db, 'promos', id, 'log', lid)), v = s.data(), K = X.slots && X.slots.K(id) || X.c62 && X.c62.K(id), n = (K ? K.n : nDoc)(JSON.parse(v.snap)); await save(id, () => ({ next: { ...n, del: false }, lines: [when(tms(v.at)) + ' ' + (v.by && v.by.name || '') + ' 저장본으로 되돌림'] }), K); toast('되돌렸어요'); drawLog(id, btn.closest('[data-logid]')); } catch (e) { toast(errTxt(e)); btn.disabled = false; }
 }
 async function drawLog(id, el) { const b = el || $('#log52'); if (!b) return; try { const h = await logHTML(id); if (b.isConnected && b.dataset.logid === id) b.innerHTML = h; } catch (e) { b.innerHTML = '<div class="pempty"><b>기록을 못 불러왔어요</b>' + E(e.code || e.message) + '</div>'; } }
 
@@ -486,7 +491,7 @@ document.addEventListener('click', e => {
   if ((b = t('[data-er52]'))) return formRow($('#pdr').dataset.pid, +b.dataset.er52); if ((b = t('[data-bk52]'))) return restore(b.closest('[data-logid]').dataset.logid, b.dataset.bk52, b);
   if (t('[data-rc52]')) { S.open = !S.open; const o = $('.bar52'); if (o) o.outerHTML = bar(); return; }
   if ((b = t('[data-un52]'))) { b.disabled = true; save(b.dataset.un52, cur => ({ next: { ...cur, del: false }, lines: ['지운 것 되살림'] }), X.slots && X.slots.K(b.dataset.un52)).then(() => toast('되살렸어요')).catch(x => { toast(errTxt(x)); b.disabled = false; }); return; }
-  if (t('[data-ex52]')) { const d = new Date(), P = X.PROMO.map(p => { const { upd, ...o } = p; return o; }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([J({ src: '그룹웨어 프로모션 캘린더에서 받음 ' + when(+d), P }, null, 1)], { type: 'application/json' })); a.download = 'promo_' + z2(d.getMonth() + 1) + z2(d.getDate()) + '_' + z2(d.getHours()) + z2(d.getMinutes()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  if (t('[data-ex52]')) { const d = new Date(), un = p => { const { upd, ...o } = p; return o; }, P = X.PROMO.map(un), C = (X.CLR || []).map(un), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([J({ src: '그룹웨어 프로모션 캘린더에서 받음 ' + when(+d), P, C }, null, 1)], { type: 'application/json' })); a.download = 'promo_' + z2(d.getMonth() + 1) + z2(d.getDate()) + '_' + z2(d.getHours()) + z2(d.getMinutes()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 });
 
 // ---------- 모양
@@ -524,7 +529,7 @@ html.dark .acct50{background:rgba(255,255,255,.05);border-color:rgba(255,255,255
 @media(prefers-reduced-motion:reduce){#toast52{transition:none}}
 `; document.head.appendChild(css);
 
-X.pfs = { F, S, $, $$, E, J, tx, num, DAY, DT, put, can, staff, when, stamp, tms, me, save, errTxt, Conf, match, names, dlist, dr_, opts, toast, readFile, cellN, str, hk, off, finOf, won, drawLog, apply, BRS, CHS, ID, xl };
+X.pfs = { F, S, $, $$, E, J, tx, num, DAY, DT, put, can, staff, when, stamp, tms, me, save, errTxt, Conf, match, names, dlist, dr_, opts, toast, readFile, cellN, str, hk, off, finOf, won, drawLog, apply, BRS, CHS, ID, xl, formEvent };
 window.addEventListener('pb-auth', listen); window.addEventListener('pb-org', apply);
 if (F) { if (F.ST.ready) listen(); else apply(); }
 if (X.cur && X.cur.id === 'promo') redraw();
