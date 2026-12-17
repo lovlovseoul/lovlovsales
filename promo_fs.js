@@ -35,10 +35,11 @@ function nSale(s) {
 // 저장 형태 (Firestore 는 배열 안 배열을 못 넣어서 세부 구간은 {a,b,t} 로)
 const nMkt = L => (Array.isArray(L) ? L : []).slice(0, 60).map(m => ({ i: String(m && m.i || '').replace(/[^\w]/g, '').slice(0, 24), t: tx(m && m.t, 200), w: tx(m && m.w, 40), d: DAY.test(m && m.d) ? m.d : '', m: tx(m && m.m, 400), ok: !!(m && m.ok), u: tx(m && m.u, 40) })).filter(m => m.i && m.t);   // 마케팅 준비 (v62)
 const nAlt = L => (Array.isArray(L) ? L : []).slice(0, 4).map((x, i) => ({ k: 'ABCD'[i] + '안', a: DAY.test(x && x.a) ? x.a : '', ta: HM.test(x && x.ta) ? x.ta : '', b: DAY.test(x && x.b) ? x.b : '', tb: HM.test(x && x.tb) ? x.tb : '', m: tx(x && x.m, 200) })).filter(x => x.a && x.b);   // 후보 기간 A안·B안 (v64)
+const nFoc = L => (Array.isArray(L) ? L : []).slice(0, 60).map(r => { const o = { i: String(r && r.i || '').replace(/[^\w]/g, '').slice(0, 24), n: tx(r && r.n, 120), c: tx(r && r.c, 40), m: tx(r && r.m, 300) }; ['q', 'r', 'dc', 'pr', 'cp'].forEach(k => { o[k] = Math.max(0, num(r && r[k]) || 0); }); if (r && r.u && r.u.t) o.u = { n: tx(r.u.n, 40), t: num(r.u.t) || 0 }; return o; }).filter(r => r.i && r.n);   // 클리어런스 주력 상품: 목표 수량·정상가·할인율·판매가·쿠폰 (v65)
 function nDoc(d) {
   const o = { br: d.br === '레세터' ? '레세터' : '로브로브', ch: tx(d.ch, 30), t: tx(d.t, 120), typ: ['excl', 'big', 'gen', 'clr'].includes(d.typ) ? d.typ : (d.k === 'big' ? 'big' : 'excl'),
     a: DAY.test(d.a) ? d.a : '', ta: HM.test(d.ta) ? d.ta : '', b: DAY.test(d.b) ? d.b : '', tb: HM.test(d.tb) ? d.tb : '', tbd: !!d.tbd,
-    goal: num(d.goal) || 0, gs: Math.min(100, Math.max(0, num(d.gs) || 0)), mkt: nMkt(d.mkt), alt: nAlt(d.alt), main: tx(d.main, 400), items: (Array.isArray(d.items) ? d.items : []).map(x => tx(x, 120)), note: tx(d.note, 1500), rules: (d.rules || []).map(x => tx(x, 500)),
+    goal: num(d.goal) || 0, gs: Math.min(100, Math.max(0, num(d.gs) || 0)), mkt: nMkt(d.mkt), alt: nAlt(d.alt), foc: nFoc(d.foc), main: tx(d.main, 400), items: (Array.isArray(d.items) ? d.items : []).map(x => tx(x, 120)), note: tx(d.note, 1500), rules: (d.rules || []).map(x => tx(x, 500)),
     sub: (Array.isArray(d.sub) ? d.sub : []).map(q => Array.isArray(q) ? { a: q[0], b: q[1], t: q[2] } : q).filter(q => q && DT.test(q.a) && DT.test(q.b)).map(q => ({ a: q.a, b: q.b, t: tx(q.t, 60) })),
     sale: nSale(d.sale), del: !!d.del };
   return o;
@@ -46,7 +47,7 @@ function nDoc(d) {
 function toPromo(id, d, meta) {                        // 화면(PROMO) 형태
   const p = { id, br: d.br, ch: d.ch, t: d.t, typ: d.typ, a: d.a, ta: d.ta, b: d.b, tb: d.tb };
   if (d.typ === 'big') p.k = 'big';
-  if (d.tbd) p.tbd = 1; if (d.goal) p.goal = d.goal; if (d.gs) p.gs = d.gs; if (d.mkt.length) p.mkt = d.mkt; if (d.alt.length) p.alt = d.alt; if (d.main) p.main = d.main; if (d.items.length) p.items = d.items;
+  if (d.tbd) p.tbd = 1; if (d.goal) p.goal = d.goal; if (d.gs) p.gs = d.gs; if (d.mkt.length) p.mkt = d.mkt; if (d.alt.length) p.alt = d.alt; if (d.foc.length) p.foc = d.foc; if (d.main) p.main = d.main; if (d.items.length) p.items = d.items;
   if (d.note) p.note = d.note; if (d.rules.length) p.rules = d.rules; if (d.sub.length) p.sub = d.sub.map(q => [q.a, q.b, q.t]);
   if (d.sale) p.sale = d.sale;
   if (meta) p.upd = meta;
