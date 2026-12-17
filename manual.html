@@ -530,13 +530,13 @@ function planningPage(){
   return card('4.1.1','기획 원칙',`<p class="lede">감에 의한 판단도 중요하지만, <b>시장의 판매 데이터를 보고 트렌드를 따라 기획</b>하는 것도 중요. 두 가지를 같이 보고 시즌 라인업을 짬.</p>`+
     dl([['담당','MD · 디자인팀'],['다음 단계','셀렉 · 드랍 → 샘플 · QC → 초도 수량 결정 (1.1 업무 흐름 A구간)']]))+
   card('4.1.2','기획에 쓰는 데이터',tbl(['데이터','어디서','보는 것'],[
-      ['<b>상품 레퍼런스 대시보드</b>','<a href="https://lovlovseoul.github.io/lovlovsales/ref_summer.html" target="_blank" rel="noopener">시즌 레퍼런스 보드 ↗</a>','경쟁 브랜드 상품의 가격 · 할인율 · 관심수(찜)'],
+      ['<b>상품 레퍼런스 대시보드</b>','<a href="ref_summer.html" target="_blank" rel="noopener">시즌 레퍼런스 보드 ↗</a>','경쟁 브랜드 상품의 가격 · 할인율 · 관심수(찜)'],
       ['<b>플랫폼 트렌드</b>','플랫폼별 판매자센터 (인기 검색어 · 키워드 리포트)','플랫폼마다 많이 찾는 키워드 · 아이템'],
       ['<b>플랫폼 TOP 상품 대시보드</b>','<span class="pill p-mute">제작 예정</span>','플랫폼별 일별 · 주별 · 월별 TOP 상품. 만들어지면 기획 때 필수 확인'],
-      ['<b>우리 판매 데이터</b>','<a href="https://lovlovseoul.github.io/lovlovsales/" target="_blank" rel="noopener">판매 대시보드 ↗</a> (4.12)','스타일 · 컬러 · 채널별 판매, 작년 같은 시즌 판매'],
-      ['<b>반품 데이터</b>','<a href="https://lovlovseoul.github.io/lovlovsales/returns.html" target="_blank" rel="noopener">반품 대시보드 ↗</a> (4.13)','반품 사유(사이즈 · 핏 · 품질) → 핏 · 소재 개선']])+
+      ['<b>우리 판매 데이터</b>','<a href="index.html#sales" target="_blank" rel="noopener">판매 대시보드 ↗</a> (4.12)','스타일 · 컬러 · 채널별 판매, 작년 같은 시즌 판매'],
+      ['<b>반품 데이터</b>','<a href="returns.html" target="_blank" rel="noopener">반품 대시보드 ↗</a> (4.13)','반품 사유(사이즈 · 핏 · 품질) → 핏 · 소재 개선']])+
     todo('그 밖에 보는 데이터 (다른 플랫폼 랭킹, SNS 트렌드 등)'))+
-  card('4.1.3','상품 레퍼런스 대시보드',dl([['링크','<a href="https://lovlovseoul.github.io/lovlovsales/ref_summer.html" target="_blank" rel="noopener">시즌 레퍼런스 보드 ↗</a>'],['용도','시즌 기획 회의 때 보는 경쟁 브랜드 · 레퍼런스 상품 모음'],['구성','시즌 탭(봄+여름 / 가을+겨울) → 플랫폼 탭(WCONCEPT / 29CM) → 카테고리 → 상품 카드'],['카드','썸네일, 브랜드, 상품명, 정상가 · 판매가 · 할인율, 관심수(찜). 누르면 상품 상세페이지로 이동'],['정렬','카테고리 안에서 관심수 높은 순']])+
+  card('4.1.3','상품 레퍼런스 대시보드',dl([['링크','<a href="ref_summer.html" target="_blank" rel="noopener">시즌 레퍼런스 보드 ↗</a>'],['용도','시즌 기획 회의 때 보는 경쟁 브랜드 · 레퍼런스 상품 모음'],['구성','시즌 탭(봄+여름 / 가을+겨울) → 플랫폼 탭(WCONCEPT / 29CM) → 카테고리 → 상품 카드'],['카드','썸네일, 브랜드, 상품명, 정상가 · 판매가 · 할인율, 관심수(찜). 누르면 상품 상세페이지로 이동'],['정렬','카테고리 안에서 관심수 높은 순']])+
     `<p class="sub3">레퍼런스 추가하는 법</p>`+
     tbl(['순서','내용'],[['1','상품 링크와 시즌(봄+여름 / 가을+겨울), 카테고리를 정해서 전달'],['2','보드에 카드 추가 (브랜드 · 상품명 · 가격 · 할인율 · 관심수 · 이미지)'],['3','반영 후 링크에서 카드가 뜨는지 확인']])+
     ul(['가격 기준: W컨셉은 쿠폰적용가, 29CM는 기본 판매가. 첫구매가 · 신규회원가는 쓰지 않음','가격 · 관심수는 넣은 시점 기준이라 지금과 다를 수 있음','카테고리는 플랫폼 공식 카테고리와 달라도 우리 보드 기준으로 지정'])+
@@ -1182,13 +1182,13 @@ function adsPage(){
   card('4.11.3','확인 지표 · 주의',ul(['W컨셉 온사이트 광고 리포트 매출은 실결제보다 크게 잡힘. 리포트 매출 × 약 0.545 = 실결제 추정치','채널마다 전환 집계 기준이 달라 채널 간 ROAS는 참고용으로만 비교'])+todo('채널별로 매일·매주 확인하는 지표와 예산 기준'));}
 
 function salesdashPage(){
-  return card('4.12.1','개요',dl([['로브로브','<a href="https://lovlovseoul.github.io/lovlovsales/" target="_blank" rel="noopener">로브로브 판매 대시보드 ↗</a>'],['레세터','<a href="https://lovlovseoul.github.io/lovlovsales/lessetter.html" target="_blank" rel="noopener">레세터 판매 대시보드 ↗</a>'],['갱신 주기','매일'],['열람','링크만 있으면 로그인 없이 열림 (팀 공유용)']]))+
+  return card('4.12.1','개요',dl([['로브로브','<a href="index.html#sales" target="_blank" rel="noopener">로브로브 판매 대시보드 ↗</a>'],['레세터','<a href="lessetter.html" target="_blank" rel="noopener">레세터 판매 대시보드 ↗</a>'],['갱신 주기','매일'],['열람','회사 메일(@pillowbook.kr)로 로그인한 직원만 (주소 pillowbook.pages.dev)']]))+
   card('4.12.2','데이터 소스',tbl(['브랜드','파일'],[['로브로브','WCONCEPT · 29CM · LOTTE ON · ZIGZAG 주문 파일(xlsx), 자사몰 주문 CSV'],['레세터','MUSINSA 주문 파일']])+ul(['집계는 3.0.3 판매 대시보드 집계 기준과 채널별 "주문 데이터 · 매출 집계" 기준을 따름']))+
   card('4.12.3','갱신 절차',tbl(['순서','내용'],[['1','채널별 전일 주문 파일 다운로드'],['2','집계 후 대시보드 파일 갱신'],['3','GitHub 저장소(lovlovseoul/lovlovsales)에 덮어쓰기 업로드'],['4','1~2분 뒤 같은 링크에서 반영 확인 (안 바뀌면 새로고침)']])+
     `<div class="notice"><b>!</b><span>파일 이름은 <span class="code">index.html</span>(로브로브), <span class="code">lessetter.html</span>(레세터)로 고정. 이름을 바꾸면 링크가 열리지 않음.</span></div>`);}
 
 function returnsPage(){
-  return card('4.13.1','개요',dl([['대시보드','<a href="https://lovlovseoul.github.io/lovlovsales/returns.html" target="_blank" rel="noopener">반품 대시보드 ↗</a>'],['운영 채널','WCONCEPT (다른 채널은 준비 중)'],['데이터','W컨셉 판매자 센터 "반품 완료 내역"을 <b>반품완료일 기준</b>으로 다운로드'],['금액 기준','판매가']]))+
+  return card('4.13.1','개요',dl([['대시보드','<a href="returns.html" target="_blank" rel="noopener">반품 대시보드 ↗</a>'],['운영 채널','WCONCEPT (다른 채널은 준비 중)'],['데이터','W컨셉 판매자 센터 "반품 완료 내역"을 <b>반품완료일 기준</b>으로 다운로드'],['금액 기준','판매가']]))+
   card('4.13.2','지표',tbl(['지표','계산','기준선 · 용도'],[
     ['구성비','기간 반품액 ÷ 기간 총 반품액','손실이 몰린 상품 찾기'],
     ['생애 반품률','오픈 후 누적 반품 수량 ÷ 누적 판매 수량','<span class="pill p-warn th">20% 관리</span> <span class="pill p-warn th">30% 위험</span>'],
