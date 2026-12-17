@@ -3176,7 +3176,7 @@ button:not(:disabled):active,a.btn:active,.chip:active,[data-cat]:active{scale:.
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction, writeBatch, increment, Bytes } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBUurI2CIE3ZHPT0K3hY3cLGnlpTI2su80",
@@ -3244,18 +3244,21 @@ function gate() {
   if (!ST.staff) return '<div class="c gate50"><h2>회사 계정이 아니에요</h2><p>' + E(ST.user.email) + ' 은(는) 볼 수 없어요. @' + DOMAIN + ' 계정으로 다시 로그인해 주세요.</p><button class="btn" data-logout50>로그아웃</button></div>';
   return "";
 }
+// 12/17 v56 이미지·댓글 = notice_fs.js (window.PBNI)
+const NI = () => window.PBNI, metaX = p => (NI() ? NI().meta(p) : "");
+window.addEventListener("pb-ni", () => refresh());
 function staffN() { return Math.max(Object.keys(ST.users).length, 1); }
 function readsOf(p) { return Object.keys(p.reads || {}).length; }
 function pinRow(p) {
   const r = readsOf(p), n = staffN();
-  return '<div class="pin" data-n50="' + p.id + '"><span class="lb">' + (p.must ? "필독" : "고정") + '</span><div><b>' + E(p.title) + '</b><span class="m">' + E(p.tag) + " · " + E(p.author && p.author.name) + " · " + tsTxt(p.createdAt) + '</span></div>'
+  return '<div class="pin" data-n50="' + p.id + '"><span class="lb">' + (p.must ? "필독" : "고정") + '</span><div><b>' + E(p.title) + '</b><span class="m">' + E(p.tag) + " · " + E(p.author && p.author.name) + " · " + tsTxt(p.createdAt) + metaX(p) + '</span></div>'
     + (p.must ? '<div class="rd">읽음 ' + r + " / " + n + '명<div class="bar"><i style="width:' + Math.min(100, r / n * 100) + '%"></i></div></div>' : "<div></div>") + "</div>";
 }
 function postRow(p) {
   const mine = ST.user && p.author && p.author.uid === ST.user.uid, iRead = ST.user && p.reads && p.reads[ST.user.uid];
   return '<div class="post" data-n50="' + p.id + '"><div><div class="ti">' + (isNew(p.createdAt) ? '<span class="n">N</span>' : "") + '<span class="tx">' + E(p.title) + "</span></div>"
     + '<div class="mt"><span class="tg">' + E(p.tag) + "</span><span>" + E(p.author && p.author.name) + "</span><span>" + tsTxt(p.createdAt) + "</span>"
-    + (p.must ? "<span>필독 · 읽음 " + readsOf(p) + "/" + staffN() + (iRead ? " · 나 확인함" : "") + "</span>" : "") + (mine ? "<span>내 글</span>" : "") + "</div></div><span></span></div>";
+    + (p.must ? "<span>필독 · 읽음 " + readsOf(p) + "/" + staffN() + (iRead ? " · 나 확인함" : "") + "</span>" : "") + (mine ? "<span>내 글</span>" : "") + metaX(p) + "</div></div><span></span></div>";
 }
 function listHTML() {
   if (ST.err) return '<div class="c"><div class="empty50">불러오기 실패 (' + E(ST.err) + ") — 새로고침해 보고, 계속되면 MD팀에 알려주세요.</div></div>";
@@ -3294,7 +3297,7 @@ function newsHTML() {
   const rest = ST.notices.filter(p => un.indexOf(p) < 0).slice(0, un.length ? 3 : 4);
   if (!un.length && !rest.length) return '<div class="sm muted">아직 공지가 없어요.</div>';
   return un.map(p => '<div class="pin" data-h50="' + p.id + '" style="padding:12px 14px;margin-bottom:6px;grid-template-columns:auto minmax(0,1fr)"><span class="lb">필독</span><div><b>' + E(p.title) + '</b><span class="m">읽음 ' + readsOf(p) + "/" + n + " · 나 아직 확인 안 함</span></div></div>").join("")
-    + '<div class="list">' + rest.map(p => '<div class="row" data-h50="' + p.id + '" style="cursor:pointer"><div class="t"><b>' + (isNew(p.createdAt) ? '<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;background:#D63B2F;color:#fff;font-size:9px;margin-right:6px;vertical-align:1px">N</span>' : "") + E(p.title) + "</b><span>" + E(p.tag) + " · " + E(p.author && p.author.name) + " · " + tsTxt(p.createdAt) + (p.must ? " · 필독 " + readsOf(p) + "/" + n : "") + "</span></div></div>").join("") + "</div>";
+    + '<div class="list">' + rest.map(p => '<div class="row" data-h50="' + p.id + '" style="cursor:pointer"><div class="t"><b>' + (isNew(p.createdAt) ? '<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;background:#D63B2F;color:#fff;font-size:9px;margin-right:6px;vertical-align:1px">N</span>' : "") + E(p.title) + "</b><span>" + E(p.tag) + " · " + E(p.author && p.author.name) + " · " + tsTxt(p.createdAt) + (p.must ? " · 필독 " + readsOf(p) + "/" + n : "") + (+p.cn > 0 ? " · 댓글 " + p.cn : "") + "</span></div></div>").join("") + "</div>";
 }
 function homeNews() {
   if (!W.cur || W.cur.id !== "home") return;
@@ -3313,41 +3316,51 @@ function openN(p, keep) {
   const dr = drawer(), me = ST.user, mine = me && p.author && p.author.uid === me.uid, R = p.reads || {}, iRead = me && R[me.uid];
   dr.dataset.n50 = p.id;
   const readers = Object.keys(R).map(k => R[k] && R[k].n || "?"), unread = Object.keys(ST.users).filter(k => !R[k]).map(k => ST.users[k].name || "?");
-  dr.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><span class="pill dk">' + E(p.tag) + "</span>" + (p.must ? ' <span class="pill">필독</span>' : "") + (p.pin ? ' <span class="pill">상단 고정</span>' : "")
+  const hd = '<span class="pill dk">' + E(p.tag) + "</span>" + (p.must ? ' <span class="pill">필독</span>' : "") + (p.pin ? ' <span class="pill">상단 고정</span>' : "")
     + '<h2 style="font-size:20px;font-weight:600;letter-spacing:-.02em;margin:10px 40px 6px 0">' + E(p.title) + '</h2><div class="sm muted">' + E(p.author && p.author.name) + " · " + tsTxt(p.createdAt) + (p.updatedAt && p.createdAt && p.updatedAt.seconds - p.createdAt.seconds > 60 ? " · 수정 " + tsTxt(p.updatedAt) : "") + "</div>"
-    + (mine ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn" data-edit50>수정</button><button class="btn" data-del50>삭제</button></div>' : "") + "</div>"
-    + '<div class="bd"><div class="body50">' + linkify(p.body || "") + "</div>"
-    + (p.must ? '<div class="rd50">' + (iRead ? '<span class="ok50">✓ 확인했어요</span>' : '<button class="btn pri" data-read50>확인했어요</button>')
+    + (mine ? '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn" data-edit50>수정</button><button class="btn" data-del50>삭제</button></div>' : "");
+  const body = linkify(p.body || "");
+  const rd = (p.must ? '<div class="rd50">' + (iRead ? '<span class="ok50">✓ 확인했어요</span>' : '<button class="btn pri" data-read50>확인했어요</button>')
       + '<div class="sm" style="font-weight:600;margin-top:14px">읽음 ' + readers.length + "명</div><div class=\"avs\">" + readers.map((n, i) => '<span class="who">' + avx(n, i) + E(n) + "</span>").join("") + "</div>"
-      + (unread.length ? '<div class="sm" style="font-weight:600;margin-top:12px">아직 안 읽음 ' + unread.length + '명 <span class="muted" style="font-weight:400">(그룹웨어에 한 번이라도 로그인한 사람 기준)</span></div><div class="avs">' + unread.map((n, i) => '<span class="who">' + avx(n, i + 2) + E(n) + "</span>").join("") + "</div>" : "") + "</div>" : "")
-    + "</div>";
+      + (unread.length ? '<div class="sm" style="font-weight:600;margin-top:12px">아직 안 읽음 ' + unread.length + '명 <span class="muted" style="font-weight:400">(그룹웨어에 한 번이라도 로그인한 사람 기준)</span></div><div class="avs">' + unread.map((n, i) => '<span class="who">' + avx(n, i + 2) + E(n) + "</span>").join("") + "</div>" : "") + "</div>" : "");
+  // 읽음 표시·댓글 수가 바뀌어 다시 그릴 때 쓰던 댓글과 이미지는 그대로 둠
+  if (!(keep && dr.querySelector(".cm56"))) {
+    dr.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"></div><div class="bd"><div class="body50"></div><div class="im56"></div><div class="rdw56"></div><div class="cm56"></div></div>';
+    if (NI()) NI().comments(dr.querySelector(".cm56"), p); else dr.querySelector(".cm56").textContent = "댓글을 불러오는 중…";
+  }
+  dr.querySelector(".hd").innerHTML = hd; dr.querySelector(".bd>.body50").innerHTML = body; dr.querySelector(".rdw56").innerHTML = rd;
+  const ig = dr.querySelector(".im56"), ik = (p.imgs || []).map(x => x.id).join(); if (NI() && ig.dataset.k !== ik) { NI().view(ig, p.imgs); ig.dataset.k = ik; }
   if (!keep) requestAnimationFrame(() => dr.classList.add("on"));
   dr.querySelector(".x").onclick = () => dr.classList.remove("on");
   const rb = dr.querySelector("[data-read50]"); if (rb) rb.onclick = async () => { rb.disabled = true; try { await updateDoc(doc(db, "notices", p.id), { ["reads." + me.uid]: { n: nameOf(me), t: serverTimestamp() } }); } catch (e) { alert("저장 실패: " + (e.code || e.message)); rb.disabled = false; } };
   const eb = dr.querySelector("[data-edit50]"); if (eb) eb.onclick = () => formN(p);
-  const db2 = dr.querySelector("[data-del50]"); if (db2) db2.onclick = async () => { if (!confirm("이 공지를 삭제할까요? 되돌릴 수 없어요.")) return; try { await deleteDoc(doc(db, "notices", p.id)); dr.classList.remove("on"); } catch (e) { alert("삭제 실패: " + (e.code || e.message)); } };
+  const db2 = dr.querySelector("[data-del50]"); if (db2) db2.onclick = async () => { if (!confirm("이 공지를 삭제할까요?" + (+p.cn > 0 || (p.imgs || []).length ? " 이미지와 댓글도 같이 지워져요." : "") + " 되돌릴 수 없어요.")) return; try { if (NI()) await NI().purge(p); await deleteDoc(doc(db, "notices", p.id)); dr.classList.remove("on"); } catch (e) { alert("삭제 실패: " + (e.code || e.message)); } };
 }
 function formN(p) {
   const dr = drawer(); dr.dataset.n50 = p ? p.id : "";
   dr.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><h2 style="font-size:18px;font-weight:600">' + (p ? "공지 수정" : "공지 쓰기") + '</h2><div class="sm muted">회사 계정으로 로그인한 전 직원에게 보여요.</div></div>'
     + '<div class="bd f50"><label for="t50">분류</label><select id="t50">' + TAGS.map(t => "<option" + (p && p.tag === t ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"
     + '<label for="h50">제목</label><input type="text" id="h50" maxlength="120" value="' + E(p ? p.title : "") + '" placeholder="예: 12월 택배 마감·연말 출고 일정">'
-    + '<label for="b50">내용</label><textarea id="b50" placeholder="결정 사항·담당·기한을 앞에 적어 두면 나중에 찾기 쉬워요. 파일은 구글 드라이브 링크를 붙여 주세요.">' + E(p ? p.body : "") + "</textarea>"
+    + '<label for="b50">내용</label><textarea id="b50" placeholder="결정 사항·담당·기한을 앞에 적어 두면 나중에 찾기 쉬워요. 이미지는 아래에 넣고, 엑셀·PDF 같은 파일은 구글 드라이브 링크를 붙여 주세요.">' + E(p ? p.body : "") + '</textarea><div id="i50"></div>'
     + '<div class="ck"><label><input type="checkbox" id="m50"' + (p && p.must ? " checked" : "") + '> 필독 (누가 읽었는지 확인)</label><label><input type="checkbox" id="p50"' + (p && p.pin ? " checked" : "") + "> 상단 고정</label></div>"
     + '<div class="err" id="e50"></div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn pri" id="s50">' + (p ? "수정 저장" : "올리기") + '</button><button class="btn" id="c50">취소</button></div></div>';
   requestAnimationFrame(() => dr.classList.add("on"));
   const close = () => dr.classList.remove("on");
+  const pk = NI() ? NI().picker($("#i50"), dr.querySelector(".f50"), { max: NI().MAXN, imgs: p && p.imgs, hint: "10장까지 · 캡처는 Ctrl+V, 파일은 끌어다 놓아도 돼요" }) : null;
   dr.querySelector(".x").onclick = close; $("#c50").onclick = () => (p ? openN(p, true) : close());
   $("#s50").onclick = async () => {
     const title = $("#h50").value.trim(), body = $("#b50").value.trim(), tag = $("#t50").value, must = $("#m50").checked, pin = $("#p50").checked;
     if (!title) { $("#e50").textContent = "제목을 적어 주세요."; return; }
-    if (!body) { $("#e50").textContent = "내용을 적어 주세요."; return; }
+    if (!body && !(pk && pk.n)) { $("#e50").textContent = "내용을 적거나 이미지를 넣어 주세요."; return; }
+    if (pk && pk.busy) { $("#e50").textContent = "이미지를 준비 중이에요. 잠시만요."; return; }
     const sb = $("#s50"); sb.disabled = true; $("#e50").textContent = "저장 중…";
+    let nu = [];
     try {
-      if (p) await updateDoc(doc(db, "notices", p.id), { title, body, tag, must, pin, updatedAt: serverTimestamp() });
-      else { const me = ST.user; await addDoc(collection(db, "notices"), { title, body, tag, must, pin, author: { uid: me.uid, name: nameOf(me), email: me.email }, reads: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); }
+      const id = p ? p.id : doc(collection(db, "notices")).id, im = pk ? await pk.save(id, m => { $("#e50").textContent = m; }) : { imgs: (p && p.imgs) || [], nu: [] }, imgs = im.imgs; nu = im.nu;
+      if (p) { await updateDoc(doc(db, "notices", p.id), { title, body, tag, must, pin, imgs, updatedAt: serverTimestamp() }); if (pk) NI().drop(pk.gone()); }
+      else { const me = ST.user; await setDoc(doc(db, "notices", id), { title, body, tag, must, pin, imgs, author: { uid: me.uid, name: nameOf(me), email: me.email }, reads: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); }
       close();
-    } catch (e) { $("#e50").textContent = "저장 실패: " + (e.code || e.message); sb.disabled = false; }
+    } catch (e) { if (nu.length) NI().drop(nu); $("#e50").textContent = "저장 실패: " + (NI() ? NI().emsg(e) : e.code || e.message); sb.disabled = false; }
   };
 }
 
@@ -3543,13 +3556,14 @@ function wire() {
   homeNews(); setTimeout(homeNews, 1500);
   return true;
 }
-window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collection, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction, setDoc, updateDoc, deleteDoc } };
+window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collection, doc, onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, runTransaction, setDoc, updateDoc, deleteDoc, writeBatch, increment, Bytes } };
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
 <script src="promo_fs.js?v=1217a" defer></script>
 <script src="slots_fs.js?v=1216b" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
+<script src="notice_fs.js?v=1217a" defer></script>
 <style id="v51nav">
 /* 12/15 국주·팀 피드백: 아이콘·배지·별 정렬 — 별 위치가 배지 있을 때/없을 때 달랐고(absolute vs static), N 배지 뒤 별은 N 위에 겹쳤음 → 이름 칸이 남는 폭을 다 쓰고 배지·별은 오른쪽에 고정 폭으로 */
 .mi>span:first-of-type{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
