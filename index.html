@@ -1027,7 +1027,7 @@ html.dark .pm37i{background:rgba(255,255,255,.06)}html.dark .pm37i b{background:
 </style><style id="v65nav">.side .brand{position:relative}.nv65{display:inline-flex;gap:4px;flex:0 0 auto}.side .brand .nv65{position:absolute;right:15px;top:50%;transform:translateY(-50%)}
 .nv65 button{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(17,17,17,.14);background:#fff;color:#111;display:grid;place-items:center;cursor:pointer}.nv65 button:hover:not(:disabled){background:#111;color:#fff}.nv65 button:disabled{opacity:.32;cursor:default}.nv65 svg.i{width:15px;height:15px;stroke-width:2.1}
 html.dark .nv65 button{color:#f2f2f1;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}html.dark .nv65 button:hover:not(:disabled){background:#fff;color:#111}
-.mtop .nv65{margin-right:8px}.mtop .nv65 button{width:34px;height:34px}</style><style id="pb-perf-shell">/* 속도(12/9): 내용 카드·버튼·칩은 실시간 블러 끔 — 사이드바·서랍·팝업·하단 탭바는 유지 */.c,html.dark .c:not(.dk),.btn,.tabs,.chip,.ib-sum>div,.hwx .wx,.mock-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:not(.dark) .c:not(.dk){background:rgba(255,255,255,.46)}</style></head>
+.mtop .nv65{margin-right:8px}.mtop .nv65 button{width:34px;height:34px}</style><style id="v67help">.hp67{display:flex;align-items:center;gap:9px;margin:0 14px 4px;padding:6px 12px;border:0;background:none;color:var(--ink2);font-size:13.5px;cursor:pointer;border-radius:12px;text-align:left}.hp67:hover{background:var(--card-2);color:var(--ink)}.hp67 i{font-style:normal;width:19px;height:19px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}.mtop .hq67{margin-left:auto;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(17,17,17,.14);background:#fff;color:#111;font-weight:700;font-size:15px}html.dark .mtop .hq67{color:#f2f2f1;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}</style><style id="pb-perf-shell">/* 속도(12/9): 내용 카드·버튼·칩은 실시간 블러 끔 — 사이드바·서랍·팝업·하단 탭바는 유지 */.c,html.dark .c:not(.dk),.btn,.tabs,.chip,.ib-sum>div,.hwx .wx,.mock-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:not(.dark) .c:not(.dk){background:rgba(255,255,255,.46)}</style></head>
 <body>
 <div class="app" id="app">
  <nav class="rail" id="rail" aria-label="공간"></nav>
@@ -1101,7 +1101,7 @@ var IA=[
   {t:'레퍼런스',items:[{id:'mref',name:'마케팅 레퍼런스',icon:'refs',st:'mock'}]},
   {t:'경쟁사',items:[{id:'comp',name:'경쟁사 제품',icon:'comp',st:'mock'},{id:'compad',name:'경쟁사 광고',icon:'ads',st:'mock'},{id:'compct',name:'경쟁사 콘텐츠',icon:'content',st:'mock'}]}]},
  {id:'tools',name:'매뉴얼·도구',icon:'tools',groups:[
-  {t:'매뉴얼',items:[{id:'manual',name:'업무 매뉴얼',icon:'manual',src:'manual.html'}]},
+  {t:'매뉴얼',items:[{id:'guide',name:'그룹웨어 사용법',icon:'info',src:'guide.html',nw:1},{id:'manual',name:'업무 매뉴얼',icon:'manual',src:'manual.html'}]},
   {t:'도구',items:[{id:'calc',name:'레세터 가격 계산기',icon:'calc',src:'https://statuesque-lily-46a102.netlify.app/'},{id:'weather',name:'서울 날씨',icon:'weather',src:'weather.html'}]}]}
 ];
 var ITEM={},SPACE_OF={};IA.forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(it){ITEM[it.id]=it;SPACE_OF[it.id]=s.id})})});
@@ -1124,7 +1124,7 @@ function navTo(key){key=navD(key);var st=history.state,p=NV.pop;NV.pop=false;
  if(NV.k[NV.i]!==key){NV.i++;NV.k.length=NV.i;NV.y.length=NV.i;NV.k.push(key)}history.replaceState({pb:NV.i},'','#'+key);navBtn()}
 function go(id,sub){if(id==='lovlov')id='sales';if(ITEM[id]&&ITEM[id].alias)id=ITEM[id].alias;var it=ITEM[id];if(!it){id='home';it=ITEM.home}
  cur.id=id;cur.space=SPACE_OF[id];rail();menu();$('#mTitle').textContent=it.name;
- if(it.src){page.classList.remove('on');if(!loaded[id]){var f=document.createElement('iframe');f.title=it.name;f.src=it.src+(it.src.indexOf('http')===0?'':'?v='+Date.now())+(sub?'#'+sub:'');frames.appendChild(f);loaded[id]=f}else if(sub){try{loaded[id].contentWindow.go(sub)}catch(e){}}
+ if(it.src){page.classList.remove('on');if(!loaded[id]){var f=document.createElement('iframe');f.title=it.name;f.src=it.src+(it.src.indexOf('http')===0?'':'?v='+Date.now())+(sub?'#'+sub:'');frames.appendChild(f);loaded[id]=f}else if(sub||id==='guide'){try{loaded[id].contentWindow.go(sub||'')}catch(e){}}
   for(var k in loaded)loaded[k].classList.toggle('on',k===id)}
  else{for(var k2 in loaded)loaded[k2].classList.remove('on');page.classList.add('on');page.scrollTop=0;page.innerHTML='<div class="wrap">'+(R[id]?R[id]():R.soon(it))+'</div>';if(A[id])A[id]()}
  var key=id+(sub?'/'+sub:'');navTo(key);$('#app').classList.remove('open')}
@@ -1144,7 +1144,7 @@ var PCH={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':
 var AVC=['#111','#3A3A38','#5E5E5B','#77756F','#8E8E8A','#A6A6A2'];
 var av=function(t,i){return '<span class="av" style="background:'+AVC[i%AVC.length]+'">'+t+'</span>'};
 function ph(o){return '<div class="ph"><div><div class="crumb">'+o.crumb+'</div><h1>'+o.title+'</h1>'+(o.desc?'<p>'+o.desc+'</p>':'')+'</div><div class="act">'+(o.act||'')+'</div></div>'+(o.mock?'<div class="mock-note">'+ic('approval')+'<span><b class="exb">예시 화면</b> 실제 데이터가 아니에요 — '+o.mock+'</span></div>':'')}
-var OWN={issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 경영지원',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 경영지원',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영지원'};
+var OWN={guide:'전 직원',issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 경영지원',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 경영지원',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'경영지원'};
 var TC={'MD팀':'var(--t-md)','디자인팀':'var(--t-ds)','물류팀':'var(--t-lg)','경영지원':'var(--t-fn)','재무':'var(--t-fn)'};
 function tdot(x){return x.replace(/MD팀|디자인팀|물류팀|경영지원|재무/g,function(m){return '<i class="td" style="background:'+TC[m]+'"></i>'+m})}
 function crumbOf(id){var s=IA.filter(function(x){return x.id===SPACE_OF[id]})[0];return s.name+' <span>›</span> '+ITEM[id].name+(OWN[id]?' <span class="pill" style="margin-left:6px;font-weight:500">담당 '+tdot(OWN[id])+'</span>':'')}
@@ -3095,6 +3095,14 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-nv]'
  var br=$('.side .brand'),mt=$('.mtop');if(br)br.insertAdjacentHTML('beforeend',h);if(mt)mt.insertAdjacentHTML('afterbegin',h);
  var o=null;try{o=JSON.parse(sessionStorage.getItem('pbNav')||'null')}catch(e){}var st=history.state;
  if(o&&o.k&&st&&st.pb!=null&&st.pb<o.k.length){NV.i=st.pb;NV.k=o.k;NV.y=o.y||[]}})();
+
+// ================= v67 (12/18 국주) — 그룹웨어 사용법(guide.html): '이 화면 사용법' 버튼 + 빠른 이동에서 사용법 검색. 기능이 바뀌면 guide.html 안 FT·NOT 목록도 같이 고칠 것
+(function(){var k=$('#kopen'),m=$('.mtop');
+ if(k)k.insertAdjacentHTML('afterend','<button type="button" class="hp67" data-help67><i>?</i><span>이 화면 사용법</span></button>');
+ if(m)m.insertAdjacentHTML('beforeend','<button type="button" class="hq67" data-help67 aria-label="이 화면 사용법">?</button>');
+ document.addEventListener('click',function(e){if(!e.target.closest('[data-help67]'))return;go('guide',cur.id==='guide'?'':cur.id)})})();
+var _dk67=drawK;drawK=function(){_dk67();var v=$('#cq').value.trim();if(!v)return;var i=res.length,x={id:'guide/q-'+v.replace(/[\/#]/g,' '),name:'사용법에서 ‘'+v+'’ 찾기',sp:'그룹웨어 사용법',icon:'info'};res=res.concat([x]);sel=Math.min(sel,res.length-1);
+ var c=$('#cres');if(!i)c.innerHTML='';var b=document.createElement('button');b.dataset.k=x.id;b.className=i===sel?'sel':'';b.innerHTML=ic(x.icon);b.appendChild(document.createTextNode(x.name));b.insertAdjacentHTML('beforeend','<span class="sp">사용법</span>');c.appendChild(b)};
 
 window.PBX={R:R,A:A,go:go,ph:ph,crumbOf:crumbOf,ic:ic,av:av,ITEM:ITEM,menu:menu,get cur(){return cur},
  get PROMO(){return PROMO},set PROMO(v){PROMO=v},get CLR(){return CLRP},set CLR(v){CLRP=v},get PF(){return PF},PTYD:PTYD,pfSave:pfSave,pst:pst,pen:pen,pstat:pstat,pstatTxt:pstatTxt,pres:pres,dleft:dleft,fm:fm,pcol:pcol,ptit:ptit,ptag:ptag,clrOf:clrOf,wdOf:wdOf,setTab:function(t){PTAB=t},PCH:PCH,PTY:PTY,ptyp:ptyp,ptime:ptime,md:md,nz:nz,addD:addD,TODAY:TODAY,DATA:DATA,LOAD:LOAD,openPromo:openPromo,pfShow:pfShow,px:null,live:false};

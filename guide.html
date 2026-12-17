@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>그룹웨어 사용법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+html body{background:radial-gradient(900px 640px at 84% -8%,rgba(255,255,255,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(206,198,188,.55),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(170,177,186,.5),transparent 70%),radial-gradient(520px 420px at 28% 18%,rgba(238,232,228,.7),transparent 70%),linear-gradient(160deg,#EFEEEC 0%,#DCDBD8 55%,#E8E7E4 100%) fixed;background-attachment:fixed;min-height:100vh}
+html body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.32;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+html[data-th="a"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(255,252,248,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(214,186,160,.5),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(180,83,42,.16),transparent 70%),linear-gradient(160deg,#EFE9E2,#E4DCD3)!important}
+html[data-th="b"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(250,252,255,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(176,190,210,.5),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(30,58,95,.16),transparent 70%),linear-gradient(160deg,#EBEFF4,#DEE3EA)!important}
+html[data-th="c"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(255,250,250,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(214,182,186,.5),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(164,86,107,.16),transparent 70%),linear-gradient(160deg,#F1EAE9,#E6DCDB)!important}
+html[data-th="d"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(252,250,255,.96),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(236,227,255,.9),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(160,140,220,.22),transparent 70%),linear-gradient(160deg,#F1ECFB,#E4DDF3)!important}
+html[data-th="e"]:not(.dark) body{background-attachment:fixed!important;background:radial-gradient(900px 640px at 84% -8%,rgba(255,251,247,.95),transparent 62%),radial-gradient(640px 520px at 66% 30%,rgba(214,186,160,.45),transparent 70%),radial-gradient(760px 560px at 0% 100%,rgba(67,36,20,.18),transparent 70%),linear-gradient(160deg,#F0E8E0,#E3D7CB)!important}
+html.dark body{color:#ECECEA!important;background:radial-gradient(560px 400px at 90% 4%,rgba(232,220,204,.2),transparent 70%),radial-gradient(500px 460px at 4% 42%,rgba(190,204,222,.14),transparent 70%),radial-gradient(600px 440px at 72% 96%,rgba(222,206,214,.1),transparent 70%),linear-gradient(160deg,#171717 0%,#0E0E0E 55%,#141414 100%) fixed!important}
+html.dark body::after{opacity:.12}
+:root{--card:rgba(255,255,255,.72);--card2:rgba(17,17,17,.04);--solid:#fff;--line:rgba(17,17,17,.08);--line2:rgba(17,17,17,.15);--ink:#111;--ink2:#555552;--ink3:#73736F;--ok:#2F6B4A;--okb:#E3EDE6;--no:#8A5A12;--nob:#F5EBD3;--bar:rgba(240,239,237,.86);--mark:#FFE9A8}
+html.dark{--card:rgba(30,30,30,.82);--card2:rgba(255,255,255,.06);--solid:#242424;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);--ink:#ECECEA;--ink2:#B8B8B3;--ink3:#989893;--ok:#7CC59A;--okb:rgba(124,197,154,.16);--no:#E6C27A;--nob:rgba(224,169,59,.16);--bar:rgba(24,24,24,.88);--mark:#6B5518;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:132px}
+html body{font-family:Inter,"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;padding:26px 34px 80px;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;text-align:left}a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.w{max-width:1120px;margin:0 auto}
+.cover{position:relative;overflow:hidden;border-radius:26px;background:#141414;color:#fff;min-height:340px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.cv{padding:38px 0 36px 42px;display:flex;flex-direction:column;position:relative;z-index:1}
+.cv .lg{font-weight:600;letter-spacing:.14em;font-size:13px}
+.cv h1{font-weight:300;font-size:clamp(38px,5.2vw,60px);line-height:1.12;letter-spacing:-.035em;margin:auto 0 14px;padding-top:46px}
+.cv p{color:#C9C9C5;font-size:15px;max-width:25em}
+.cv .as{margin-top:22px;font-size:13px;color:#A3A39E}
+.cim{position:relative}.cim img{position:absolute;left:34px;top:44px;width:820px;max-width:none;border-radius:16px 0 0 0;display:block}
+.bar{position:sticky;top:0;z-index:20;margin:16px -10px 0;padding:10px;border-radius:0 0 22px 22px}
+.bar.st{background:var(--bar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 24px -20px rgba(0,0,0,.5)}
+.sr{display:flex;align-items:center;gap:10px;background:var(--solid);border:1px solid var(--line2);border-radius:16px;padding:0 16px;height:54px}
+.sr:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.sr svg{flex:0 0 auto;width:20px;height:20px;fill:none;stroke:var(--ink3);stroke-width:1.8}
+.sr input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:17px;height:100%}.sr input::placeholder{color:var(--ink3)}.sr input::-webkit-search-cancel-button{display:none}
+.sr button{font-size:13px;color:var(--ink2);padding:6px 10px;border-radius:9px;background:var(--card2)}
+.tm{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding:2px}.tm::-webkit-scrollbar{display:none}
+.tm button{flex:0 0 auto;padding:7px 15px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--ink2);font-weight:500}
+.tm button[aria-pressed=true]{background:var(--ink);color:var(--solid);border-color:var(--ink)}
+section{margin-top:44px}
+h2{font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+h2+.d{color:var(--ink2);margin-top:4px}
+.want{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;margin-top:16px}
+.want button{display:flex;flex-direction:column;gap:1px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 17px}
+.want b{font-weight:600;font-size:15.5px}.want span{font-size:13px;color:var(--ink3)}
+.want button:hover,.toc button:hover,.res button.r:hover,.pn button:hover{border-color:var(--ink)}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;margin-top:8px}
+.tg{break-inside:avoid;padding-top:22px}.tg h3{font-size:14px;font-weight:600;color:var(--ink2);padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.tg button{display:flex;width:100%;gap:14px;align-items:baseline;padding:10px 4px;border-bottom:1px solid var(--line);border-radius:0}
+.tg button:hover b{text-decoration:underline;text-underline-offset:3px}
+.tg b{font-weight:600;flex:0 0 auto;max-width:60%}.tg span{font-size:13.5px;color:var(--ink3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:26px;margin-top:16px;align-items:start}
+.mi{position:relative}.mi img,.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line2)}
+.pin{position:absolute;width:25px;height:25px;margin:-12px 0 0 -12px;border-radius:50%;background:#D8421B;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.map ol{list-style:none}.map li{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}.map li:last-child{border:0}
+.map li i{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#D8421B;color:#fff;font:700 12px/22px Inter,sans-serif;text-align:center;margin-top:1px}
+.map li b{display:block;font-weight:600}.map li span{color:var(--ink2);font-size:14px}
+.no{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 20px}
+.no>div{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}.no>div:last-child{border:0}
+.no b{font-weight:600}.no span{color:var(--ink2);font-size:14.5px}
+details{border-bottom:1px solid var(--line)}details:last-child{border:0}summary{cursor:pointer;padding:13px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:14px}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--ink3);font-weight:400;font-size:19px;line-height:1.2}details[open] summary::after{content:"−"}details p{padding:0 0 15px;color:var(--ink2);max-width:46em}
+/* 기능 한 장 */
+.bk{font-size:14px;color:var(--ink2);padding:6px 0}.bk:hover{color:var(--ink)}
+.ft{margin-top:18px}.ft h2{font-size:clamp(28px,3.6vw,38px);font-weight:400;letter-spacing:-.03em}
+.ft .one{font-size:17px;color:var(--ink2);margin-top:6px;max-width:42em;line-height:1.55}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px;color:var(--ink2);align-items:center}
+.pl{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--okb);color:var(--ok);white-space:nowrap}.pl.n{background:var(--nob);color:var(--no)}
+.act{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.btn{display:inline-block;padding:10px 20px;border-radius:99px;background:var(--card);border:1px solid var(--line2);font-weight:600;font-size:14.5px;text-decoration:none}.btn.k{background:var(--ink);color:var(--solid);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:34px;margin-top:30px;align-items:start}.two.one1{grid-template-columns:minmax(0,46em)}
+.two h3,.more h3{font-size:15px;font-weight:600;margin:0 0 6px}.blk+.blk{margin-top:26px}
+.st{list-style:none;counter-reset:a}.st li{counter-increment:a;position:relative;padding:9px 0 9px 38px;line-height:1.6}.st li::before{content:counter(a);position:absolute;left:0;top:10px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--solid);font-size:12.5px;font-weight:600;display:grid;place-items:center}
+.st b,.tp b{font-weight:600}
+.tp{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:8px 18px}.tp li{padding:8px 0;font-size:14.5px;color:var(--ink2);line-height:1.6}.tp li b{color:var(--ink)}.tp li+li{border-top:1px solid var(--line)}
+.qs{list-style:none}.qs li{font-size:14.5px;color:var(--ink2);padding:3px 0}
+.shot{display:block;width:100%;cursor:zoom-in}.shot+.shot{margin-top:14px}.cap{font-size:13px;color:var(--ink3);margin-top:8px}
+.shots{max-width:100%}.shots.s{max-width:470px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:44px}.pn button{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 18px}.pn .nx{text-align:right}.pn span{display:block;font-size:13px;color:var(--ink3)}.pn b{font-weight:600}
+/* 검색 결과 */
+.res{margin-top:24px}.vd{font-size:21px;font-weight:600;letter-spacing:-.02em}.vd+p{color:var(--ink2);margin-top:3px}
+.res .r{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:9px}.res .r .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.res .r b{font-size:16.5px;font-weight:600}.res .r p{color:var(--ink2);font-size:14.5px;margin-top:2px}.res .r em{font-style:normal;font-size:13px;color:var(--ink3);display:block;margin-top:3px}
+.res h3{font-size:14px;font-weight:600;color:var(--ink2);margin-top:26px}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:18px}.ask pre{font:inherit;font-size:14.5px;white-space:pre-wrap;background:var(--card2);border-radius:12px;padding:12px 15px;margin:10px 0 12px}
+#lb{position:fixed;inset:0;z-index:400;background:rgba(10,10,10,.86);overflow:auto;padding:54px 20px 24px;cursor:zoom-out;text-align:center}#lb[hidden]{display:none}#lb img{max-width:min(1400px,100%);border-radius:12px}#lb button{position:fixed;right:20px;top:12px;color:#fff;background:rgba(255,255,255,.16);padding:7px 16px;border-radius:99px;font-size:14px}
+@media(max-width:900px){.two,.map{grid-template-columns:minmax(0,1fr);gap:22px}.toc{grid-template-columns:minmax(0,1fr)}.cover{grid-template-columns:minmax(0,1fr);min-height:0}.cim{height:170px;order:2}.cim img{left:26px;top:20px;width:640px}.cv{padding:30px 26px 10px}.cv h1{padding-top:34px}}
+@media(max-width:640px){html body{padding:14px 14px 90px}.no>div{grid-template-columns:1fr;gap:2px}.sr input{font-size:16px}.want{grid-template-columns:1fr}.tg span{white-space:normal}.tg button{flex-direction:column;gap:1px}.tg b{max-width:none}section{margin-top:36px}.pin{width:20px;height:20px;font-size:11px;margin:-10px 0 0 -10px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}}
+@media print{.bar,.pn,.act,.bk{display:none}}
+</style></head><body><div class="w">
+<div id="cov"></div>
+<div class="bar" id="bar"><label class="sr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" autocomplete="off" placeholder="하고 싶은 일을 쳐 보세요 (예: 연차, 재고, 최저가)" aria-label="사용법 검색"><button type="button" id="qx" hidden>지우기</button></label><div class="tm" id="tm" role="group" aria-label="팀 고르기"></div></div>
+<main id="m"></main></div>
+<div id="lb" hidden role="dialog" aria-label="크게 보기"><button type="button">닫기</button><img alt=""></div>
+<script>
+/* 그룹웨어 사용법 내용 — 기능이 바뀌면 여기만 고치면 됨.
+   st: ok(쓸 수 있음) / part(일부만) · tm: all·md·logi·design·mgmt · go: 메뉴 id · kw: 검색용 다른 말 */
+var ASOF='2026-12-18';
+var TEAM={all:'공통',md:'MD팀',logi:'물류팀',design:'디자인팀',mgmt:'경영지원·대표'};
+var GROUPS=[['basic','기본 사용법'],['work','공지 · 휴가 · 일정'],['promo','행사 · 가격'],['sales','매출 · 반품 · 랭킹'],['ops','재고 · 입고 · 상품 등록'],['ref','레퍼런스 · 매뉴얼']];
+var FT=[
+{id:'login',g:'basic',n:'로그인',tm:['all'],one:'회사 구글 계정(@pillowbook.kr)으로 한 번만 로그인하면 일주일 동안 유지돼요.',
+ q:['처음 들어가는데 어떻게 해요?','로그인이 안 돼요'],kw:'접속 주소 아이디 비밀번호 구글 계정 들어가기 가입 회원가입 새 주소 링크 로그아웃',
+ s:['<b>pillowbook.pages.dev</b> 로 들어가서 <b>Google</b> 버튼을 눌러요.','회사 계정(<b>@pillowbook.kr</b>)을 골라요. 개인 지메일로는 안 열려요.','들어오면 공지·휴가에 쓰는 로그인까지 자동으로 돼요. 왼쪽 위에 내 이름이 보이면 끝이에요.'],
+ t:['자주 들어오면 브라우저 즐겨찾기에 새 주소를 넣어 두세요.','예전 주소로 들어가면 뜨는 ‘새 주소로 옮기기’를 누르면, 전에 저장해 둔 즐겨찾기·홈 설정이 같이 넘어와요.']},
+{id:'home',g:'basic',n:'홈 · 오늘',tm:['all'],go:'home',img:'hedit',one:'어제 매출, 이번 주 챙길 것, 행사, 휴가, 공지를 한 화면에서 봐요. 팀에 맞게 바꿀 수 있어요.',
+ q:['아침에 뭐부터 봐요?','홈이 복잡해요, 내 팀 것만 볼래요'],kw:'메인 첫화면 대시보드 오늘 홈편집 순서 숨기기 어제 하루 이번 주 챙길 것 받을 파일 홈 보기',
+ s:['홈 오른쪽 위 <b>홈 보기</b>에서 전체 · MD · 디자인 · 물류 중 내 팀을 골라요.','<b>홈 편집</b>을 누르면 카드마다 ↑ ↓ <b>숨기기</b>가 나와요. 순서를 바꾸고 <b>편집 끝</b>을 눌러요.','<b>이번 주 챙길 것</b>은 입고 · 예약발송 · 행사 시작처럼 날짜가 걸린 일만 모은 목록이에요.'],
+ t:['‘모든 팀 공통’이 붙은 카드(어제 하루·행사·일정·결재·공지)는 숨길 수 없어요.','바꾼 설정은 지금 쓰는 컴퓨터(브라우저)에만 저장돼요.']},
+{id:'move',g:'basic',n:'메뉴 찾기 · 뒤로 가기',tm:['all'],img:'cmdk',one:'메뉴나 상품 이름을 치면 바로 이동하고, ‹ › 버튼으로 방금 보던 화면으로 돌아가요.',
+ q:['메뉴가 어디 있는지 모르겠어요','방금 보던 화면으로 돌아가고 싶어요','자주 쓰는 메뉴만 위에 두고 싶어요'],kw:'검색 빠른이동 단축키 컨트롤케이 ctrl k 뒤로가기 앞으로 즐겨찾기 별 고정 네비게이션 이동',
+ s:['<b>Ctrl + K</b>를 누르거나 왼쪽 ‘메뉴·페이지 찾기’를 눌러요. 메뉴 이름도 되고 상품 이름도 돼요.','왼쪽 위 <b>‹ ›</b>로 방금 보던 화면과 왔다 갔다 해요. 브라우저 뒤로 가기도 똑같이 돼요.','메뉴 이름 옆 <b>★</b>을 누르면 맨 위 ‘즐겨찾기’에 고정돼요.','지금 보는 화면이 어려우면 검색창 아래 <b>이 화면 사용법</b>을 눌러요.'],
+ t:['뒤로 가기는 메뉴 단위예요. 한 페이지 안에서 탭을 바꾼 건 기억하지 않아요.']},
+{id:'noti',g:'basic',n:'알림',tm:['all'],img:'noti',one:'출고가 늦어질 상품, 반품이 갑자기 늘어난 상품, 곧 시작하는 행사를 자동으로 알려줘요.',
+ q:['지금 급한 게 뭐예요?','반품이 갑자기 늘어난 상품을 알고 싶어요'],kw:'종 벨 경보 출고 위험 반품 경보 새 알림 빨간 숫자',
+ s:['왼쪽 아래 <b>종 모양</b>을 눌러요. 빨간 숫자가 안 읽은 알림 개수예요.','<b>꼭 볼 것</b>(출고 위험·반품 경보)부터 보고, <b>참고</b>는 나중에 봐도 돼요.','알림을 누르면 그 화면으로 바로 가요.'],
+ t:['휴대폰 푸시나 카톡 알림은 없어요. 그룹웨어를 열어야 보여요.','맨 아래 ‘예시’가 붙은 건 아직 실제 알림이 아니에요.']},
+{id:'product',g:'basic',n:'상품 서랍 (상품 하나 다 보기)',tm:['md','logi','design'],img:'prod',one:'상품 이름을 누르면 판매·재고·미송·입고·반품·행사를 한 번에 보여줘요.',
+ q:['이 상품 지금 어떤 상태예요?','리오더 해야 하는 상품인지 보고 싶어요','상품 하나만 자세히 보고 싶어요'],kw:'상품 상세 서랍 리오더 부족 예상 컬러별 판매 옵션별 재고 상품 검색 버팀',
+ s:['<b>Ctrl + K</b>를 누르고 상품 이름을 쳐요. 홈이나 목록에 있는 상품 이름을 눌러도 열려요.','위에서부터 최근 판매 → 채널별 판매 → <b>옵션별 재고·미송·입고</b> → 리오더 검토 → 반품 → 행사 순서예요.','맨 위 <b>제품 이슈</b> 버튼을 누르면 반품 사유와 메모로 넘어가요.'],
+ t:['‘리오더 검토’는 평소 판매 속도로 자동 계산한 참고값이에요. 앞으로 있을 행사 물량은 안 더해져 있어요.']},
+{id:'asof',g:'basic',n:'숫자가 언제 기준인지 보기',tm:['all'],go:'home',one:'매출·재고·반품은 실시간이 아니에요. 왼쪽 아래 ‘데이터 업데이트’에서 기준 시각을 먼저 확인해요.',
+ q:['이 숫자 언제 거예요?','이지어드민이랑 재고가 왜 달라요?'],kw:'업데이트 최신 기준일 시간 실시간 갱신 데이터 안 맞아요 다르다 틀려요',
+ s:['왼쪽 메뉴 맨 아래 <b>데이터 업데이트</b> 칸에서 판매 · 재고 · 입고 · 반품 · 랭킹이 각각 언제 것인지 봐요.','오래된 항목은 빨갛게 보여요.','홈의 <b>받을 파일</b> 카드에서 아직 안 들어온 판매·반품 파일을 볼 수 있어요.'],
+ t:['매출 = 고객이 실제 결제한 금액이에요. 취소는 뺐고 <b>반품은 안 뺐어요</b>.','재고 = 이지어드민 파일을 받은 시각의 재고에서 그 뒤 판매분을 뺀 값이라, 지금 이지어드민 화면과 조금 다를 수 있어요.']},
+{id:'look',g:'basic',n:'다크 모드 · 색 · 휴대폰에서 보기',tm:['all'],one:'어두운 화면으로 바꾸거나 색을 고를 수 있고, 휴대폰에서도 같은 주소로 열려요.',
+ q:['화면이 너무 밝아요','폰에서도 볼 수 있어요?'],kw:'다크모드 테마 컬러 색상 모바일 핸드폰 휴대폰 앱 밝기 야간',
+ s:['왼쪽 메뉴 아래 <b>다크 모드</b> 스위치를 켜요. 바로 밑 동그라미로 색도 바꿀 수 있어요.','휴대폰에서는 같은 주소로 들어가 로그인하고, 위쪽 <b>메뉴</b> 버튼이나 아래쪽 버튼으로 이동해요.'],
+ t:['따로 설치하는 앱은 없어요. 휴대폰 홈 화면에 바로가기로 추가해 두면 편해요.']},
+
+{id:'notice',g:'work',n:'공지',tm:['all'],go:'notice',img:'notice2',who:'전 직원이 쓸 수 있고, 내가 쓴 글만 수정·삭제돼요.',one:'회사 전체에 알릴 것을 올려요. 필독으로 올리면 누가 읽었는지까지 보여요.',
+ q:['전 직원한테 알릴 게 있어요','누가 공지를 읽었는지 알고 싶어요','공지에 사진을 넣고 싶어요'],kw:'공지사항 게시판 글쓰기 필독 읽음 확인 댓글 이미지 사진 첨부 상단 고정 알림글',
+ s:['<b>공지 쓰기</b>를 누르고 분류를 골라요(전체공지·인사·휴가·물류·출고·행사·그룹웨어).','제목과 내용을 쓰고, 이미지는 <b>Ctrl + V</b>로 붙이거나 끌어다 놓아요. 10장까지 돼요.','꼭 읽어야 하면 <b>필독</b>, 맨 위에 두려면 <b>상단 고정</b>을 체크하고 <b>올리기</b>를 눌러요.','필독 공지를 받은 사람은 글을 열고 <b>확인했어요</b>를 눌러요.'],
+ t:['글 아래에 댓글을 달 수 있고, 댓글에도 이미지를 4장까지 넣을 수 있어요.','이미지 말고 다른 파일(엑셀·PDF)은 아직 못 올려요. 드라이브 링크를 붙여 주세요.']},
+{id:'leave',g:'work',n:'휴가 신청',tm:['all'],go:'leave',img:'leave2',who:'전 직원',one:'연차 · 오전 반차 · 오후 반차를 신청하고, 어디까지 승인됐는지 봐요.',
+ q:['연차 어떻게 올려요?','반차 쓰고 싶어요','휴가 승인됐는지 어디서 봐요?','급하게 먼저 쉬었는데 나중에 올려도 돼요?'],kw:'연차 반차 월차 휴무 쉬는날 오전반차 오후반차 휴가계 신청서 기안 사후 제출 취소 남은 연차 근태 병가 경조',
+ s:['<b>휴가 신청</b>을 누르고 종류와 날짜를 골라요. 여러 날이면 끝나는 날까지 넣어요.','<b>신청하기</b>를 누르면 팀장 → 대표 순서로 승인 요청이 가요. 팀장이 없는 디자인팀과 팀장 본인은 바로 대표에게 가요.','아래 <b>내 신청 내역</b>에서 누가 승인할 차례인지 볼 수 있어요. 아직 ‘대기’면 <b>신청 취소</b>도 돼요.'],
+ t:['오전 반차 = 14시 출근, 오후 반차 = 14시 퇴근이에요.','주말은 자동으로 빠지지만 <b>공휴일은 안 빠져요</b>. 공휴일을 빼고 날짜를 나눠 신청해 주세요.','급해서 먼저 쉬었다면 <b>사후 제출</b>을 체크하고 올려요.','남은 연차 일수는 아직 안 나와요(정리 중).']},
+{id:'approve',g:'work',n:'휴가 승인 · 접수',tm:['mgmt','md','logi'],go:'leave',img:'leave',who:'팀장 · 대표 · 경영지원',one:'팀장과 대표는 승인하거나 반려하고, 경영지원은 끝난 신청서를 접수해요.',
+ q:['승인할 휴가가 있는지 보고 싶어요','승인 끝난 휴가 신청서를 접수해야 해요','이번 달 누가 언제 쉬어요?'],kw:'결재 승인 반려 접수 팀장 대표 소장 경영지원 결재선 구성원 팀 지정 권한 휴가 달력 신규 직원 새직원 입사자 팀 지정',
+ s:['휴가 화면의 <b>내가 승인할 것</b>에 내 차례인 신청이 떠요. 홈 ‘결재 대기’ 카드에서도 보여요.','<b>승인</b> 또는 <b>반려</b>를 눌러요. 반려는 사유를 적으면 신청한 사람에게 보여요.','대표 승인까지 끝나면 경영지원 화면의 <b>경영지원 접수</b>에 떠요. 확인하고 접수를 눌러요.','<b>○월 팀 휴가</b> 달력에서 진한 칸이 승인, 흐린 칸이 대기예요.'],
+ t:['팀과 결재선은 관리자가 <b>구성원·결재선</b>에서 정해요. 새 직원이 오면 한 번 로그인한 뒤 팀을 지정해 줘야 해요.']},
+{id:'where',g:'work',n:'오늘 자리 현황 · 외근 올리기',tm:['all'],go:'where',img:'where',who:'외근은 본인이 올려요.',one:'오늘 누가 외근·연차·반차인지 한눈에 보고, 내 외근도 올려요.',
+ q:['오늘 ○○님 자리에 있어요?','외근 간다고 어디에 올려요?'],kw:'외근 직출 직퇴 출장 부재 자리 어디 출근 근태 사무실',
+ s:['메뉴에서 <b>오늘 자리 현황</b>을 열면 오늘 자리에 없는 사람과 앞으로 7일이 보여요.','외근이면 <b>외근 올리기</b>에서 외근·직출·직퇴·출장을 고르고 날짜와 장소를 적어요.'],
+ t:['연차·반차는 따로 안 올려도 돼요. 휴가를 신청하면 자동으로 떠요.','출퇴근 시간은 기록하지 않아요.']},
+{id:'calendar',g:'work',n:'캘린더 · 일정',tm:['all'],go:'calendar',img:'cal',st:'part',one:'행사 시작일, 물류 입고일, 휴가, 거래처 휴무, 취소·반품 처리 금지일을 한 달력에서 봐요.',
+ q:['이번 달 입고 언제 들어와요?','취소·반품 처리하면 안 되는 날이 언제예요?','중국 공장 언제 쉬어요?'],kw:'달력 스케줄 일정 입고 휴무 춘절 공장 휴무 취반 금지 촬영 미팅 회의 월간',
+ s:['위쪽 <b>범주</b>를 눌러 보고 싶은 것만 켜요. 두 번 누르면 그것만 보여요.','브랜드·채널 버튼으로 더 좁힐 수 있어요.','칸 안의 일정을 누르면 자세한 내용이 나와요.','맨 아래 <b>거래처 휴무 일정</b>에서 공장이 쉬는 날과 오더 마감일을 봐요.'],
+ t:['점선 테두리에 ‘예시’가 붙은 미팅·촬영 일정은 실제 일정이 아니에요. <b>예시 일정 숨기기</b>로 끌 수 있어요.','‘일정 추가’로 넣은 건 <b>내 컴퓨터에만</b> 저장돼서 다른 사람에게 안 보여요. 다 같이 볼 일정은 공지로 올려 주세요.']},
+
+{id:'promo',g:'promo',n:'프로모션 캘린더',tm:['md','design','logi','mgmt'],go:'promo',img:'promo',one:'채널별 행사 일정과 목표·실적을 봐요. 막대를 누르면 세일리스트, 재고, 결과까지 나와요.',
+ q:['지금 하는 행사가 뭐예요?','이 행사 목표 얼마나 채웠어요?','행사 상품 재고 괜찮아요?','이 행사에 어떤 상품이 얼마로 들어가요?'],kw:'행사 기획전 단독전 세일 브랜드데이 일정 목표 달성률 실적 세일리스트 최종가 재고 준비 결과 프로모션 할인 W컨셉 더블유컨셉 29CM 이구 무신사 지그재그 롯데온 퀸잇 SSF 자사몰',
+ s:['<b>타임라인</b>에서 행사 막대를 누르면 오른쪽에 서랍이 열려요.','<b>요약</b>은 목표와 실적, <b>세일리스트</b>는 상품별 가격, <b>재고 준비</b>는 행사 끝까지 재고가 버티는지, <b>결과</b>는 날짜별 매출이에요.','<b>마케팅 준비</b> 탭에는 배너·광고 소재 같은 할 일과 담당·마감일이 있어요.','안 보이는 행사가 있으면 <b>필터</b> 줄의 <b>바꾸기</b>를 눌러 ‘일반 기획전’을 켜요.'],
+ t:['아래쪽 <b>세일리스트 검색</b>에 상품명을 치면 어느 행사에 얼마로 들어가는지 한 번에 나와요.','실적은 판매 파일이 들어온 날까지만 잡혀요.'],more:['promo2','promo_sale','promo_prep']},
+{id:'promoedit',g:'promo',n:'행사 추가 · 세일리스트 올리기',tm:['md'],go:'promo',img:'promo_add',who:'MD팀 · 관리자',one:'새 행사를 넣고, 세일리스트 엑셀을 올리거나 한 줄씩 고쳐요.',
+ q:['새 행사를 등록하고 싶어요','세일리스트 어디에 올려요?','행사 준비할 일을 팀이랑 나눠 적고 싶어요','누가 행사 내용을 고쳤어요?'],kw:'행사 등록 추가 수정 세일리스트 업로드 엑셀 쿠폰 특가 할인율 마케팅 준비 배너 체크리스트 수정 기록',
+ s:['<b>행사 추가</b>를 누르고 채널·행사명·유형·기간을 넣어요. 목표와 메인 상품은 나중에 넣어도 돼요.','행사 막대를 눌러 서랍을 열고 <b>세일리스트 올리기</b>에 엑셀을 넣어요. 한 줄만 고칠 땐 줄 끝 <b>수정</b>을 눌러요.','쿠폰이나 특가는 <b>특가 · 쿠폰 직접 넣기</b>에서 넣어요.','<b>마케팅 준비</b> 탭에 할 일·담당·마감일을 적고, 끝나면 체크해요.'],
+ t:['기간이 겹치는 단독전이 있으면 넣을 때 알려줘요. 최저가 상품이 겹치지 않는지 봐 주세요.','고친 사람과 시각이 <b>수정 기록</b>에 남아요.','저장이 안 되면 MD팀으로 지정됐는지 관리자에게 확인해 주세요.'],more:['promo_mkt']},
+{id:'slots',g:'promo',n:'상품별 특가 일정',tm:['md'],go:'promo',who:'MD팀 · 관리자',one:'타임딜이나 지면처럼 상품 몇 개만 따로 들어가는 특가를 적어 둬요.',
+ q:['타임딜 일정은 어디에 적어요?','다른 플랫폼 단독전이랑 겹치는지 보고 싶어요'],kw:'타임딜 구좌 지면 특가 하루특가 상품 특가 원데이딜 겹침',
+ s:['프로모션 캘린더를 아래로 내리면 <b>상품별 특가</b> 카드가 있어요.','플랫폼이 준 표를 복사해서 <b>엑셀·붙여넣기</b>에 붙이면 상품코드로 상품을 찾아 넣어요. <b>하나씩 추가</b>도 돼요.'],
+ t:['다른 플랫폼 단독전과 겹치면 표시돼요.','여기 넣은 특가는 <b>가격 비교</b> 화면에도 같이 보여요.']},
+{id:'clr',g:'promo',n:'클리어런스',tm:['md','logi','mgmt'],go:'promo',img:'clr',who:'가격·대응 방안은 MD팀, 택배 마감 안내는 물류팀이 올려요.',one:'1월 클리어런스의 채널별 일정, 재고가 얼마나 줄었는지, 안 움직이는 상품을 봐요.',
+ q:['클리어런스 언제 해요?','재고 얼마나 소진됐어요?','택배 마감 안내를 올리고 싶어요'],kw:'재고 소진 시즌오프 1월 세일 클리어런스 소진율 택배 마감 설 연휴 출고 일정 물류 안내',
+ s:['프로모션 캘린더 위쪽에서 <b>클리어런스</b>를 눌러요. 전체 행사 화면에는 안 나와요.','채널 버튼을 누르면 그 채널의 주력 상품과 진도를 봐요.','<b>안 움직이는 상품</b>에서 <b>적기</b>를 누르면 대응 방안을 남길 수 있어요.','물류팀은 <b>물류팀 안내 → 안내 추가</b>로 택배 마감일과 출고 일정을 올려요.'],
+ t:['재고 감소는 새 이지어드민 재고가 들어올 때마다 다시 계산돼요.']},
+{id:'price',g:'promo',n:'가격 비교 · 최저가',tm:['md'],go:'price',img:'price',one:'같은 상품이 플랫폼마다 지금 얼마에 팔리는지 쿠폰까지 적용한 최종가로 비교해요.',
+ q:['이 상품 어디가 제일 싸요?','단독전 하는데 다른 데가 더 싼 건 없어요?','지금 W컨셉에서 얼마에 팔려요?'],kw:'최저가 가격 플랫폼별 가격 최종가 할인율 쿠폰 카니발 비교 얼마 판매가 경쟁 W컨셉 더블유컨셉 29CM 이구 무신사 지그재그 롯데온 SSF 자사몰',
+ s:['상품명을 검색해요. <b>초록 칸</b>이 가장 싼 곳이에요.','행사 줄의 <b>이것만 보기</b>를 누르면, 단독전 채널보다 싸거나 같은 곳이 있는 상품만 남아요.','상품 줄을 누르면 플랫폼별 1차 할인가·쿠폰 적용가와 상품 페이지 링크가 나와요.'],
+ t:['화면 위 ‘가격 ○/○ 기준’ 시각의 가격이에요. 그 뒤에 바뀐 쿠폰은 안 보일 수 있어요.']},
+
+{id:'sales',g:'sales',n:'판매 (로브로브 · 레세터)',tm:['md','mgmt','design'],go:'sales',img:'sales',one:'일별·채널별 매출과 많이 팔린 상품을 봐요. 작년 같은 기간과도 비교돼요.',
+ q:['어제 얼마 팔았어요?','이번 달 매출이 작년보다 어때요?','어떤 컬러가 잘 팔려요?','채널별로 얼마씩 팔렸어요?'],kw:'매출 판매량 실결제 일매출 채널별 베스트 탑 TOP 상품 컬러별 사이즈별 작년 대비 객단가 주문 레세터 대시보드 일보고 W컨셉 더블유컨셉 29CM 이구 무신사 지그재그 롯데온 퀸잇 SSF 네이버 자사몰',
+ s:['위에서 <b>월</b>과 <b>채널</b>을 골라요. 레세터는 오른쪽 위에서 바꿔요.','<b>일별 매출 추이</b>에서 날짜별 매출과 그때 하던 행사를 같이 봐요.','상품명을 검색하거나 순위의 상품을 누르면 컬러별·사이즈별 판매와 현재고가 나와요.','<b>재고 알림 → 목록 보기</b>에서 곧 떨어질 상품을 봐요.'],
+ t:['취소는 빠져 있고 <b>반품은 안 빠져 있어요</b>. 반품은 ‘반품’ 메뉴에서 따로 봐요.','직원 구매와 체험단 주문은 빼고 집계해요. 자사몰 직원 구매만 들어가 있어요.']},
+{id:'returns',g:'sales',n:'반품',tm:['logi','md','mgmt'],go:'returns',img:'returns',one:'채널별 반품 수량·금액·사유와, 같은 주문끼리 비교한 반품률을 봐요.',
+ q:['반품이 얼마나 들어왔어요?','반품률이 제일 높은 채널이 어디예요?','반품 사유가 뭐예요?'],kw:'반품률 환불 반품 사유 사이즈 불만족 단순변심 불량 클레임 주문일 기준 교환 W컨셉 더블유컨셉 29CM 이구 무신사 지그재그 롯데온 퀸잇 SSF 자사몰',
+ s:['채널과 월, 날짜를 골라요.','<b>주문일 기준 반품률</b>은 그 주에 주문한 것 중 몇 %가 반품됐는지예요. 회색은 아직 반품이 들어오는 중이라 낮게 나와요.','상품 이름을 누르면 옵션별 반품과 현재고가 나와요.'],
+ t:['채널마다 금액 기준이 달라서 <b>금액보다 수량</b>으로 비교하는 게 정확해요.','반품 완료 처리된 것만 들어가요. 오는 중인 반품은 안 보여요.']},
+{id:'issues',g:'sales',n:'제품 이슈',tm:['logi','md','design'],go:'issues',img:'issue2',who:'메모·조치는 전 직원, 판매 중단 같은 결정은 MD 팀장',one:'상품별 불량·사이즈 클레임과 고객이 쓴 반품 글을 보고, 조치나 메모를 남겨요.',
+ q:['이 상품 불량이 많아요?','고객이 왜 반품했는지 직접 읽고 싶어요','검수 강화해 달라고 남기고 싶어요','봉제 불량 많은 상품이 뭐예요?'],kw:'불량 클레임 품질 봉제 털빠짐 지퍼 오염 실밥 검수 공장 고객 글 후기 메모 조치 판매중단 사이즈 문제',
+ s:['상품명을 검색하거나 <b>사유 · 증상</b> 버튼(봉제·실밥, 털빠짐 등)으로 걸러요.','상품 이름을 누르면 옵션별 반품률, 사유 순위, 고객이 쓴 글이 나와요.','<b>결정·조치 · 메모</b>에서 검수 강화, 공장 클레임 전달 같은 조치를 고르고 메모를 써서 <b>저장</b>해요. 이름과 시각이 같이 남아 팀 전체에 보여요.','다 처리했으면 <b>끝남 표시</b>를 눌러요.'],
+ t:['저장한 글은 고칠 수 없어요. 지우고 다시 써 주세요.','증상은 고객이 쓴 글에서 자동으로 뽑은 거라, 글이 없는 반품은 안 잡혀요.'],more:['issues']},
+{id:'ranking',g:'sales',n:'랭킹 · 검색어',tm:['md','design'],go:'ranking',img:'ranking',one:'무신사·29CM·W컨셉의 여성의류 랭킹과 인기 검색어를 날짜별로 봐요.',
+ q:['우리 상품 랭킹 몇 위예요?','요즘 뭐가 잘 팔려요?','요즘 사람들이 뭘 검색해요?'],kw:'순위 랭킹 인기 트렌드 경쟁사 검색어 키워드 급상승 신상 무신사 랭킹 베스트 W컨셉 더블유컨셉 29CM 이구 무신사 지그재그',
+ s:['플랫폼과 <b>일간 · 주간 · 월간</b>, 카테고리를 골라요.','<b>로브로브·레세터만</b>을 체크하면 우리 상품 순위만 보여요.','카드를 누르면 그 상품 페이지가 열려요. 위쪽 <b>검색어</b> 탭에서는 인기 검색어를 봐요.'],
+ t:['‘디자이너 브랜드만’을 켜면 SPA·스포츠·명품 브랜드가 빠져요.','아침과 밤에 모아 둔 순위라 지금 플랫폼 화면과 조금 다를 수 있어요.']},
+
+{id:'stock',g:'ops',n:'현재고 검색',tm:['logi','md','mgmt','design'],go:'stocksearch',img:'stocksearch',one:'상품명이나 컬러로 현재고·미송·가용·입고 예정을 찾아요. 여러 개를 한 번에 찾고 엑셀로 받을 수 있어요.',
+ q:['이 상품 재고 몇 장 있어요?','여러 상품 재고를 한 번에 보고 싶어요','미송 있는 상품만 보고 싶어요','재고를 엑셀로 받고 싶어요'],kw:'재고 수량 이지어드민 가용 미송 송장 품절 마이너스 엑셀 다운로드 소진 남은 재고 컬러별 재고',
+ s:['검색창에 상품명·영문명·컬러를 쳐요. 여러 개는 <b>쉼표</b>로 잇거나 엑셀 목록을 그대로 붙여넣어요.','<b>보기</b>에서 미송 있음, 품절·마이너스, 입고 예정 있음처럼 골라 봐요.','상품을 누르면 컬러·사이즈별 숫자가 펼쳐져요.','<b>엑셀 받기</b>로 지금 보이는 목록을 받고, <b>링크 복사</b>로 같은 검색 결과를 동료에게 보내요.'],
+ t:['<b>현재고</b> = 실물 재고, <b>미송</b> = 팔렸는데 재고가 없어 못 보낸 수량, <b>가용</b> = 지금 더 팔 수 있는 수량이에요.','여기서 재고를 고칠 수는 없어요. 수정은 이지어드민에서 해요.']},
+{id:'inbound',g:'ops',n:'입고 · 예발 보드',tm:['logi','design','md'],go:'inbound',img:'inbound2',who:'보기 전용 · 입출고 시트를 고치면 바뀌어요.',one:'언제 무엇이 몇 장 들어오는지 날짜순으로 보고, 덜 들어온 오더를 찾아요.',
+ q:['오늘 뭐 들어와요?','이번 주 입고 일정 보여줘요','덜 들어온 오더가 있어요?','공장에 날짜 확인할 목록이 필요해요'],kw:'입고 예정일 납기 리오더 오더 잔량 파샬 공장 날짜 확인 미입고 입출고시트 물류 입고 누락 출고 위험',
+ s:['날짜별 카드에서 그날 들어올 상품, 수량, 미송, 예약발송일을 같이 봐요.','<b>7일 안 · 출고 위험 · 날짜 미정 · 지난 날짜</b> 버튼으로 걸러요.','맨 위 <b>예정일 지난 잔량</b>은 발주보다 덜 들어온 오더예요. 들어왔는데 시트에 안 적은 건지, 진짜 안 들어온 건지 확인해 주세요.','<b>공장 확인 목록 복사</b>를 누르면 날짜가 없는 오더를 복사해서 공장에 보낼 수 있어요.'],
+ t:['날짜는 모두 <b>물류 입고(납기) 예정일</b>이에요. 공장 출고일이나 입항일이 아니에요.','시트를 고쳐도 바로 바뀌지는 않아요. 화면 위 기준 시각에 읽은 내용이에요.'],more:['inbound']},
+{id:'preorder',g:'ops',n:'예약발송 현황',tm:['md','logi'],go:'preorder',img:'preorder',who:'보기 전용',one:'예약발송 걸린 상품의 채널별 발송일과, 미송이 언제 풀리는지 봐요.',
+ q:['이 상품 언제 발송돼요?','고객이 배송 언제 오냐고 물어봐요','채널마다 예약발송일이 다른 상품이 있어요?'],kw:'예발 예약배송 순차출고 발송일 배송 지연 미송 언제 출고 배송문의 CS W컨셉 더블유컨셉 29CM 이구 무신사 지그재그 롯데온 퀸잇 SSF 자사몰',
+ s:['표에서 상품 × 채널별 발송일을 봐요. 채널마다 날짜가 다르면 오른쪽에 표시돼요.','상품을 누르면 채널에 실제로 적힌 안내 문구와 상품 페이지 링크가 나와요.','아래 <b>미송</b> 표에서 몇 장이 밀려 있고 언제 입고돼 풀리는지 봐요.'],
+ t:['발송일은 화면 위 시각에 각 채널 상품 페이지에서 읽은 거예요. 채널 설정을 바꾸는 건 각 판매자센터에서 해야 해요.']},
+{id:'products',g:'ops',n:'상품 등록 현황',tm:['md'],go:'products',img:'products',who:'보기 전용',one:'우리 상품이 어느 채널에 올라가 있고 어디에 빠졌는지 봐요.',
+ q:['이 상품 29CM에 올라가 있어요?','아직 등록 안 된 상품이 뭐예요?','채널마다 상품명이 어떻게 돼 있어요?'],kw:'상품 등록 미등록 누락 리스팅 채널 입점 상품명 태그 판매중 업로드 W컨셉 더블유컨셉 29CM 이구 무신사 지그재그 롯데온 퀸잇 SSF 자사몰',
+ s:['위 숫자 카드에서 채널을 누르면 그 채널에 <b>미등록</b>인 상품만 보여요.','상품을 누르면 채널별로 올라가 있는 상품명과 할인율, 링크가 나와요.'],
+ t:['채널에 공개된 상품 목록과 맞춰 본 거라, 판매중지나 숨김 상품은 미등록으로 보일 수 있어요.','네이버는 아직 안 들어가 있어요.']},
+
+{id:'seasonref',g:'ref',n:'시즌 레퍼런스 보드',tm:['design','md'],go:'seasonref',img:'seasonref',one:'경쟁 브랜드 상품을 시즌·카테고리별로 모아 둔 보드예요. 마음에 드는 건 ★로 담아요.',
+ q:['다음 시즌 참고할 상품을 보고 싶어요','요즘 뜨는 디자인이 뭐예요?'],kw:'레퍼런스 디자인 참고 무드 경쟁 브랜드 신상 기획 SS FW 카테고리 가격대 담기',
+ s:['<b>SS · FW</b>와 카테고리, 가격대를 골라요.','카드를 누르면 상품 페이지가 열려요. <b>★</b>을 누르면 담겨요.','<b>★ 담은 것</b>에서 모아 보고 메모를 쓰거나 목록을 복사해요.'],
+ t:['담은 목록은 내 컴퓨터에만 저장돼요. 공유하려면 목록을 복사해서 보내 주세요.']},
+{id:'manual',g:'ref',n:'업무 매뉴얼',tm:['all'],go:'manual',one:'CS 답변 문구, 채널별 운영 방법, 쿠폰 구조, 상품 등록 기준을 모아 둔 매뉴얼이에요.',
+ q:['고객한테 뭐라고 답해요?','배송 지연 안내 문구 있어요?','채널별 쿠폰이 어떻게 돼요?','썸네일 사이즈가 뭐예요?'],kw:'CS 답변 템플릿 문의 배송지연 안내 쿠폰 스킴 채널 운영 상품 등록 기준 썸네일 규격 규정 업무 방법 사입 검수',
+ s:['왼쪽 목차에서 장을 골라요. <b>2장은 CS · 제품 이슈</b>, <b>3장은 판매 채널</b>, <b>4장은 MD 업무</b>예요.','답변 문구는 2장의 <b>문의 답변 템플릿</b>에서 복사해 써요.'],
+ t:['지금 보는 ‘그룹웨어 사용법’은 화면 쓰는 법이고, ‘업무 매뉴얼’은 일하는 방법이에요.']},
+{id:'weather',g:'ref',n:'서울 날씨',tm:['md','mgmt'],go:'weather',one:'일별 기온과 그날 매출을 같이 봐서, 추워지면 매출이 어떻게 움직이는지 봐요.',
+ q:['날씨 때문에 매출이 빠진 건지 보고 싶어요'],kw:'기온 온도 날씨 요일지수 비 눈 기상',
+ s:['<b>이번 주</b>에서 예보를 보고, 아래 표에서 지난 날짜의 기온과 매출을 같이 봐요.','일별 · 주별 · 월별로 바꿔 볼 수 있어요.'],t:[]},
+{id:'calc',g:'ref',n:'레세터 가격 계산기',tm:['md'],go:'calc',one:'레세터 상품 가격을 정할 때 쓰는 계산기예요.',
+ q:['레세터 판매가를 계산하고 싶어요'],kw:'마진 원가 정상가 계산 레세터 가격 책정',s:['메뉴에서 열고 값을 넣으면 계산돼요.'],t:['그룹웨어 밖에 있는 페이지를 불러오는 거라 뜨는 데 조금 걸릴 수 있어요.']}
+];
+/* 아직 안 되는 것 — 메뉴는 보이지만 예시 화면이거나 준비 중 */
+var NOT=[
+['전자결재 (지출결의·구매요청)','approval','휴가만 실제로 결재돼요. 지출·구매는 하던 방식대로 올려 주세요.','결재 지출결의서 구매요청 품의 기안 비용 법인카드 영수증 결제'],
+['주간 업무 공유','share','화면 예시만 있어요.','주간보고 업무공유 할일 업무일지 보고'],
+['자료실 (파일 올리기)','files','파일은 아직 못 올려요. 드라이브 링크를 공지에 붙여 주세요.','파일 업로드 문서 자료 첨부 드라이브 공유폴더 엑셀 올리기'],
+['규정 · 양식','rules','화면 예시만 있어요.','회사 규정 양식 서식 문서'],
+['회의록','meeting','화면 예시만 있어요.','회의 미팅 기록 회의록'],
+['라운지','free','화면 예시만 있어요.','자유게시판 맛집 점심 생일'],
+['팀 게시판 (MD · 디자인 · 물류)','t_md','화면 예시만 있어요. 팀에 알릴 것도 지금은 공지를 써 주세요.','팀게시판 디자인팀 물류팀 MD팀 글'],
+['경영지원 요청','t_fin','화면 예시만 있어요.','재직증명서 서류 발급 증빙 급여 4대보험 법인카드 요청'],
+['채널 작업 요청','chtask','화면 예시만 있어요. 품절·예발 변경은 하던 대로 단톡방에 올려 주세요.','품절 요청 예발 변경 요청 작업 요청 채널 담당자'],
+['상품 정보 카드 (실측·혼용률)','pinfo','화면 예시만 있어요.','실측 혼용률 소재 세탁 관리법 사이즈표 충전재'],
+['광고 성과','ads','숫자가 전부 예시예요.','광고 ROAS 로아스 메타 광고비 효율 쇼만마 소재'],
+['마케팅 레퍼런스','mref','화면 예시만 있어요. 상품 레퍼런스는 ‘시즌 레퍼런스 보드’를 써 주세요.','촬영 무드 콘텐츠 레퍼런스 릴스'],
+['경쟁사 제품 · 광고 · 콘텐츠','comp','경쟁사 제품 목록만 실제 랭킹이에요. 담기·추가와 광고·콘텐츠는 예시예요.','경쟁사 경쟁 브랜드 광고 콘텐츠 릴스 룩북'],
+['시즌 기획 (라인시트)','season','준비 중이에요.','라인시트 시즌기획 스타일 발매'],
+['생산 관리 · 생산 결제','prod','준비 중이에요. 입고 일정은 ‘입고·예발 보드’에서 봐요.','생산 공장 공임 원단 결제 샘플 스와치 작업지시서'],
+['재고 실사','inout','준비 중이에요. 재고 확인은 ‘현재고 검색’을 써 주세요.','실사 재고조사 입출고 관리'],
+['CS · 고객문의 관리','cs','준비 중이에요. 답변 문구는 업무 매뉴얼 2장에 있어요.','고객문의 상담 CS 클레임 접수 문의 관리'],
+['외주 검품 (혜림사)','qc','준비 중이에요.','혜림사 검품 시야게 외주 검수 수량'],
+['급여 · 출퇴근 기록','','없는 기능이에요. 출퇴근 시간은 기록하지 않기로 했어요.','급여 월급 급여명세서 월급명세서 명세서 출근 퇴근 근태 기록 지각'],
+['회의실 · 주차 예약','','없는 기능이에요.','회의실 예약 주차장 주차 차량 시설 예약'],
+['사내 메신저 · 채팅','','없는 기능이에요. 급한 대화는 단톡방을 써 주세요.','메신저 채팅 쪽지 DM 카톡 대화']
+];
+/* 팀별 — [하고 싶은 일, 기능 id] */
+var WANT={
+all:[['공지 올리기 · 읽기','notice'],['휴가 신청하기','leave'],['오늘 누가 자리에 없는지 보기','where'],['입고·행사·휴무 일정 보기','calendar'],['메뉴나 상품 바로 찾기','move'],['업무 방법 찾아보기','manual']],
+md:[['어제 매출, 작년 대비 보기','sales'],['행사 목표와 실적 보기','promo'],['새 행사 넣고 세일리스트 올리기','promoedit'],['플랫폼별 최종가 비교하기','price'],['리오더 할 상품인지 보기','product'],['채널에 빠진 상품 찾기','products'],['예약발송일 확인하기','preorder'],['반품 왜 들어오는지 보기','issues'],['우리 상품 랭킹 보기','ranking'],['클리어런스 소진 보기','clr']],
+logi:[['오늘·이번 주 들어올 것 보기','inbound'],['여러 상품 재고 한 번에 찾기','stock'],['미송이 언제 풀리는지 보기','preorder'],['취소·반품 처리 금지일 확인하기','calendar'],['불량·클레임 많은 상품 보기','issues'],['반품 수량 보기','returns'],['택배 마감 안내 올리기','clr'],['CS 답변 문구 찾기','manual']],
+design:[['공장에 날짜 확인할 오더 보기','inbound'],['봉제·사이즈 클레임 읽기','issues'],['시즌 레퍼런스 모으기','seasonref'],['잘 팔린 컬러·사이즈 보기','sales'],['지금 잘 나가는 상품 보기','ranking'],['행사 배너·소재 마감일 보기','promo'],['거래처 휴무와 오더 마감 보기','calendar']],
+mgmt:[['휴가 승인 · 접수하기','approve'],['이번 달 매출과 작년 대비 보기','sales'],['행사 목표 달성률 보기','promo'],['반품 규모 보기','returns'],['재고 엑셀로 받기','stock'],['필독 공지 읽음 확인하기','notice'],['오늘 자리 현황 보기','where']]
+};
+var WORDS=[['가용','지금 더 팔 수 있는 수량. 현재고에서 이미 팔린 걸 뺀 숫자예요.'],['미송','팔렸는데 재고가 없어 아직 못 보낸 수량이에요.'],['예발 (예약발송)','지금 주문하면 정해진 날짜부터 보내는 상품이에요. 채널에 날짜를 걸어 둬요.'],['취반','취소·반품을 줄인 말이에요. W컨셉 행사 때는 처리하면 안 되는 날이 있어요.'],['단독전','그 플랫폼에서만 최저가로 파는 기획전이에요.'],['최종가','쿠폰까지 적용해서 고객이 실제로 내는 가격이에요.'],['1차 할인','우리가 정한 할인율이에요. 여기에 플랫폼 쿠폰이 더 붙어요.'],['실결제','쿠폰을 뺀, 고객이 실제 결제한 금액이에요. 매출은 전부 이 기준이에요.'],['잔량','발주한 수량 중 아직 안 들어온 수량이에요.'],['파샬 입고','한 번에 다 안 들어오고 나눠서 들어온 거예요.'],['주문일 기준 반품률','그 주에 주문한 것 중 몇 %가 반품됐는지예요.'],['버팀','지금 속도로 팔면 재고가 며칠 가는지예요.']];
+var FAQ=[['‘예시’나 ‘예정’이 붙은 메뉴는 뭐예요?','아직 안 되는 기능이에요. ‘예시’는 화면만 먼저 만들어 둔 거라 안에 있는 글과 숫자가 가짜예요. 여기에 쓴 건 저장되지 않아요.'],
+['화면이 예전 그대로예요.','새로고침(F5)을 한 번 해 주세요. 그래도 그대로면 Ctrl + F5를 눌러요.'],
+['저장할 때 권한이 없다고 나와요.','아직 팀 지정이 안 된 거예요. 관리자가 휴가 › 구성원·결재선에서 팀을 지정해 주면 돼요.'],
+['즐겨찾기랑 홈 설정이 다른 컴퓨터에서는 안 보여요.','즐겨찾기·홈 순서·다크 모드는 쓰던 컴퓨터(브라우저)에만 저장돼요. 공지·휴가·행사·제품 이슈 메모는 어디서 열어도 똑같이 보여요.'],
+['승인된 휴가를 바꾸고 싶어요.','승인이 끝난 휴가는 화면에서 못 바꿔요. 팀장과 경영지원에 말해 주세요. 아직 ‘대기’면 신청 취소 후 다시 올리면 돼요.'],
+['매출이 판매자센터 숫자랑 달라요.','그룹웨어는 쿠폰을 뺀 실결제 금액이고 취소를 뺐어요. 직원 구매와 체험단도 빠져 있어서 판매자센터보다 적게 나올 수 있어요.']];
+
+</script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},T=function(s){return String(s).replace(/<[^>]+>/g,'')};
+var P=null;try{if(window.parent!==window&&window.parent.PBX)P=window.parent}catch(e){}
+var BY={};FT.forEach(function(f){BY[f.id]=f});
+var AL={promo_c:'promo',stocksearch:'stock',lessetter:'sales',compad:'comp',compct:'comp',payment:'prod',t_design:'t_md',t_logi:'t_md'};
+var TK=['all','md','logi','design','mgmt'],team='';try{team=localStorage.getItem('pbGdTeam')||''}catch(e){}if(team&&!TEAM[team])team='';
+var view='',q='',Y={},V='12180142';
+var okN=FT.length,noN=NOT.length,d=ASOF.split('-'),AS=d[0]+'년 '+(+d[1])+'월 '+(+d[2])+'일';
+function inT(f){return !team||f.tm.indexOf(team)>=0||f.tm.indexOf('all')>=0}
+function img(k){return 'gd_'+k+'.webp?v='+V}
+function tmTxt(f){return f.tm.map(function(t){return TEAM[t]}).join(' · ').replace('공통','모든 팀')}
+function tabs(){$('#tm').innerHTML='<button type="button" data-t="" aria-pressed="'+(!team)+'">전체 보기</button>'+TK.map(function(k){return '<button type="button" data-t="'+k+'" aria-pressed="'+(team===k)+'">'+TEAM[k]+'</button>'}).join('')}
+function cover(){$('#cov').innerHTML='<header class="cover"><div class="cv"><div class="lg">PILLOWBOOK</div><h1>그룹웨어<br>사용법</h1><p>어떤 기능이 있고 어떻게 쓰는지 모아 뒀어요. 검색하거나 내 팀을 골라 보세요.</p><div class="as">'+AS+' 기준 · 쓸 수 있는 기능 '+okN+'개 · 아직 안 되는 기능 '+noN+'개</div></div><div class="cim"><img src="'+img('home')+'" alt=""></div></header>'}
+var PINS=[[3, 22, "공간 고르기", "소통·업무, 세일즈, 상품·운영, 매뉴얼로 나뉘어 있어요."], [17, 5.7, "‹ › 뒤로 · 앞으로", "방금 보던 화면과 왔다 갔다 해요."], [8.4, 27.2, "찾기 (Ctrl + K)", "메뉴나 상품 이름을 치면 바로 가요."], [7, 31.8, "이 화면 사용법", "지금 보는 화면의 사용법이 바로 열려요."], [6.5, 41, "즐겨찾기", "메뉴 옆 ★을 누르면 여기에 고정돼요."], [74.5, 6.8, "홈 보기", "내 팀에 맞는 카드만 골라 봐요."], [7, 87.7, "데이터 업데이트", "숫자가 언제 기준인지 여기서 확인해요."], [2, 95.5, "알림", "출고 위험, 반품 급증처럼 꼭 볼 것을 알려줘요."]];
+function top_(){
+ var h='',w=team?WANT[team]:null;
+ if(w)h+='<section><h2>'+TEAM[team]+(team==='all'?' 기능, 이럴 때 써요':'에서 자주 쓰는 것')+'</h2><p class="d">하고 싶은 일을 누르면 사용법이 나와요.</p><div class="want">'+w.map(function(x){return '<button type="button" data-v="'+x[1]+'"><b>'+E(x[0])+'</b><span>'+E(BY[x[1]].n)+'</span></button>'}).join('')+'</div></section>';
+ h+='<section id="toc"><h2>목차'+(team&&team!=='all'?' · '+TEAM[team]:'')+'</h2>'+(team&&team!=='all'?'<p class="d">'+TEAM[team]+' 기능과 모든 팀이 같이 쓰는 기능이에요.</p>':'')+'<div class="toc">'+GROUPS.map(function(g){var l=FT.filter(function(f){return f.g===g[0]&&(team==='all'?f.tm.indexOf('all')>=0:inT(f))});return l.length?'<div class="tg"><h3>'+g[1]+'</h3>'+l.map(function(f){return '<button type="button" data-v="'+f.id+'"><b>'+E(f.n)+'</b><span>'+E(f.one)+'</span></button>'}).join('')+'</div>':''}).join('')+'</div></section>';
+ h+='<section><h2>처음이라면 화면부터 익혀요</h2><div class="map"><div class="mi"><img src="'+img('home')+'" alt="그룹웨어 홈 화면" loading="lazy">'+PINS.map(function(p,i){return '<span class="pin" style="left:'+p[0]+'%;top:'+p[1]+'%">'+(i+1)+'</span>'}).join('')+'</div><ol>'+PINS.map(function(p,i){return '<li><i>'+(i+1)+'</i><div><b>'+p[2]+'</b><span>'+p[3]+'</span></div></li>'}).join('')+'</ol></div></section>';
+ h+='<section id="not"><h2>아직 안 되는 기능</h2><p class="d">메뉴에 ‘예시’나 ‘예정’이 붙어 있어요. 이건 지금 하던 방식대로 해 주세요.</p><div class="no">'+NOT.map(function(n){return '<div><b>'+E(n[0])+'</b><span>'+E(n[2])+'</span></div>'}).join('')+'</div></section>';
+ h+='<section><h2>자주 묻는 것</h2><div class="no" style="padding:2px 20px">'+FAQ.map(function(f){return '<details><summary>'+E(f[0])+'</summary><p>'+E(f[1])+'</p></details>'}).join('')+'</div></section>';
+ h+='<section><h2>화면에 나오는 말</h2><div class="no">'+WORDS.map(function(w){return '<div><b>'+E(w[0])+'</b><span>'+E(w[1])+'</span></div>'}).join('')+'</div></section>';
+ return h}
+function shot(k,n){return '<button type="button" class="shot" data-z="'+k+'" aria-label="'+E(n)+' 화면 크게 보기"><img src="'+img(k)+'" alt="'+E(n)+' 화면" loading="lazy"></button>'}
+var SM=['noti','notice2','leave2','promo_add','prod'];
+function feat(f){
+ var L=FT.filter(inT);if(L.indexOf(f)<0)L=FT;var i=L.indexOf(f),a=L[i-1],b=L[i+1],g=GROUPS.filter(function(x){return x[0]===f.g})[0][1];
+ var ims=(f.img?[f.img]:[]).concat(f.more||[]),sm=f.img&&SM.indexOf(f.img)>=0;
+ return '<div class="ft"><button type="button" class="bk" data-v="">← 목차 · '+g+'</button><h2>'+E(f.n)+'</h2><p class="one">'+E(f.one)+'</p><div class="meta">'+(f.st==='part'?'<span class="pl n">일부만 돼요</span>':'<span class="pl">쓸 수 있어요</span>')+'<span>주로 쓰는 팀: '+tmTxt(f)+'</span>'+(f.who?'<span>권한: '+E(f.who)+'</span>':'')+'</div>'
+ +'<div class="act">'+(f.go?'<a class="btn k" data-o="'+f.go+'" href="./#'+f.go+'">이 화면 열기</a>':'')+'<button type="button" class="btn" data-c="'+f.id+'">사용법 링크 복사</button></div>'
+ +'<div class="two'+(ims.length?'':' one1')+'"><div><div class="blk"><h3>쓰는 방법</h3><ol class="st">'+f.s.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div>'+(f.t&&f.t.length?'<div class="blk"><h3>알아 두세요</h3><ul class="tp">'+f.t.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>':'')+'<div class="blk"><h3>이럴 때 써요</h3><ul class="qs">'+f.q.map(function(x){return '<li>“'+E(x)+'”</li>'}).join('')+'</ul></div></div>'
+ +(ims.length?'<div class="shots'+(sm?' s':'')+'">'+ims.map(function(k){return shot(k,f.n)}).join('')+'<p class="cap">누르면 크게 보여요. 캡처 속 사람 이름은 가짜예요.</p></div>':'')+'</div>'
+ +'<div class="pn">'+(a?'<button type="button" data-v="'+a.id+'"><span>이전</span><b>'+E(a.n)+'</b></button>':'<span></span>')+(b?'<button type="button" class="nx" data-v="'+b.id+'"><span>다음</span><b>'+E(b.n)+'</b></button>':'<span></span>')+'</div></div>'}
+function nope(n){return '<div class="ft"><button type="button" class="bk" data-v="">← 목차</button><h2>'+E(n[0])+'</h2><div class="meta"><span class="pl n">아직 안 돼요</span></div><p class="one" style="margin-top:14px">'+E(n[2])+'</p><p class="one">먼저 만들었으면 하는 기능이면 관리자에게 말해 주세요.</p>'+ask(n[0])+'</div>'}
+/* 검색 */
+var nz=function(s){return String(s).toLowerCase().replace(/<[^>]+>/g,'').replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g,'')};
+var STOP=/^(어떻게|어디|어디서|어디에|어디에서|언제|하는|하는법|법|관리|방법|하고|싶어|싶어요|싶은데|있어|있어요|있나요|있나|있는지|없는지|없나요|뭐예요|뭐야|뭐|무슨|기능|사용법|좀|해요|해|하기|하나요|되나요|돼요|돼|되는|보는|보는법|보기|보고|보여줘|알려줘|찾기|찾는|이|그|저|수|쓰는|쓰는법|쓰기|올려요|올리는|하는지|화면|메뉴|그룹웨어|우리|지금)$/;
+function cut(t){var m=t.replace(/(하는|하기|하려면|할려면|하려고|해줘|할때|에서는|에서|으로|까지|부터|이랑|랑|하고|한테|에게|인지|은|는|이|가|을|를|에|의|로|도|만|와|과|요)$/,'');return m.length>=2?m:t}
+var IX=FT.map(function(f){return{f:f,n:nz(f.n),k:f.kw.split(/\s+/).map(nz),kk:nz(f.kw),q:f.q.map(nz).join('|'),o:nz(f.one),b:nz(f.s.join(' ')+' '+(f.t||[]).join(' '))+nz(f.who||'')}});
+var NX=NOT.map(function(n){return{x:n,n:nz(n[0]),k:n[3].split(/\s+/).map(nz),kk:nz(n[3]),q:'',o:'',b:nz(n[2])}});
+function sc(d,t,wh){if(!t)return 0;if(d.n===t)return 120;if(d.n.indexOf(t)>=0)return t.length>1?95:60;if(d.k.indexOf(t)>=0)return 90;if(d.kk.indexOf(t)>=0)return 60;if(!wh&&d.k.some(function(k){return k.length>=2&&t.indexOf(k)===0&&t.length-k.length<=2}))return 34;if(d.q.indexOf(t)>=0)return 40;if(d.o.indexOf(t)>=0)return 30;if(d.b.indexOf(t)>=0)return 12;return 0}
+function find(s){var whole=nz(s),tk=s.toLowerCase().split(/[\s,·\/]+/).map(nz).filter(Boolean),u=tk.filter(function(t){return !STOP.test(t)});if(!u.length)u=tk;
+ function run(L){return L.map(function(d){var w=u.length>1?sc(d,whole,1):0,hit=0,sum=0;u.forEach(function(t){var v=Math.max(sc(d,t),sc(d,cut(t))*.95);if(v){hit++;sum+=v}});return{d:d,h:hit/u.length,s:w*1.5+(u.length?sum/u.length:0)}}).filter(function(x){return x.h>0||x.s>0}).sort(function(a,b){return b.h-a.h||b.s-a.s})}
+ var A=run(IX),B=run(NX),full=function(x){return x.h===1&&(u.length===1||x.s>=38)||x.s>=100},a=A.filter(full),b=B.filter(full),near=false;
+ if(!a.length&&!b.length){near=true;a=A.slice(0,4);b=B.slice(0,2)}
+ var top=a.length?a[0].s:0;if(!near)a=a.filter(function(x){return x.s>=Math.min(28,top*.4)||x.s===top});
+ return{a:a.slice(0,8),b:b.slice(0,5),near:near,t:u.filter(function(t){return cut(t)!==t}).concat(u.map(cut))}}
+function hi(s,t){var r=E(s),l=t.filter(function(x){return x.length>1}).sort(function(a,b){return b.length-a.length}).map(function(x){return x.split('').join('\\s?')});return l.length?r.replace(new RegExp('('+l.join('|')+')','gi'),'<mark>$1</mark>'):r}
+function ask(s){var m='[그룹웨어 기능 요청]\n원하는 기능: '+s+'\n언제 필요한지: \n지금은 어떻게 하는지: ';return '<div class="ask"><b>필요한 기능이면 이 글을 복사해서 관리자에게 보내 주세요</b><pre>'+E(m)+'</pre><button type="button" class="btn k" data-r="'+E(m)+'">요청 글 복사</button></div>'}
+function results(s){var R=find(s),h='<div class="res" aria-live="polite">',a=R.a,b=R.b,ba=a.length?a[0].s:0,bb=b.length?b[0].s:0,nofirst=!R.near&&bb>ba+15;
+ var ga=a.map(function(x){var f=x.d.f,m=f.q.filter(function(z){return R.t.some(function(t){return nz(z).indexOf(t)>=0})})[0];return '<button type="button" class="r" data-v="'+f.id+'"><span class="h"><b>'+hi(f.n,R.t)+'</b>'+(f.st==='part'?'<span class="pl n">일부만 돼요</span>':'<span class="pl">쓸 수 있어요</span>')+'</span><p>'+hi(f.one,R.t)+'</p>'+(m?'<em>“'+hi(m,R.t)+'”</em>':'')+'</button>'}).join(''),
+ gb=b.map(function(x){var n=x.d.x;return '<div class="r"><span class="h"><b>'+hi(n[0],R.t)+'</b><span class="pl n">아직 안 돼요</span></span><p>'+E(n[2])+'</p></div>'}).join('');
+ if(R.near){h+='<div class="vd">‘'+E(s)+'’'+(ga||gb?'에 딱 맞는 기능은 못 찾았어요':' 기능은 아직 없어요')+'</div>'+(ga||gb?'<p>이 중에 찾던 게 있는지 먼저 봐 주세요. 없으면 아직 없는 기능이에요.</p>':'<p>다른 말로 다시 찾아보세요. 예를 들어 ‘연차’, ‘재고’, ‘세일리스트’처럼 짧게 쳐 보세요.</p>')+ga+gb+ask(s)}
+ else if(nofirst){h+='<div class="vd">아직 안 되는 기능이에요</div><p>지금 하던 방식대로 해 주세요.</p>'+gb+(ga?'<h3>비슷하게 쓸 수 있는 기능</h3>'+ga:'')+ask(s)}
+ else{h+='<div class="vd">있어요 · '+a.length+'개</div><p>누르면 쓰는 방법이 나와요.</p>'+ga+(gb?'<h3>아직 안 되는 기능</h3>'+gb:'')}
+ return h+'</div>'}
+function draw(){tabs();var c=$('#cov'),n=BY[view],x=!n&&view?NOT.filter(function(z){return z[1]===view})[0]:null;
+ c.style.display=(q||n||x)?'none':'';if(!c.innerHTML)cover();$('#tm').style.display=(q||n||x)?'none':'';$('#qx').hidden=!q;
+ $('#m').innerHTML=q?results(q):n?feat(n):x?nope(x):top_();st()}
+function setV(v){v=String(v||'');try{v=decodeURIComponent(v)}catch(e){}if(v.indexOf('q-')===0){view='';q=v.slice(2).trim();$('#q').value=q;draw();scrollTo(0,0);return}if(v.indexOf('team-')===0){team=TEAM[v.slice(5)]?v.slice(5):'';v=''}v=AL[v]||v;
+ if(!BY[v]&&!NOT.some(function(z){return z[1]===v}))v='';var ch=v!==view||q;if(!q)Y[view]=scrollY;view=v;if(ch){q='';$('#q').value='';draw();scrollTo(0,v?0:(Y['']||0))}}
+window.go=setV;
+function nav(v){if(P){P.PBX.go('guide',v||'')}else{if(location.hash.slice(1)===(v||''))setV(v);else location.hash=v||''}}
+window.addEventListener('hashchange',function(){if(!P)setV(location.hash.slice(1))});
+function base(){try{return P?P.location.origin+P.location.pathname:location.origin+location.pathname.replace(/guide\.html$/,'')}catch(e){return ''}}
+function copy(t,b,o){var ok=function(){var p=b.textContent;b.textContent='복사했어요';setTimeout(function(){b.textContent=o||p},1600)},fb=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+document.addEventListener('click',function(e){var b;
+ if(b=e.target.closest('#lb')){b.hidden=true;return}
+ if(b=e.target.closest('[data-v]')){nav(b.dataset.v);return}
+ if(b=e.target.closest('[data-t]')){team=b.dataset.t;try{localStorage.setItem('pbGdTeam',team)}catch(x){}var y=$('#bar').offsetTop;draw();if(scrollY>y)scrollTo(0,y);return}
+ if(b=e.target.closest('[data-o]')){if(P){e.preventDefault();P.PBX.go(b.dataset.o)}return}
+ if(b=e.target.closest('[data-c]')){copy(base()+'#guide/'+b.dataset.c,b,'사용법 링크 복사');return}
+ if(b=e.target.closest('[data-r]')){copy(b.dataset.r,b,'요청 글 복사');return}
+ if(b=e.target.closest('[data-z]')){$('#lb img').src=img(b.dataset.z);$('#lb').hidden=false;$('#lb').scrollTop=0;return}
+ if(e.target.closest('#qx')){q='';$('#q').value='';draw();$('#q').focus()}});
+var tm0;$('#q').addEventListener('input',function(e){var v=e.target.value.trim();if(!q&&v)Y[view]=scrollY;var was=q;q=v;clearTimeout(tm0);tm0=setTimeout(function(){draw();if(v)scrollTo(0,0);else if(was)scrollTo(0,Y[view]||0)},80)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#lb').hidden)$('#lb').hidden=true;else if(q){q='';$('#q').value='';draw()}}
+ else if(e.key==='/'&&document.activeElement!==$('#q')){e.preventDefault();$('#q').focus()}
+ else if(P&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();var k=P.document.querySelector('#kopen2');if(k)k.click()}});
+function st(){var b=$('#bar');b.classList.toggle('st',b.getBoundingClientRect().top<=1&&scrollY>4)}
+addEventListener('scroll',st,{passive:true});
+view='';var h0=location.hash.slice(1);if(h0)setV(h0);draw();
+})();
+</script>
+<script id="dark-js">(function(){var y0=0;window.addEventListener('scroll',function(){var y=window.scrollY||0;if(innerWidth<=760){document.body.classList.toggle('mscr',y>260&&y>y0-4)}y0=y},{passive:true});})();(function(){var a=function(){var on=false;try{on=localStorage.getItem('pbDark')==='1';document.documentElement.classList.toggle('dark',on);var th=JSON.parse(localStorage.getItem('pbTheme')||'""');if(th)document.documentElement.setAttribute('data-th',th);else document.documentElement.removeAttribute('data-th')}catch(e){}try{var M=[typeof PCH==='object'?PCH:null,typeof CH_COL==='object'?CH_COL:null];var ch=false;window.__pm=window.__pm||[];M.forEach(function(o,i){if(!o||!o['무신사'])return;if(!window.__pm[i])window.__pm[i]=o['무신사'];var v=on?'#A1A1AA':window.__pm[i];if(o['무신사']!==v){o['무신사']=v;ch=true}});if(ch&&typeof render==='function')render()}catch(e){}};a();window.addEventListener('storage',function(e){if(e.key==='pbDark'||e.key==='pbTheme')a()})})();
+</body></html>
