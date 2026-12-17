@@ -96,7 +96,7 @@ function apply() {
   if (!ch1) return;
   const id = X.cur && X.cur.id;
   if (id === 'promo' || ((id === 'home' || id === 'calendar') && ch2)) redraw();
-  redrawPdr(); if (ch2) pushFrames();
+  redrawPdr(); const sg = J(X.specials()); if (ch2 || sg !== S.sig3) { S.sig3 = sg; pushFrames(); }
 }
 const FIRST = J(BASE.map(p => [p.id, p.br, p.ch, p.t, p.typ, p.a, p.ta, p.b, p.tb, p.goal, p.main, p.sub, p.tbd, (p.items || []).length])); S.sig2 = FIRST;
 function redraw() {                                      // 검색창에 글 쓰는 중이면 끝난 뒤에
@@ -109,8 +109,15 @@ function redrawPdr() {
   const id = dr.dataset.pid; if (!X.PROMO.some(p => p.id === id)) { dr.classList.remove('on'); return; }
   const b = dr.querySelector('.bd'), y = b ? b.scrollTop : 0; X.openPromo(id); const n = dr.querySelector('.bd'); if (n) n.scrollTop = y;
 }
+// 가격 비교 페이지에 붙일 특가: 행사 세일리스트에 따로 넣은 특가 + 상품별 특가(구좌). 지났거나 2주보다 먼 것은 뺌
+X.specials = () => {
+  const n = X.TODAY, z = X.addD(n, 14), L = [];
+  (X.PROMO || []).forEach(p => { if ((p.br || '로브로브') !== '로브로브' || p.tbd || p.b < n || p.a > z || !p.sale) return; p.sale.rows.forEach(r => { if (r.sr != null) L.push({ ch: p.ch, n: r.n, c: r.c || '', s: p.a + 'T' + (p.ta || '00:00'), e: p.b + 'T' + (p.tb || '23:59'), f: finOf(r) || 0, dc: 0, t: p.t + (r.st ? ' · ' + r.st : '') }); }); });
+  if (X.slots) X.slots.list().forEach(g => { if (g.br !== '로브로브' || g.e0.slice(0, 10) < n || g.s0.slice(0, 10) > z) return; g.rows.forEach(r => L.push({ ch: g.ch, n: r.n, c: r.c || '', s: g.s0, e: g.e0, f: 0, dc: r.dc || 0, t: g.t || '상품별 특가' })); });
+  return L;
+};
 // 판매 대시보드 행사 띠 · 가격 비교 단독전 배너도 같은 행사로
-function pushFrames() { $$('#frames iframe').forEach(f => { try { if (f.contentWindow.pbPromos) f.contentWindow.pbPromos(X.PROMO); } catch (e) {} }); }
+function pushFrames() { $$('#frames iframe').forEach(f => { try { if (f.contentWindow.pbPromos) f.contentWindow.pbPromos(X.PROMO, X.specials()); } catch (e) {} }); }
 
 // ---------- 저장 (동시에 고쳐도 안 덮어쓰게 트랜잭션)
 class Conf extends Error {}
@@ -252,13 +259,13 @@ function formRow(id, i) {
     + '<div class="g2"><div><label for="rb">' + (s && s.cols[1] || '판매가') + ' <span class="muted" style="font-weight:400">쿠폰 전</span></label><input type="text" inputmode="numeric" id="rb" value="' + (r.base ? won(r.base) : '') + '"></div><div><label for="rd">1차 할인율 %</label><input type="text" inputmode="decimal" id="rd" value="' + (r.bdc != null ? r.bdc : r.base ? off(r.base, r.reg) : '') + '"></div></div>'
     + (showSp ? '<div class="g2"><div><label for="rs">' + E(sale2 ? '특가' : s.cols[2] || '특가') + '</label><input type="text" inputmode="numeric" id="rs" value="' + (r.sp ? won(r.sp) : '') + '"></div><div></div></div>' : '')
     + '<div class="g2"><div><label for="rp">쿠폰 %</label><input type="text" inputmode="decimal" id="rp" value="' + (r.cpT || v('cp')) + '" placeholder="예: 30 · 겹치면 30+5"></div><div><label for="rq">쿠폰 분담</label><select id="rq">' + opts(by.map(x => [x, x || '—']), r.cpBy || '') + '</select></div></div>'
-    + (sale2 ? '<div class="g2"><div><label for="rk">특가 할인율 % <span class="muted" style="font-weight:400">' + (r.sb === 'b' ? '쿠폰 전' : '쿠폰까지 최종') + '</span></label><input type="text" inputmode="decimal" id="rk" value="' + v('sr') + '" placeholder="특가일 때만"></div><div><label for="rst">특가 이름·기간</label><input type="text" id="rst" maxlength="60" value="' + E(r.st || '') + '" placeholder="예: 1차 12/21~26"></div></div>' : '')
+    + (sale2 ? '<div class="g2"><div><label for="rk">특가 할인율 % <span class="muted" style="font-weight:400">' + (r.sr != null && r.sb !== 'b' ? '쿠폰까지 최종' : '상품할인율, 쿠폰 전') + '</span></label><input type="text" inputmode="decimal" id="rk" value="' + v('sr') + '" placeholder="특가일 때만"></div><div><label for="rst">특가 이름·기간</label><input type="text" id="rst" maxlength="60" value="' + E(r.st || '') + '" placeholder="예: 1차 12/21~26"></div></div>' : '')
     + '<label for="rf">최종가 <span class="muted" style="font-weight:400">비워 두면 자동 계산</span></label><input type="text" inputmode="numeric" id="rf" value="' + (r.sr != null ? '' : r.fin != null ? won(r.fin) : '') + '"><div class="sum52" id="rsum"></div>'
     + '<div class="g2"><div><label for="rl">최저가 여부</label><select id="rl">' + opts([['', '표시 안 함'], ['1', '최저가'], ['0', '최저가 아님']], r.low === true ? '1' : r.low === false ? '0' : '') + '</select></div><div><label for="rt">태그</label><input type="text" id="rt" value="' + E((r.tag || []).join(', ')) + '" placeholder="쉼표로 여러 개"></div></div>'
     + '<div class="err" id="re" role="alert"></div><div class="act52"><button class="btn pri" id="rsv">' + (o ? '수정 저장' : '추가') + '</button><button class="btn" id="rcx">취소</button>' + (o ? '<button class="btn del52" id="rdl">이 줄 빼기</button>' : '') + '</div>');
   dlist(ev.br); const g = k => $('#' + k), n_ = k => { const e = g(k); if (!e) return undefined; const t = e.value.replace(/[,%\s원₩]/g, ''); if (!t) return undefined; const x = Number(t); return isFinite(x) ? x : NaN; };
   const read = () => { const m = match(g('rn').value.trim(), ev.br), x = { n: m.ok ? m.n : g('rn').value.trim(), c: g('rc').value.trim() || m.c || '', tag: g('rt').value.split(/[,，]/).map(t => t.trim()).filter(Boolean) };
-    put(x, 'reg', n_('rg')); put(x, 'base', n_('rb')); put(x, 'bdc', n_('rd')); if (showSp) { put(x, 'sp', n_('rs')); if (x.sp && x.reg) x.sdc = x.sp === r.sp && x.reg === r.reg && r.sdc != null ? r.sdc : Math.round((1 - x.sp / x.reg) * 100); } const cq = cpIn(g('rp').value); if (cq.bad) x.cp = NaN; else { put(x, 'cp', cq.cp); put(x, 'cpT', cq.cpT); } if (x.cp) put(x, 'cpBy', g('rq').value); if (!fa) put(x, 'fin', n_('rf')); else if (r.sr != null && r.f0 != null && x.reg === r.reg && x.base === r.base && x.cp === r.cp) x.fin = r.f0; if (g('rl').value) x.low = g('rl').value === '1'; const sk = n_('rk'); if (sk == null) return x; if (!(sk > 0 && sk < 95)) { x.sr = NaN; return x; } return spOn(x, { r: sk, sb: r.sb || 'f', st: g('rst').value.trim() }); };
+    put(x, 'reg', n_('rg')); put(x, 'base', n_('rb')); put(x, 'bdc', n_('rd')); if (showSp) { put(x, 'sp', n_('rs')); if (x.sp && x.reg) x.sdc = x.sp === r.sp && x.reg === r.reg && r.sdc != null ? r.sdc : Math.round((1 - x.sp / x.reg) * 100); } const cq = cpIn(g('rp').value); if (cq.bad) x.cp = NaN; else { put(x, 'cp', cq.cp); put(x, 'cpT', cq.cpT); } if (x.cp) put(x, 'cpBy', g('rq').value); if (!fa) put(x, 'fin', n_('rf')); else if (r.sr != null && r.f0 != null && x.reg === r.reg && x.base === r.base && x.cp === r.cp) x.fin = r.f0; if (g('rl').value) x.low = g('rl').value === '1'; const sk = n_('rk'); if (sk == null) return x; if (!(sk > 0 && sk < 95)) { x.sr = NaN; return x; } return spOn(x, { r: sk, sb: r.sr != null ? r.sb : 'b', st: g('rst').value.trim() }); };
   const calc = () => { const x = read(), f = finOf(x), m = match(x.n, ev.br); g('rnh').innerHTML = !x.n || m.ok !== false ? '' : '재고에 없는 이름이에요.' + (m.sug ? ' <button type="button" class="lk52" data-sug="' + E(m.sug) + '">' + E(m.sug) + ' 로 바꾸기</button>' : '');
     g('rf').placeholder = f ? won(f) + ' (자동)' : ''; g('rsum').innerHTML = f && x.reg ? '고객 최종가 <b>' + won(f) + '원</b> · 정상가 대비 <b>' + off(f, x.reg) + '%</b>' : ''; };
   D.oninput = e => { const id2 = e.target.id, reg = n_('rg');
@@ -311,9 +318,9 @@ const spTag = r => r.sr == null ? '' : '<span class="sp57">특가 ' + r.sr + '%'
 
 // 특가 넣는 칸 — o {br, rows(): 지금 세일리스트 줄, L: 특가 목록, on(): 바뀔 때}
 function spPanel(el, o) {
-  const L = o.L; let qv = '', rm = {}; const bas = () => { const s = new Set(L.filter(q => q.sb).map(q => q.sb)); return s.size === 1 ? [...s][0] : s.size ? '' : cur; }; let cur = L[0] ? L[0].sb : 'f';
+  const L = o.L; let qv = '', rm = {}; const bas = () => { const s = new Set(L.filter(q => q.sb).map(q => q.sb)); return s.size === 1 ? [...s][0] : s.size ? '' : cur; }; let cur = L[0] ? L[0].sb : 'b';
   el.innerHTML = '<label for="sq57">상품 검색</label><input type="text" id="sq57" autocomplete="off" placeholder="상품명 일부나 컬러 — 엑셀에서 ‘상품명 · 할인율’ 칸을 복사해 붙여도 돼요"><div class="rs57" id="rs57"></div>'
-    + '<label>할인율 기준</label><div class="seg52" id="sb57"><button type="button" data-v="f">쿠폰까지 적용한 최종 할인율</button><button type="button" data-v="b">쿠폰 전 할인율</button></div><div id="bk57"></div><div id="sl57"></div>';
+    + '<label>할인율 기준</label><div class="seg52" id="sb57"><button type="button" data-v="b">상품할인율 (쿠폰 전)</button><button type="button" data-v="f">쿠폰까지 적용한 최종 할인율</button></div><div class="hint52">쿠폰을 먼저 넣고, 그 쿠폰에 맞춘 상품할인율을 적으면 최종가가 바로 계산돼요.</div><div id="bk57"></div><div id="sl57"></div>';
   const inp = $('#sq57', el), seg = () => $$('#sb57 button', el).forEach(b => b.classList.toggle('on', b.dataset.v === bas()));
   const has = q => L.some(x => rkey(x) === rkey(q)), rowOf = q => o.rows().find(r => rkey(r) === rkey(q)), parent = q => rowOf(q) || o.rows().find(r => X.nz(r.n) === X.nz(q.n) && colAll(r.c)) || o.rows().find(r => X.nz(r.n) === X.nz(q.n));
   const regOf = q => { const p = parent(q); return p ? p.reg : rm[X.nz(q.n)]; };
@@ -324,7 +331,7 @@ function spPanel(el, o) {
     d.innerHTML = bad ? '<span class="no52">' + bad + '</span>' : '최종 <b>' + won(f) + '원</b> ' + off(f, reg) + '%' + (x.cp ? '<div class="sm muted">쿠폰 전 ' + won(x.sp) + '원 (' + off(x.sp, reg) + '%)</div>' : '') + (b != null && f >= b ? '<div class="wn52">세일리스트 가격(' + won(b) + '원)보다 안 싸요</div>' : ''); };
   const list = () => { seg(); $('#bk57', el).innerHTML = L.length > 1 ? '<div class="bk57"><input type="text" inputmode="decimal" id="br57" placeholder="할인율 %" aria-label="할인율 한 번에"><input type="text" id="bt57" maxlength="60" placeholder="특가 이름·기간 (예: 1차 12/21~26)" aria-label="이름·기간 한 번에"><button type="button" class="btn" id="bf57">빈 칸에 채우기</button></div>' : '';
     $('#sl57', el).innerHTML = L.map((q, i) => { const cs = stkCols(q.n), own = !!rowOf({ n: q.n, c: '' }) || !o.rows().some(r => X.nz(r.n) === X.nz(q.n)), p = parent(q); return '<div class="sr57"><div class="a"><b>' + E(q.n) + '</b>' + ((colAll(q.c) || q.pk) && cs.length > 1 && (own || q.pk) ? '<select data-k="c" data-i="' + i + '" aria-label="컬러">' + opts([[q.c0 || '', q.c0 || '전 컬러']].concat(cs.map(c => [c, c + '만'])), q.c) + '</select>' : '<span class="sm muted">' + E(q.c || '전 컬러') + '</span>') + '</div><input type="text" inputmode="decimal" data-k="r" data-i="' + i + '" value="' + (q.r == null ? '' : q.r) + '" placeholder="%" aria-label="' + E(q.n) + ' 특가 할인율"><input type="text" data-k="st" data-i="' + i + '" maxlength="60" value="' + E(q.st || '') + '" placeholder="이름·기간 (선택)" aria-label="특가 이름·기간">' + (p ? '' : '<label class="rg">정상가<input type="text" inputmode="numeric" data-k="reg" data-i="' + i + '" value="' + (q.reg || regOf(q) ? won(q.reg || regOf(q)) : '') + '" placeholder="적어 주세요"></label>') + '<div class="o" data-o57="' + i + '"></div><button type="button" class="x57" data-dl="' + i + '" aria-label="' + E(q.n) + ' 특가 빼기">✕</button></div>'; }).join('') || '<div class="hint52">아직 넣은 특가가 없어요. 위에서 상품을 찾아 눌러 주세요.</div>'; L.forEach(out); };
-  const add = x => { if (has(x)) return false; const q = { n: x.n, c: x.c || '', sb: bas() || 'f', st: '' }; if (x.r != null) q.r = x.r; if (colAll(q.c)) { q.pk = 1; q.c0 = q.c; } const g = regOf(q); if (g) q.reg = g; L.push(q); return true; };
+  const add = x => { if (has(x)) return false; const q = { n: x.n, c: x.c || '', sb: bas() || 'b', st: '' }; if (x.r != null) q.r = x.r; if (colAll(q.c)) { q.pk = 1; q.c0 = q.c; } const g = regOf(q); if (g) q.reg = g; L.push(q); return true; };
   const N = v => { const t = String(v).replace(/[,%\s원₩]/g, ''); return t === '' ? undefined : Number(t); };
   inp.oninput = e => { e.stopPropagation(); qv = inp.value; res(); };
   inp.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); const x = find(qv).find(x => !has(x)); if (x) { add(x); list(); res(); o.on(); } };
@@ -341,7 +348,7 @@ function spPanel(el, o) {
     else if ((b = t('#sb57 button'))) { cur = b.dataset.v; L.forEach(q => { q.sb = cur; }); list(); o.on(); }
     else if (t('#bf57')) { const r = N($('#br57', el).value), s = $('#bt57', el).value.trim(); L.forEach(q => { if (r != null && q.r == null) q.r = r; if (s && !q.st) q.st = s; }); list(); o.on(); } else return; e.stopPropagation(); });
   list(); regs().then(m => { rm = m; L.forEach(q => { if (!q.reg) { const g = regOf(q); if (g) q.reg = g; } }); if (!el.contains(document.activeElement) || document.activeElement === inp) list(); });
-  return { list, err() { const q = L.find(q => !(q.r > 0 && q.r < 95)); if (q) return q.n + ' 특가 할인율을 적어 주세요.'; const g = L.find(q => !(q.reg || regOf(q))); if (g) return g.n + ' 정상가를 적어 주세요.'; L.forEach(q => { const p = parent(q); if (p) q.reg = p.reg; else if (!q.reg) q.reg = regOf(q); }); const b = applySp(o.rows(), L).find(r => r.sr != null && spBad(r)); return b ? rlab(b) + ' — ' + spBad(b) + '. ‘쿠폰 전 할인율’인지 봐 주세요.' : ''; } };
+  return { list, err() { const q = L.find(q => !(q.r > 0 && q.r < 95)); if (q) return q.n + ' 특가 할인율을 적어 주세요.'; const g = L.find(q => !(q.reg || regOf(q))); if (g) return g.n + ' 정상가를 적어 주세요.'; L.forEach(q => { const p = parent(q); if (p) q.reg = p.reg; else if (!q.reg) q.reg = regOf(q); }); const b = applySp(o.rows(), L).find(r => r.sr != null && spBad(r)); return b ? rlab(b) + ' — ' + spBad(b) + '. ‘상품할인율 (쿠폰 전)’인지 봐 주세요.' : ''; } };
 }
 const cpBox = (hint) => '<div class="g2 cp57"><div><label for="cq57">쿠폰 % 직접 입력</label><input type="text" id="cq57" maxlength="12" placeholder="예: 30 · 두 장 겹치면 30+5"></div><div><label for="cb57">쿠폰 분담</label><select id="cb57">' + opts(CPBY.map(x => [x, x || '—']), '') + '</select></div></div><div class="hint52" id="ch57">' + hint + '</div>';
 const cpOn = (x, d) => { if (!d.cp) return x; const { fin, f0, cpT, cpBy, ...o } = x; o.cp = d.cp; put(o, 'cpT', d.cpT); put(o, 'cpBy', d.by || cpBy); return o; };
