@@ -3329,9 +3329,10 @@ function listHTML() {
   const q = ST.q.trim().toLowerCase();
   const F = ST.notices.filter(p => inNP(p) && (ST.tag === "전체" || p.tag === ST.tag) && (!q || ((p.title || "") + " " + (p.body || "") + " " + (p.author && p.author.name || "") + " " + (p.tag || "") + " " + (p.files || []).map(f => f.n).join(" ")).toLowerCase().includes(q)));
   const top = F.filter(p => p.pin || p.must), rest = F.filter(p => !(p.pin || p.must));
-  if (!F.length) return '<div class="c"><div class="empty50">' + (ST.notices.length ? "조건에 맞는 공지가 없어요." : "아직 공지가 없어요. 오른쪽 위 ‘공지 쓰기’로 첫 공지를 올려보세요.") + "</div></div>";
+  const cl = BF() && NP.m === "month" ? '<div class="c">' + BF().cal("ntc", NP, BF().tally(F, p => BF().tsDay(p.createdAt)), "건") + "</div>" : "";
+  if (!F.length) return cl + '<div class="c"><div class="empty50">' + (ST.notices.length ? "조건에 맞는 공지가 없어요." : "아직 공지가 없어요. 오른쪽 위 ‘공지 쓰기’로 첫 공지를 올려보세요.") + "</div></div>";
   let day = ""; const dh = p => { if (NP.m === "all" || !BF()) return ""; const d = BF().tsDay(p.createdAt); if (d === day) return ""; day = d; return '<div class="fd68">' + dlab(d) + "</div>"; };
-  return top.map(pinRow).join("") + (rest.length ? '<div class="c">' + rest.map(p => dh(p) + postRow(p)).join("") + "</div>" : "");
+  return cl + top.map(pinRow).join("") + (rest.length ? '<div class="c">' + rest.map(p => dh(p) + postRow(p)).join("") + "</div>" : "");
 }
 function noticePage() {
   const g = gate();
@@ -3648,8 +3649,8 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="clr_fs.js?v=1218d" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
 <script src="notice_fs.js?v=1218b" defer></script>
-<script src="files_fs.js?v=1218b" defer></script>
-<script src="appr_fs.js?v=1218b" defer></script>
+<script src="files_fs.js?v=1218c" defer></script>
+<script src="appr_fs.js?v=1218c" defer></script>
 <script src="leave_fs.js?v=1218b" defer></script>
 <script src="seat_fs.js?v=1218b" defer></script>
 <script src="move_addr.js?v=1217b" defer></script>
