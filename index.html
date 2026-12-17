@@ -2792,6 +2792,12 @@ var _ah41=A.home;A.home=function(){_ah41();var g=$('#page .grid');if(!g)return;n
  var bad=el.querySelectorAll('i.bad,.pd,.lag41').length;el.classList.toggle('bad41',bad>0);if(pill)pill.classList.toggle('pbad',bad>0)}})();
 })();
 
+// ================= v64 (12/18) — 판매 파일 빠진 날: 홈 매출 숫자 옆에 'W컨셉 빠진 합계' 표시 + 작년 대비 숨김 (homeext.json files.pending · 파일 들어오면 자동으로 사라짐) =================
+function miss63(j){if(!j||!DATA.L)return;var d=lastDay(DATA.L).d,bp=lastDay(DATA.L).M.combined.byPlatDay||{},P=((j.files||{}).pending||[]).filter(function(x){return x.d===d&&/판매 파일/.test(x.t)}),N=Object.keys(bp).filter(function(k){return !(bp[k][d]>0)&&P.some(function(x){return x.t.indexOf(k)===0})});if(!N.length)return;
+ var t=N.join('·')+' 빠진 합계',b=$('#hBrief'),c=b&&b.querySelector('.bc.k .cmp');if(c)c.innerHTML='<em class="dn">'+t+'</em><span class="cmpx">판매 파일 대기 · 들어오면 작년 대비 표시</span>';
+ var m=$('#hSales'),q=m&&m.querySelector('.kpi2>div .d');if(q&&!m.querySelector('.ms63'))q.insertAdjacentHTML('afterend','<div class="sm ms63" style="color:#f0a08c;margin-top:3px">'+md(d)+' '+N.join('·')+' 빠짐 (파일 대기)</div>')}
+var _ah63=A.home;A.home=function(){_ah63();Promise.all([HX42,LOAD]).then(function(r){[60,700].forEach(function(z){setTimeout(function(){miss63(r[0])},z)})})};
+
 // ================= v42 (12/14 국주) — 데이터 업데이트 '반품' 줄: W만 → 전 판매처, 주말은 늦은 걸로 안 셈 =================
 // 반품 완료 처리는 평일만 → 영업일(월~금) 기준으로 '안 들어온 날' 계산. 전 판매처 반품 파일 받은 날(homeext.json files.ret[].to) 중 가장 이른 날 = 'N/D 완료분까지'
 function bLag42(d){if(!d)return null;var a=new Date(String(d).slice(0,10)+'T00:00'),t=new Date(TODAY+'T00:00'),n=0;a.setDate(a.getDate()+1);while(a<t){var w=a.getDay();if(w>0&&w<6)n++;a.setDate(a.getDate()+1)}return n}
