@@ -3039,7 +3039,7 @@ document.addEventListener('input',function(e){if(e.target.closest('#cf45'))setTi
 document.addEventListener('click',function(e){var m=e.target.closest('.mock-note');if(m&&!m.classList.contains('op49')&&innerWidth<=640)m.classList.add('op49')});
 
 // ================= v52 (12/16 국주) — 프로모션 직접 입력 연결부 (본체 = promo_fs.js) : MD 누구나 추가·수정, 수정한 사람·시각, 세일리스트 엑셀
-function sp52(r){var f=finOf(r),d=r.sp!=null&&r.sdc!=null?r.sdc:(r.reg&&f!=null?Math.round((1-f/r.reg)*1000)/10:null);return '<b style="font-weight:600">'+pnum(f)+'</b>'+(d!=null?' <span class="pc dn">'+d+'%</span>':'')}
+function sp52(r){var f=finOf(r),d=r.sp!=null&&r.sdc!=null&&!r.cp?r.sdc:(r.reg&&f!=null?Math.round((1-f/r.reg)*1000)/10:null);return '<b style="font-weight:600">'+pnum(f)+'</b>'+(d!=null?' <span class="pc dn">'+d+'%</span>':'')}
 function pfoot52(p){return PBX.px?PBX.px.foot(p):''}
 var _pdb52=pdrBody;pdrBody=function(p){var x=PBX.px,h;if(!x)return _pdb52(p);
  if(PTAB==='log'){PTAB='sum';try{h=_pdb52(p)}finally{PTAB='log'}h=h.replace(/(<button data-ptab="[a-z]+" class=")on"/,'$1"');h=h.slice(0,h.indexOf('<div class="psec2">'))+'<div class="psec2">'+x.log(p)+'</div>'}
@@ -3560,7 +3560,7 @@ window.PBFS = { db, ST, LST, isAdminMe, myEmail, nameOf, drawer, fs: { collectio
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
-<script src="promo_fs.js?v=1217a" defer></script>
+<script src="promo_fs.js?v=1217b" defer></script>
 <script src="slots_fs.js?v=1216b" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
 <script src="notice_fs.js?v=1217a" defer></script>
