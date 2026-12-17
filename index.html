@@ -1024,7 +1024,10 @@ html.dark .pm37i{background:rgba(255,255,255,.06)}html.dark .pm37i b{background:
  .flag{right:12px;bottom:12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><style id="pb-perf-shell">/* 속도(12/9): 내용 카드·버튼·칩은 실시간 블러 끔 — 사이드바·서랍·팝업·하단 탭바는 유지 */.c,html.dark .c:not(.dk),.btn,.tabs,.chip,.ib-sum>div,.hwx .wx,.mock-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:not(.dark) .c:not(.dk){background:rgba(255,255,255,.46)}</style></head>
+</style><style id="v65nav">.side .brand{position:relative}.nv65{display:inline-flex;gap:4px;flex:0 0 auto}.side .brand .nv65{position:absolute;right:15px;top:50%;transform:translateY(-50%)}
+.nv65 button{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(17,17,17,.14);background:#fff;color:#111;display:grid;place-items:center;cursor:pointer}.nv65 button:hover:not(:disabled){background:#111;color:#fff}.nv65 button:disabled{opacity:.32;cursor:default}.nv65 svg.i{width:15px;height:15px;stroke-width:2.1}
+html.dark .nv65 button{color:#f2f2f1;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}html.dark .nv65 button:hover:not(:disabled){background:#fff;color:#111}
+.mtop .nv65{margin-right:8px}.mtop .nv65 button{width:34px;height:34px}</style><style id="pb-perf-shell">/* 속도(12/9): 내용 카드·버튼·칩은 실시간 블러 끔 — 사이드바·서랍·팝업·하단 탭바는 유지 */.c,html.dark .c:not(.dk),.btn,.tabs,.chip,.ib-sum>div,.hwx .wx,.mock-note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:not(.dark) .c:not(.dk){background:rgba(255,255,255,.46)}</style></head>
 <body>
 <div class="app" id="app">
  <nav class="rail" id="rail" aria-label="공간"></nav>
@@ -1112,12 +1115,19 @@ function menu(){var S=IA.filter(function(s){return s.id===cur.space})[0];var h='
  S.groups.forEach(function(g){if(g.t)h+='<h3>'+g.t+'</h3>';h+=g.items.map(mi).join('')});
  $('#menu').innerHTML=h}
 var frames=$('#frames'),page=$('#page'),loaded={};
+var NV={i:0,k:[],y:[],on:false,pop:false};
+function navD(k){try{return decodeURIComponent(k)}catch(e){return k}}
+function navTo(key){key=navD(key);var st=history.state,p=NV.pop;NV.pop=false;
+ if(!NV.on){history.replaceState({pb:NV.i},'','#'+key);NV.k[NV.i]=key;return}
+ if(navD(location.hash)!=='#'+key){NV.i++;NV.k.length=NV.i;NV.y.length=NV.i;NV.k.push(key);history.pushState({pb:NV.i},'','#'+key);navBtn();return}
+ if(st&&st.pb!=null){if(st.pb!==NV.i||p){var mv=st.pb!==NV.i;NV.i=st.pb;NV.k[NV.i]=key;navBtn();if(mv){navClose();navY()}}return}
+ if(NV.k[NV.i]!==key){NV.i++;NV.k.length=NV.i;NV.y.length=NV.i;NV.k.push(key)}history.replaceState({pb:NV.i},'','#'+key);navBtn()}
 function go(id,sub){if(id==='lovlov')id='sales';if(ITEM[id]&&ITEM[id].alias)id=ITEM[id].alias;var it=ITEM[id];if(!it){id='home';it=ITEM.home}
  cur.id=id;cur.space=SPACE_OF[id];rail();menu();$('#mTitle').textContent=it.name;
  if(it.src){page.classList.remove('on');if(!loaded[id]){var f=document.createElement('iframe');f.title=it.name;f.src=it.src+(it.src.indexOf('http')===0?'':'?v='+Date.now())+(sub?'#'+sub:'');frames.appendChild(f);loaded[id]=f}else if(sub){try{loaded[id].contentWindow.go(sub)}catch(e){}}
   for(var k in loaded)loaded[k].classList.toggle('on',k===id)}
  else{for(var k2 in loaded)loaded[k2].classList.remove('on');page.classList.add('on');page.scrollTop=0;page.innerHTML='<div class="wrap">'+(R[id]?R[id]():R.soon(it))+'</div>';if(A[id])A[id]()}
- var key=id+(sub?'/'+sub:'');if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);$('#app').classList.remove('open')}
+ var key=id+(sub?'/'+sub:'');navTo(key);$('#app').classList.remove('open')}
 document.addEventListener('click',function(e){var fv=e.target.closest('[data-fav]');if(fv){e.stopPropagation();var id=fv.dataset.fav,i=FAV.indexOf(id);if(i>=0)FAV.splice(i,1);else FAV.push(id);try{localStorage.setItem('pbFav',JSON.stringify(FAV))}catch(er){}menu();return}
  var sp=e.target.closest('[data-space]');if(sp){var S=IA.filter(function(s){return s.id===sp.dataset.space})[0];cur.space=S.id;rail();menu();if(S.id==='home')go('home');return}
  var b=e.target.closest('[data-go]');if(b){var g=b.dataset.go.split('/');go(g[0],g[1])}
@@ -3069,9 +3079,26 @@ var _pdb52=pdrBody;pdrBody=function(p){var x=PBX.px,h;if(!x)return _pdb52(p);
 var _pdb62=pdrBody;pdrBody=function(p){var c=PBX.c62;if(!c)return _pdb62(p);if(PTAB!=='mkt')return c.body(p,_pdb62(p),PTAB);PTAB='sum';var h;try{h=_pdb62(p)}finally{PTAB='mkt'}return c.body(p,h,'mkt')};
 function pfShow(p){if(ptyp(p)==='clr'){PF.ty=['clr'];pfSave();return}if(PF.ty.indexOf('clr')>=0)PF.ty=PTYD.slice();if(PF.ty.length&&PF.ty.indexOf(ptyp(p))<0)PF.ty.push(ptyp(p));if(PF.br.length&&PF.br.indexOf(p.br)<0)PF.br.push(p.br);if(PF.ch.length&&PF.ch.indexOf(p.ch)<0)PF.ch.push(p.ch);if(PF.st.length&&PF.st.indexOf(pstat(p))<0)PF.st=[];pfSave()}
 
+// ================= v66 (12/18 국주) — 뒤로·앞으로: 메뉴 이동을 방문 기록으로 남김(브라우저 뒤로가기·Alt+←도 됨) + ‹ › 버튼 + 보던 스크롤 위치로 =================
+// NV.i = 지금 몇 번째, NV.k = 지나온 화면들, NV.y = 그 화면 스크롤. 기록 번호는 history.state.pb
+var _go65=go;go=function(){var p=$('#page');if(p&&p.classList.contains('on')&&!(typeof arguments[0]==='string'&&arguments[0].indexOf('pd:')===0))NV.y[NV.i]=p.scrollTop;return _go65.apply(this,arguments)};
+function navNm(k){var p=String(k||'').split('/'),it=ITEM[p[0]];return it?it.name:'홈'}
+function navBtn(){var b=NV.i>0?NV.k[NV.i-1]:null,f=NV.i<NV.k.length-1?NV.k[NV.i+1]:null;
+ $$('[data-nv]').forEach(function(x){var k=x.dataset.nv==='b'?b:f,t=x.dataset.nv==='b'?'뒤로':'앞으로';x.disabled=k==null;x.title=k==null?t:t+' — '+navNm(k);x.setAttribute('aria-label',x.title)});
+ try{sessionStorage.setItem('pbNav',JSON.stringify(NV))}catch(e){}}
+function navY(){var y=NV.y[NV.i]||0,p=$('#page'),n=0,my=NV.i;if(!y||!p||!p.classList.contains('on'))return;var stop=false,s=function(){stop=true};['wheel','touchstart','keydown','mousedown'].forEach(function(e){addEventListener(e,s,{once:true,passive:true,capture:true})});
+ (function t(){if(stop||my!==NV.i||n++>25)return;if(Math.abs(p.scrollTop-y)>2)p.scrollTop=y;setTimeout(t,100)})()}
+window.addEventListener('popstate',function(){NV.pop=true});
+function navClose(){$$('.drawer.on,#drawer.on,#pdr.on,#prdr.on').forEach(function(d){d.classList.remove('on')});var c=$('#cmdk');if(c)c.hidden=true}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-nv]');if(!b||b.disabled)return;e.preventDefault();history.go(b.dataset.nv==='b'?-1:1)});
+(function(){var ar=function(d){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'},h='<span class="nv65"><button type="button" data-nv="b" disabled>'+ar('M15 5l-7 7 7 7')+'</button><button type="button" data-nv="f" disabled>'+ar('M9 5l7 7-7 7')+'</button></span>';
+ var br=$('.side .brand'),mt=$('.mtop');if(br)br.insertAdjacentHTML('beforeend',h);if(mt)mt.insertAdjacentHTML('afterbegin',h);
+ var o=null;try{o=JSON.parse(sessionStorage.getItem('pbNav')||'null')}catch(e){}var st=history.state;
+ if(o&&o.k&&st&&st.pb!=null&&st.pb<o.k.length){NV.i=st.pb;NV.k=o.k;NV.y=o.y||[]}})();
+
 window.PBX={R:R,A:A,go:go,ph:ph,crumbOf:crumbOf,ic:ic,av:av,ITEM:ITEM,menu:menu,get cur(){return cur},
  get PROMO(){return PROMO},set PROMO(v){PROMO=v},get CLR(){return CLRP},set CLR(v){CLRP=v},get PF(){return PF},PTYD:PTYD,pfSave:pfSave,pst:pst,pen:pen,pstat:pstat,pstatTxt:pstatTxt,pres:pres,dleft:dleft,fm:fm,pcol:pcol,ptit:ptit,ptag:ptag,clrOf:clrOf,wdOf:wdOf,setTab:function(t){PTAB=t},PCH:PCH,PTY:PTY,ptyp:ptyp,ptime:ptime,md:md,nz:nz,addD:addD,TODAY:TODAY,DATA:DATA,LOAD:LOAD,openPromo:openPromo,pfShow:pfShow,px:null,live:false};
-var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);
+/*nav65*/var h0=location.hash.slice(1).split('/');go(h0[0]||'home',h0[1]);NV.on=true;navBtn();navY();
 })();
 </script>
 <script src="pbsticky.js?v=1211c" defer></script><style>
