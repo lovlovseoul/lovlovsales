@@ -146,6 +146,10 @@ var FT=[
  q:['이번 달 영수증을 한 번에 받고 싶어요','예전에 올린 엑셀을 다시 찾고 싶어요'],kw:'첨부파일 다운로드 다운 엑셀 이미지 사진 pdf 자료 모두 받기 압축 zip 증빙 문서함 저장 공간',
  s:['<b>일별 · 월별 · 전체</b>를 고르고 ‹ ›로 날짜를 옮겨요.','공지/전자결재, 파일 종류로 거르거나 파일 이름을 검색해요.','<b>모두 받기</b>를 누르면 날짜·제목·올린 사람 폴더로 나뉜 압축 파일이 받아져요. 몇 개만 고르면 <b>고른 것 받기</b>가 나와요.','<b>글·메모</b>를 누르면 그 파일이 붙은 글이 열려요.'],
  t:['자료실에 바로 올리는 버튼은 없어요. 공지나 전자결재에 붙이면 자동으로 모여요.','저장 공간은 전체 1GB예요. 재무팀은 다 받은 예전 파일을 골라 <b>비우기</b>를 할 수 있고, 비우면 파일은 되살릴 수 없어요.']},
+{id:'reqs',g:'work',n:'기능 요청',tm:['all'],go:'reqs',img:'reqs',who:'올리기는 전 직원. 진행할지는 관리자가 정해요.',one:'그룹웨어에 있었으면 하는 기능, 불편한 점, 오류를 올리고 어떻게 됐는지 봐요.',
+ q:['이런 기능도 만들어 주세요','버튼을 눌러도 안 돼요','화면이 불편해요'],kw:'요청 건의 개선 제안 문의 오류 버그 에러 안돼요 고장 수정 요청 추가 기능 게시판 관리자',
+ s:['<b>요청하기</b>를 누르고 새 기능 · 바꿔 주세요 · 오류 중에 골라요.','제목과 내용을 적어요. 오류는 캡처를 <b>Ctrl + V</b>로 붙여 주면 빨리 찾아요.','비슷한 요청이 이미 있으면 새로 쓰지 말고 열어서 <b>나도 필요해요</b>를 눌러요.','상태는 접수 → 진행 중 → 완료로 바뀌고, 안 하기로 하면 보류와 이유가 남아요. 내 요청에 답변이 오면 메뉴에 숫자가 떠요.'],
+ t:['아직 ‘접수’일 때만 고치거나 지울 수 있어요. 다른 사람 메모가 달리면 관리자만 지울 수 있어요.','급한 업무 요청은 여기 말고 하던 대로 단톡방에 올려 주세요. 여기는 그룹웨어 화면에 대한 요청만 받아요.'],more:['reqs2']},
 {id:'where',g:'work',n:'근무 현황 · 외근 등록',tm:['all'],go:'where',img:'where',who:'외근·출장은 본인이 등록해요.',one:'외근 · 출장 · 연차 · 반차를 날짜별, 월별로 봐요. 지난 날짜도 남아 있어요.',
  q:['오늘 ○○님 자리에 있어요?','외근 간다고 어디에 올려요?','지난주에 누가 쉬었는지 보고 싶어요','이번 달 구성원별 휴가를 보고 싶어요'],kw:'오늘 자리 현황 외근 직출 직퇴 출장 부재 자리 어디 출근 근태 사무실 일별 월별 기록 집계 메모',
  s:['<b>일별</b>에서 ‹ ›나 날짜를 눌러 원하는 날을 봐요. 아래에 그날 메모도 남길 수 있어요.','<b>월별</b>에서는 구성원별 합계와 날짜별 기록이 나와요.','외근이면 <b>외근·출장 등록</b>에서 종류를 고르고 날짜와 장소를 적어요.','<b>엑셀 받기</b>로 보고 있는 날이나 달의 기록을 받아요.'],
@@ -245,7 +249,7 @@ var NOT=[
 ];
 /* 팀별 — [하고 싶은 일, 기능 id] */
 var WANT={
-all:[['공지 올리기 · 읽기','notice'],['휴가 신청하기','leave'],['근무 현황 보기 · 외근 등록하기','where'],['결재 올리기','approval'],['입고·행사·휴무 일정 보기','calendar'],['메뉴나 상품 바로 찾기','move'],['업무 방법 찾아보기','manual']],
+all:[['공지 올리기 · 읽기','notice'],['휴가 신청하기','leave'],['근무 현황 보기 · 외근 등록하기','where'],['결재 올리기','approval'],['입고·행사·휴무 일정 보기','calendar'],['메뉴나 상품 바로 찾기','move'],['업무 방법 찾아보기','manual'],['필요한 기능 · 오류 알리기','reqs']],
 md:[['어제 매출, 작년 대비 보기','sales'],['행사 목표와 실적 보기','promo'],['새 행사 넣고 세일리스트 올리기','promoedit'],['플랫폼별 최종가 비교하기','price'],['리오더 할 상품인지 보기','product'],['채널에 빠진 상품 찾기','products'],['예약발송일 확인하기','preorder'],['반품 왜 들어오는지 보기','issues'],['우리 상품 랭킹 보기','ranking'],['클리어런스 소진 보기','clr']],
 logi:[['오늘·이번 주 들어올 것 보기','inbound'],['여러 상품 재고 한 번에 찾기','stock'],['미송이 언제 풀리는지 보기','preorder'],['취소·반품 처리 금지일 확인하기','calendar'],['불량·클레임 많은 상품 보기','issues'],['반품 수량 보기','returns'],['택배 마감 안내 올리기','clr'],['CS 답변 문구 찾기','manual']],
 design:[['공장에 날짜 확인할 오더 보기','inbound'],['봉제·사이즈 클레임 읽기','issues'],['시즌 레퍼런스 모으기','seasonref'],['잘 팔린 컬러·사이즈 보기','sales'],['지금 잘 나가는 상품 보기','ranking'],['행사 배너·소재 마감일 보기','promo'],['거래처 휴무와 오더 마감 보기','calendar']],
@@ -267,7 +271,7 @@ var P=null;try{if(window.parent!==window&&window.parent.PBX)P=window.parent}catc
 var BY={};FT.forEach(function(f){BY[f.id]=f});
 var AL={promo_c:'promo',stocksearch:'stock',lessetter:'sales',compad:'comp',compct:'comp',payment:'prod',t_design:'t_md',t_logi:'t_md'};
 var TK=['all','md','logi','design','mgmt'],team='';try{team=localStorage.getItem('pbGdTeam')||''}catch(e){}if(team&&!TEAM[team])team='';
-var view='',q='',Y={},V='12180238';
+var view='',q='',Y={},V='12181613';
 var okN=FT.length,noN=NOT.length,d=ASOF.split('-'),AS=d[0]+'년 '+(+d[1])+'월 '+(+d[2])+'일';
 function inT(f){return !team||f.tm.indexOf(team)>=0||f.tm.indexOf('all')>=0}
 function img(k){return 'gd_'+k+'.webp?v='+V}
@@ -309,7 +313,7 @@ function find(s){var whole=nz(s),tk=s.toLowerCase().split(/[\s,·\/]+/).map(nz).
  var top=a.length?a[0].s:0;if(!near)a=a.filter(function(x){return x.s>=Math.min(28,top*.4)||x.s===top});
  return{a:a.slice(0,8),b:b.slice(0,5),near:near,t:u.filter(function(t){return cut(t)!==t}).concat(u.map(cut))}}
 function hi(s,t){var r=E(s),l=t.filter(function(x){return x.length>1}).sort(function(a,b){return b.length-a.length}).map(function(x){return x.split('').join('\\s?')});return l.length?r.replace(new RegExp('('+l.join('|')+')','gi'),'<mark>$1</mark>'):r}
-function ask(s){var m='[그룹웨어 기능 요청]\n원하는 기능: '+s+'\n언제 필요한지: \n지금은 어떻게 하는지: ';return '<div class="ask"><b>필요한 기능이면 이 글을 복사해서 관리자에게 보내 주세요</b><pre>'+E(m)+'</pre><button type="button" class="btn k" data-r="'+E(m)+'">요청 글 복사</button></div>'}
+function ask(s){if(P&&P.PBX.reqs)return '<div class="ask"><b>필요한 기능이면 기능 요청에 올려 주세요</b><button type="button" class="btn k" data-ask="'+E(s)+'">기능 요청 올리기</button></div>';var m='[그룹웨어 기능 요청]\n원하는 기능: '+s+'\n언제 필요한지: \n지금은 어떻게 하는지: ';return '<div class="ask"><b>필요한 기능이면 이 글을 복사해서 관리자에게 보내 주세요</b><pre>'+E(m)+'</pre><button type="button" class="btn k" data-r="'+E(m)+'">요청 글 복사</button></div>'}
 function results(s){var R=find(s),h='<div class="res" aria-live="polite">',a=R.a,b=R.b,ba=a.length?a[0].s:0,bb=b.length?b[0].s:0,nofirst=!R.near&&bb>ba+15;
  var ga=a.map(function(x){var f=x.d.f,m=f.q.filter(function(z){return R.t.some(function(t){return nz(z).indexOf(t)>=0})})[0];return '<button type="button" class="r" data-v="'+f.id+'"><span class="h"><b>'+hi(f.n,R.t)+'</b>'+(f.st==='part'?'<span class="pl n">일부만 돼요</span>':'<span class="pl">쓸 수 있어요</span>')+'</span><p>'+hi(f.one,R.t)+'</p>'+(m?'<em>“'+hi(m,R.t)+'”</em>':'')+'</button>'}).join(''),
  gb=b.map(function(x){var n=x.d.x;return '<div class="r"><span class="h"><b>'+hi(n[0],R.t)+'</b><span class="pl n">아직 안 돼요</span></span><p>'+E(n[2])+'</p></div>'}).join('');
@@ -327,7 +331,7 @@ function nav(v){if(P){P.PBX.go('guide',v||'')}else{if(location.hash.slice(1)===(
 window.addEventListener('hashchange',function(){if(!P)setV(location.hash.slice(1))});
 function base(){try{return P?P.location.origin+P.location.pathname:location.origin+location.pathname.replace(/guide\.html$/,'')}catch(e){return ''}}
 function copy(t,b,o){var ok=function(){var p=b.textContent;b.textContent='복사했어요';setTimeout(function(){b.textContent=o||p},1600)},fb=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
-document.addEventListener('click',function(e){var b;
+document.addEventListener('click',function(e){var b;if(b=e.target.closest('[data-ask]')){P.PBX.go('reqs');P.PBX.reqs.form('',b.dataset.ask);return}
  if(b=e.target.closest('#lb')){b.hidden=true;return}
  if(b=e.target.closest('[data-v]')){nav(b.dataset.v);return}
  if(b=e.target.closest('[data-t]')){team=b.dataset.t;try{localStorage.setItem('pbGdTeam',team)}catch(x){}var y=$('#bar').offsetTop;draw();if(scrollY>y)scrollTo(0,y);return}

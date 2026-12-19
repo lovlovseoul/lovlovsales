@@ -1083,7 +1083,7 @@ var ic=function(k){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"
 var IA=[
  {id:'home',name:'홈',icon:'home',groups:[{t:'',items:[{id:'home',name:'오늘',icon:'home'}]}]},
  {id:'work',name:'소통·업무',icon:'work',groups:[
-  {t:'전사 게시판',items:[{id:'notice',name:'공지',icon:'notice',st:'mock',nw:1},{id:'share',name:'주간 업무',icon:'work',st:'mock',nw:1},{id:'files',name:'자료실',icon:'refs',st:'mock'},{id:'rules',name:'규정·양식',icon:'manual',st:'mock'},{id:'meeting',name:'회의록',icon:'calendar',st:'mock',nw:1},{id:'free',name:'라운지',icon:'cs',st:'mock'}]},
+  {t:'전사 게시판',items:[{id:'notice',name:'공지',icon:'notice',st:'mock',nw:1},{id:'share',name:'주간 업무',icon:'work',st:'mock',nw:1},{id:'files',name:'자료실',icon:'refs',st:'mock'},{id:'reqs',name:'기능 요청',icon:'tools',nw:1},{id:'rules',name:'규정·양식',icon:'manual',st:'mock'},{id:'meeting',name:'회의록',icon:'calendar',st:'mock',nw:1},{id:'free',name:'라운지',icon:'cs',st:'mock'}]},
   {t:'팀 게시판',items:[{id:'t_md',name:'MD팀',icon:'sales',st:'mock',nw:1},{id:'t_design',name:'디자인팀',icon:'season',st:'mock'},{id:'t_logi',name:'물류팀',icon:'inout',st:'mock',nw:1},{id:'t_fin',name:'재무팀 요청',icon:'pay',st:'mock'}]},
   {t:'결재·근무',items:[{id:'approval',name:'전자결재',icon:'approval',st:'mock'},{id:'where',name:'근무 현황',icon:'pin',st:'mock'},{id:'leave',name:'휴가',icon:'leave',st:'mock'}]},
   {t:'일정',items:[{id:'calendar',name:'캘린더·일정',icon:'calendar'},{id:'promo_c',name:'프로모션 캘린더',icon:'promo',alias:'promo'}]}]},
@@ -1101,7 +1101,7 @@ var IA=[
   {t:'레퍼런스',items:[{id:'mref',name:'마케팅 레퍼런스',icon:'refs',st:'mock'}]},
   {t:'경쟁사',items:[{id:'comp',name:'경쟁사 제품',icon:'comp',st:'mock'},{id:'compad',name:'경쟁사 광고',icon:'ads',st:'mock'},{id:'compct',name:'경쟁사 콘텐츠',icon:'content',st:'mock'}]}]},
  {id:'tools',name:'매뉴얼·도구',icon:'tools',groups:[
-  {t:'매뉴얼',items:[{id:'guide',name:'그룹웨어 사용법',icon:'info',src:'guide.html',nw:1},{id:'manual',name:'업무 매뉴얼',icon:'manual',src:'manual.html'}]},
+  {t:'매뉴얼',items:[{id:'guide',name:'그룹웨어 사용법',icon:'info',src:'guide.html'},{id:'manual',name:'업무 매뉴얼',icon:'manual',src:'manual.html'}]},
   {t:'도구',items:[{id:'calc',name:'레세터 가격 계산기',icon:'calc',src:'https://statuesque-lily-46a102.netlify.app/'},{id:'weather',name:'서울 날씨',icon:'weather',src:'weather.html'}]}]}
 ];
 var ITEM={},SPACE_OF={};IA.forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(it){ITEM[it.id]=it;SPACE_OF[it.id]=s.id})})});
@@ -3649,10 +3649,11 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="clr_fs.js?v=1218d" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
 <script src="notice_fs.js?v=1218b" defer></script>
-<script src="files_fs.js?v=1218c" defer></script>
+<script src="files_fs.js?v=1218d" defer></script>
 <script src="appr_fs.js?v=1218c" defer></script>
+<script src="reqs_fs.js?v=1218a" defer></script>
 <script src="leave_fs.js?v=1218b" defer></script>
-<script src="seat_fs.js?v=1218b" defer></script>
+<script src="seat_fs.js?v=1218c" defer></script>
 <script src="move_addr.js?v=1217b" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">

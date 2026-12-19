@@ -1,5 +1,5 @@
 // 파일 첨부 · 메모 · 기간(일별/월별) · 한 번에 받기 — v68 (12/18 국주 요청). 공지·전자결재·휴가·근무 현황·자료실이 같이 쓰는 부품 (window.PBF)
-// Storage 는 유료(Blaze)라 파일을 900KB 조각으로 나눠 Firestore 에 저장: files/{id} {src notice|appr, sid(글 id), n, sz, ty, parts, enc, at, by} + files/{id}/p/{번호} {d:Bytes}
+// Storage 는 유료(Blaze)라 파일을 900KB 조각으로 나눠 Firestore 에 저장: files/{id} {src notice|appr|req, sid(글 id), n, sz, ty, parts, enc, at, by} + files/{id}/p/{번호} {d:Bytes}
 // 글 문서에는 files:[{id,n,sz,ty,parts,enc,gone}] 만 둠 → 목록은 글만 읽으면 되고, 파일 내용은 받을 때만 읽음
 (function () {
 'use strict';
@@ -11,7 +11,7 @@ const z2 = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + z
 const today = () => ymd(new Date()), addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); }, WD = '일월화수목금토', lab = s => (+s.slice(5, 7)) + '/' + (+s.slice(8)) + ' (' + WD[pd(s).getDay()] + ')';
 const ms = t => t && t.toMillis ? t.toMillis() : Date.now(), tsDay = t => ymd(new Date(ms(t))), when = t => { const d = new Date(ms(t)); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()); };
 const me = () => F.ST.user, by = () => ({ uid: me().uid, name: F.nameOf(me()), email: F.myEmail() });
-const emsg = e => e && e.code === 'permission-denied' ? '저장 권한이 없어요 — 파이어베이스 최신 규칙(v69)을 아직 게시하지 않았으면 게시해 주세요.' : e && e.code === 'resource-exhausted' ? '오늘 무료 사용량을 다 썼어요. 내일 오후에 다시 해 주세요.' : (e && (e.message || e.code)) || '알 수 없는 오류';
+const emsg = e => e && e.code === 'permission-denied' ? '저장 권한이 없어요 — 관리자가 파이어베이스 최신 규칙을 게시했는지 확인해 주세요.' : e && e.code === 'resource-exhausted' ? '오늘 무료 사용량을 다 썼어요. 내일 오후에 다시 해 주세요.' : (e && (e.message || e.code)) || '알 수 없는 오류';
 const size = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + 'MB' : Math.max(1, Math.round((b || 0) / 1024)) + 'KB';
 const ext = n => { const m = /\.([a-z0-9]{1,8})$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
 const BAD = ['exe', 'bat', 'cmd', 'com', 'scr', 'msi', 'js', 'jse', 'vbs', 'vbe', 'wsf', 'ps1', 'jar', 'hta', 'lnk', 'reg', 'dll', 'sh', 'app', 'dmg', 'apk', 'iso'], IMX = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'avif'], VIEW = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
