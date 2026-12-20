@@ -45,7 +45,7 @@ function make(lang, J) {          // J: {f:{한국어:[en,zh]}, t:{낱말:[en,zh
 }
 if (typeof module !== 'undefined' && module.exports) { module.exports = { make }; return; }
 
-const V = '1219a', LG = [['ko', '한국어'], ['en', 'English'], ['zh', '中文']], SKIP = 'script,style,textarea,noscript,[contenteditable="true"],[data-nolang]', AT = ['placeholder', 'title', 'aria-label'];
+const V = '1221a', LG = [['ko', '한국어'], ['en', 'English'], ['zh', '中文']], SKIP = 'script,style,textarea,noscript,[contenteditable="true"],[data-nolang]', AT = ['placeholder', 'title', 'aria-label'];
 // 랭킹·레퍼런스 카드의 다른 브랜드 상품명은 원문 그대로 둠
 const CARD = '.nm,.br,.onm,.obr,.ownm,.pn', RAW = /ranking\.html|ref_summer\.html/;
 let lang = 'ko', EN = null, J = null, TRN = null, mtOn = false, users = 0; const M = new WeakMap(), DOCS = new Map(), CH = new Map(), MT = new Map(), Q = []; let busy = false;
@@ -62,7 +62,7 @@ function word(n, e, v) {
 function node(n) {
   const e = n.parentElement, v = n.nodeValue; if (!e || !v || e.closest(SKIP)) return; const m = M.get(n); if (m && m.out === v) return; if (!H.test(v)) { if (m) M.delete(n); return; }
   if (raw(e)) return; if (e.tagName === 'OPTION' && !e.hasAttribute('value')) e.setAttribute('value', e.value);
-  const r = word(n, e, v); if (r[0] !== v) { M.set(n, { o: v, out: r[0] }); n.nodeValue = r[0]; } if (r[1]) ask(r[1], () => { if (!n.isConnected) return; const c = M.get(n), o = c ? c.o : n.nodeValue; if (o !== v || (c && c.out !== n.nodeValue)) return; const t = word(n, e, v)[0]; if (t === n.nodeValue) return; M.set(n, { o: v, out: t }); n.nodeValue = t; if (!e.title && e.tagName !== 'OPTION') { e.dataset.ot = '1'; e.title = v.trim(); } });
+  const r = word(n, e, v); if (r[0] !== v) { M.set(n, { o: v, out: r[0] }); n.nodeValue = r[0]; } if (r[1]) ask(r[1], () => { if (!n.isConnected) return; const c = M.get(n), o = c ? c.o : n.nodeValue; if (o !== v || (c && c.out !== n.nodeValue)) return; const t = word(n, e, v)[0]; if (t === n.nodeValue) return; M.set(n, { o: v, out: t }); n.nodeValue = t; if (e.tagName !== 'OPTION') { e.classList.add('mt72'); if (!e.title) { e.dataset.ot = '1'; e.title = v.trim(); } } });
 }
 function attr(e) { if (e.closest('[data-nolang]')) return; AT.forEach(a => { if (a === 'title' && e.dataset.ot) return; const v = e.getAttribute(a); if (!v || v.length > 400 || !H.test(v)) return; const r = look(v); e._l72 = e._l72 || {}; const set = t => { e._l72[a] = { o: v, out: t }; e.setAttribute(a, t); }; if (r[0] !== v) set(r[0]); if (r[1] && a === 'placeholder') ask(r[1], () => { const c = e._l72[a]; if ((c ? c.o : e.getAttribute(a)) === v) set(look(v)[0]); }); }); }
 function walk(r) { if (r.nodeType === 3) return node(r); if (r.nodeType !== 1 || r.closest(SKIP)) { if (r.nodeType === 1 && r.matches('textarea')) attr(r); return; } const w = r.ownerDocument.createTreeWalker(r, 4), L = []; let n; while ((n = w.nextNode())) if (H.test(n.nodeValue)) L.push(n); L.forEach(node); if (r.matches('[placeholder],[title],[aria-label]')) attr(r); r.querySelectorAll('[placeholder],[title],[aria-label]').forEach(attr); r.querySelectorAll('iframe').forEach(frame); if (r.tagName === 'IFRAME') frame(r); }
@@ -76,11 +76,11 @@ function shim(w) {
 }
 const OPT = { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: AT };
 function attach(d) {
-  shim(d.defaultView); d.documentElement.lang = lang; if (!d.getElementById('css72')) { const s = d.createElement('style'); s.id = 'css72'; s.textContent = 'html[lang=zh] *{word-break:normal!important}html[lang=en] .kc68 em{display:none}kbd{white-space:nowrap}html[lang=en] .g16 .nw.f:after{content:"Now"}html[lang=zh] .g16 .nw.f:after{content:"现在"}'; d.head.appendChild(s); }
+  shim(d.defaultView); d.documentElement.lang = lang; if (!d.getElementById('css72')) { const s = d.createElement('style'); s.id = 'css72'; s.textContent = 'html[lang=zh] *{word-break:normal!important}html[lang=en] .kc68 em{display:none}kbd{white-space:nowrap}.mt72{text-decoration:underline dotted;text-decoration-color:rgba(127,127,127,.6);text-underline-offset:3px}html[lang=en] .g16 .nw.f:after{content:"Now"}html[lang=zh] .g16 .nw.f:after{content:"现在"}'; d.head.appendChild(s); }
   if (!DOCS.has(d)) { const o = new d.defaultView.MutationObserver(L => { if (lang === 'ko') return; L.forEach(m => { if (m.type === 'characterData') node(m.target); else if (m.type === 'attributes') { const c = m.target._l72 && m.target._l72[m.attributeName]; if (!c || c.out !== m.target.getAttribute(m.attributeName)) attr(m.target); } else m.addedNodes.forEach(walk); }); }); DOCS.set(d, o); o.observe(d.documentElement, OPT); }
   if (d.body) walk(d.body);
 }
-function restore() { DOCS.forEach((o, d) => { if (!d.defaultView) return DOCS.delete(d); o.takeRecords(); d.documentElement.lang = 'ko'; const w = d.createTreeWalker(d.body, 4); let n; while ((n = w.nextNode())) { const m = M.get(n); if (m) { if (m.out === n.data) n.data = m.o; M.delete(n); } } d.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => { if (e.dataset.ot) { delete e.dataset.ot; e.removeAttribute('title'); } const c = e._l72; if (c) { for (const a in c) if (e.getAttribute(a) === c[a].out) e.setAttribute(a, c[a].o); delete e._l72; } }); o.takeRecords(); }); }
+function restore() { DOCS.forEach((o, d) => { if (!d.defaultView) return DOCS.delete(d); o.takeRecords(); d.documentElement.lang = 'ko'; const w = d.createTreeWalker(d.body, 4); let n; while ((n = w.nextNode())) { const m = M.get(n); if (m) { if (m.out === n.data) n.data = m.o; M.delete(n); } } d.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => { e.classList.remove('mt72'); if (e.dataset.ot) { delete e.dataset.ot; e.removeAttribute('title'); } const c = e._l72; if (c) { for (const a in c) if (e.getAttribute(a) === c[a].out) e.setAttribute(a, c[a].o); delete e._l72; } }); o.takeRecords(); }); }
 
 // ---------- 크롬·엣지 PC 안에 들어 있는 번역 (글이 밖으로 나가지 않음)
 const digits = s => (s.match(/\d+/g) || []).sort().join();
@@ -96,7 +96,7 @@ async function pump() {
 }
 async function mt(click) {
   TRN = null; Q.length = 0; MT.clear(); const me = lang; if (me === 'ko') return note(); if (!('Translator' in self)) return note('none');
-  try { const o = { sourceLanguage: 'ko', targetLanguage: me }, a = await Translator.availability(o); if (a === 'unavailable') return note('none'); if (a !== 'available' && !click) return note('tap'); note(a === 'available' ? '' : 'load'); const t = await Translator.create({ ...o, monitor(m) { m.addEventListener('downloadprogress', e => note('load', Math.round(e.loaded * 100))); } }); if (lang !== me) return; TRN = t; note(); DOCS.forEach((x, d) => { if (d.defaultView && d.body) again(d); }); } catch (e) { note('tap'); }
+  try { const o = { sourceLanguage: 'ko', targetLanguage: me }, a = await Translator.availability(o); if (a === 'unavailable') return note('none'); if (a !== 'available' && !click) return note('tap'); note(a === 'available' ? '' : 'load'); const t = await Translator.create({ ...o, monitor(m) { m.addEventListener('downloadprogress', e => note('load', Math.round(e.loaded * 100))); } }); if (lang !== me) return; TRN = t; note('on'); DOCS.forEach((x, d) => { if (d.defaultView && d.body) again(d); }); } catch (e) { note('tap'); }
 }
 function again(d) { const w = d.createTreeWalker(d.body, 4), L = []; let n; while ((n = w.nextNode())) { if (M.has(n) || H.test(n.nodeValue)) L.push(n); } L.forEach(x => { const m = M.get(x); if (m && m.out === x.data) { x.data = m.o; M.delete(x); } node(x); }); d.querySelectorAll('[placeholder]').forEach(attr); }
 
@@ -110,7 +110,7 @@ function names() { const F = window.PBFS, U = F && F.ST && F.ST.users; if (!U ||
 ['pb-users', 'pb-auth'].forEach(k => window.addEventListener(k, () => { if (lang !== 'ko') names(); }));
 
 // ---------- 오른쪽 위 선택란
-const NT = { en: { none: 'Posts stay in Korean here (auto-translation needs Chrome or Edge on a PC)', tap: 'Translate posts too', load: 'Preparing auto-translation…', fail: '' }, zh: { none: '此设备上帖子内容保留韩文（自动翻译需电脑版 Chrome 或 Edge）', tap: '同时翻译帖子内容', load: '正在准备自动翻译…' } };
+const NT = { en: { none: 'Posts stay in Korean here (auto-translation needs Chrome or Edge on a PC)', tap: 'Translate posts too', on: 'Dotted text = machine translation (hover for Korean)', load: 'Preparing auto-translation…', fail: '' }, zh: { none: '此设备上帖子内容保留韩文（自动翻译需电脑版 Chrome 或 Edge）', tap: '同时翻译帖子内容', on: '虚线文字为机器翻译（悬停查看韩文原文）', load: '正在准备自动翻译…' } };
 function note(k, p) { const e = document.getElementById('ln72'); if (!e) return; const t = k === 'fail' ? '언어 파일을 불러오지 못했어요. 새로고침해 주세요.' : k && NT[get()] ? NT[get()][k] + (p ? ' ' + p + '%' : '') : ''; e.innerHTML = ''; if (!t) return; if (k === 'tap') { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => mt(true); e.appendChild(b); } else e.textContent = t; }
 function ui(v) { document.querySelectorAll('.ls72').forEach(s => { s.value = v; }); }
 function build() {
