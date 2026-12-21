@@ -48,8 +48,8 @@ const R={
   for(let p=1;p<=5;p++){const j=await fetch('https://pbf.lotteon.com/review/v1/productDetail/getProductReviewSearchList',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({sitmNoList:S,mallNo:'1',searchKeyword:'',synList:[],ctntDpYn:'',repurchaseRvYn:'',afflSqncTypCdDnDvYn:'',pdStfdVal:'',custAdtnArtl:[],itmOpt:[],sort:'REGDTTM',pageNo:p,rowsPerPage:30,onlySellerRvYn:'N',trNo:'LO10167238',rvNoList:[]})}).then(r=>{if(!r.ok)throw r.status;return r.json()});
    const l=(j.data&&j.data.reviewList&&j.data.reviewList.dataList)||[];let stop=!l.length;for(const x of l){const d=kst(Date.parse(x.regDttm));if(older(d)){stop=true;continue}if(inR(d))out.push({date:d,score:+x.pdStfdVal||0,text:x.rvCnts,opt:x.itmNm||'',rep:(+x.cmmtCnt||0)>0})}if(stop||l.length<30)break}return out},
  wconcept:async id=>{const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-3000px;top:0;width:1300px;height:900px';fr.src='/Product/'+id;document.body.appendChild(fr);
-  try{await new Promise((ok,no)=>{fr.onload=ok;setTimeout(()=>no('load timeout'),20000)});const d=fr.contentDocument;let b;
-   for(let k=0;k<60;k++){b=[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='최신순');if(b&&d.querySelectorAll('.pdt_review_info').length)break;if(k>20&&/리뷰\s*\(?0\)?|등록된 리뷰가 없/.test(d.body.innerText))return [];await W(250)}
+  try{let d=null,b,ca=0;/* 12/21: onload(이미지까지 다 받을 때)까지 기다리면 상품당 10초 → 리뷰 칸이 뜨면 바로 읽음 */
+   for(let k=0;k<100;k++){await W(200);try{d=fr.contentDocument}catch(e){d=null}if(!d||!/\/Product\//.test(d.location.href)||!d.body)continue;b=[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='최신순');if(b&&d.querySelectorAll('.pdt_review_info').length)break;if(d.readyState==='complete'){if(!ca)ca=Date.now();else if(Date.now()-ca>3000)return []}b=null}
    if(!b)return [];b.click();const rd=()=>[...d.querySelectorAll('.pdt_review_info')].map(x=>x.closest('tr')).filter(Boolean).map(r=>{const t=r.innerText;const dt=((t.match(/20\d\d\.\d\d\.\d\d/)||[''])[0]).replace(/\./g,'-');const w=parseFloat(((r.querySelector('.star-grade strong')||{}).style||{}).width)||0;
      const body=t.split('\n').map(s=>s.trim()).filter(s=>s&&!/^(BEST|구매옵션|사이즈 정보|신고|숨김|\d+)$|^구매옵션 :|^사이즈 정보 :|^\S+\*{3,}\s+20\d\d\.|^(사이즈|색상|소재)\s/.test(s));const op=(t.match(/구매옵션 : ([^\n]*)/)||['',''])[1];
      return {best:/^\s*BEST/.test(t),date:dt,score:Math.round(w/20),text:body.join(' '),opt:op.replace(/,\s*$/,''),rep:/판매자|브랜드 답변|답글/.test(t)}});
@@ -58,7 +58,7 @@ const R={
    let stop=add(rows);for(let pg=2;pg<=6&&!stop;pg++){const a=[...d.querySelectorAll('a')].find(a=>a.textContent.trim()===String(pg)&&a.closest('[class*=pag]'));if(!a)break;const first=rows.filter(r=>!r.best).map(r=>r.text).join('');a.click();for(let k=0;k<30;k++){await W(250);rows=rd();if(rows.filter(r=>!r.best).map(r=>r.text).join('')!==first)break}stop=add(rows)}
    return out}finally{fr.remove()}}
 }[CH==='musinsa_les'?'musinsa':CH];
-const fail=[];let i=0,ok=0;const NT=CH==='lotteon'?1:CH==='wconcept'?1:3,GAP=CH==='lotteon'?900:CH==='wconcept'?600:250;
+const fail=[];let i=0,ok=0;const NT=CH==='lotteon'?1:CH==='wconcept'?2:3,GAP=CH==='lotteon'?900:CH==='wconcept'?400:250;
 const Q=L.slice();const work=async()=>{while(Q.length){const it=Q.shift();let done=false;for(let t=0;t<2&&!done;t++){try{const rs=await R(String(it[0]));rs.forEach(r=>judge(it,r));ok++;done=true}catch(e){await W(2500)}}if(!done)fail.push(String(it[0]));i++;window.__prog=CH+' '+i+'/'+L.length+' 잡힘 '+F.length;await W(GAP)}};
 await Promise.all(Array.from({length:NT},work));
 window.__rv=JSON.stringify({ch:CH,at:new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',' '),from:FROM,to:TO,n:L.length,ok,fail,cnt,flag:F.length})+(F.length?'\n'+F.join('\n'):'');
