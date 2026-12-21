@@ -134,6 +134,7 @@ select.in{padding:8px 4px;text-align:center}
 .saved .ld:hover{background:var(--body)}
 .saved .ld b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .saved .ld small{color:var(--sub);font-size:13px}
+.note b{color:var(--ink);font-weight:600}
 .note{font-size:13px;color:var(--sub);margin:10px 6px 0}
 .editing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding:10px 14px;border-radius:14px;background:var(--scr);color:var(--scrsub);font-size:14px}
 .editing b{display:block;color:var(--scrink);font-weight:600;overflow-wrap:anywhere}
@@ -152,7 +153,8 @@ select.in{padding:8px 4px;text-align:center}
 
   <h2>저장한 원가표 <small id="cnt" style="font-weight:400;font-size:13px"></small></h2>
   <div class="card saved"><input class="in" id="q" type="search" placeholder="상품번호, 상품명, 담당자로 찾기" aria-label="저장한 원가표 검색" autocomplete="off" style="margin:8px 0 4px"><ul id="list"></ul></div>
-  <p class="note">원단 합계는 요척 × 단가, 부자재 합계는 수량 × 단가예요. 저장한 원가표는 지금 쓰는 브라우저에만 남아요. 다른 사람과 나누려면 복사 버튼을 쓰세요.</p>
+  <p class="note" id="dbst"></p><button type="button" class="add" id="bMig" hidden></button>
+  <p class="note">원단 합계는 요척 × 단가, 부자재 합계는 수량 × 단가예요.</p>
 </div>
 </main>
 
@@ -162,7 +164,8 @@ const KEY='lovlov-cost-calc-v1',LIST='lovlov-cost-calc-saved-v1';
 const UNITS=['YD','M','KG','EA'];
 // 포장부자재 단가는 파일에 안 넣음(저장소가 공개라 원가 숫자 X). 새 원가표는 마지막에 저장한 원가표의 포장부자재 값을 그대로 가져와요
 const PACK=['가격택·품질보증택','재생폴리백','행잉 폴리(PE)','옷걸이','종이가격택','케어라벨+스티커','택고리','로브로브 메인라벨'];
-const lastPack=()=>{try{const L=JSON.parse(localStorage.getItem('lovlov-cost-calc-saved-v1')||'[]');const p=L[0]&&L[0].d&&L[0].d.P;if(Array.isArray(p)&&p.length)return p.map(r=>[String(r[0]??''),String(r[1]??'')])}catch(e){}return null};
+let PACKSRC=null; // 지금 목록 맨 위(가장 최근 저장) 원가표
+const lastPack=()=>{try{const L=PACKSRC||JSON.parse(localStorage.getItem('lovlov-cost-calc-saved-v1')||'[]');const p=L[0]&&L[0].d&&L[0].d.P;if(Array.isArray(p)&&p.length)return p.map(r=>[String(r[0]??''),String(r[1]??'')])}catch(e){}return null};
 const blank=()=>({code:'',name:'',owner:'',F:[['겉감','','YD',''],['안감','','YD',''],['립감','','YD',''],['배색감/파이핑','','YD','']],S:[['','',''],['','','']],P:lastPack()||PACK.map(n=>[n,'']),factory:'',labor:'',price:'',rate:''});
 // 예전 버전(상품명 한 칸)에 저장된 값은 품번과 상품명으로 나눠요
 const fix=d=>{if(d&&d.code===undefined){const m=String(d.name||'').match(/^([A-Za-z0-9-]+)\s+(.*)$/);if(m&&/\d/.test(m[1])){d.code=m[1];d.name=m[2]}else d.code=''}
@@ -182,7 +185,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 const lineF=r=>Math.round(num(r[1])*num(r[3]));
 const lineS=r=>Math.round(num(r[1])*num(r[2]));
-const tot=()=>{const f=S.F.reduce((a,r)=>a+lineF(r),0),s=S.S.reduce((a,r)=>a+lineS(r),0),p=S.P.reduce((a,r)=>a+num(r[1]),0),l=num(S.labor);return {f,s,p,l,all:f+s+p+l}};
+const tot=(X=S)=>{const f=X.F.reduce((a,r)=>a+lineF(r),0),s=X.S.reduce((a,r)=>a+lineS(r),0),p=X.P.reduce((a,r)=>a+num(r[1]),0),l=num(X.labor);return {f,s,p,l,all:f+s+p+l}};
 const recPrice=(cost,r)=>cost>0?Math.ceil(cost/(num(r)/100)/100)*100:0;
 const sumCell=v=>`<span class="sum${v?'':' zero'}">${v?won(v):'—'}</span>`;
 
@@ -265,40 +268,74 @@ $('bTxt').addEventListener('click',()=>{
 });
 $('bNew').addEventListener('click',()=>{S=blank();render();renderList();editBar();toast('새 원가표를 시작했어요');$('code').focus()});
 
-let saved=[];try{saved=JSON.parse(localStorage.getItem(LIST)||'[]');saved.forEach(s=>{fix(s.d);s.id??=newId();s.d.id=s.id})}catch(e){}
-const store=()=>{try{localStorage.setItem(LIST,JSON.stringify(saved));return true}catch(e){toast('이 브라우저에서는 저장이 안 돼요');return false}};
+// 저장: 그룹웨어 안(회사 계정 로그인)이면 팀 DB(Firestore costs) — 팀 전체가 같은 목록. 그룹웨어 밖이거나 로그인·규칙 전이면 이 브라우저(localStorage)
+let DB=null;const dbOn=()=>!!DB&&DB.state==='ok';
+let local=[];try{local=JSON.parse(localStorage.getItem(LIST)||'[]');local.forEach(s=>{fix(s.d);s.id??=newId();s.d.id=s.id})}catch(e){}
+let saved=local;
+const stampOf=m=>{const d=new Date(m);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const fromDB=()=>DB.list().map(x=>{const d=fix(JSON.parse(JSON.stringify(x.d)));d.id=x.id;return {id:x.id,d,total:won(x.total),at:stampOf(x.at),who:x.who,mine:x.mine}});
+function status(){
+  const st=DB?DB.state:'off',m=$('bMig');
+  $('dbst').innerHTML=st==='ok'?'<b>팀 전체가 같이 보는 목록이에요.</b> 회사 계정으로 로그인한 사람은 누구나 불러오고 고칠 수 있어요. 지우기는 만든 사람·관리자만 돼요.'
+    :st==='off'?'그룹웨어 밖에서 열어서 저장한 원가표가 <b>이 브라우저에만</b> 남아요. 팀과 같이 보려면 그룹웨어 › 매뉴얼·도구에서 여세요.'
+    :st==='wait'?'팀 목록 불러오는 중…'
+    :st==='login'?'회사 계정으로 로그인하면 팀 전체 목록이 떠요. 지금은 <b>이 브라우저에만</b> 저장돼요.'
+    :st==='rule'?'팀 DB 준비 중이에요(규칙 v76 게시 전). 지금은 <b>이 브라우저에만</b> 저장돼요.'
+    :'팀 목록을 못 불러왔어요('+esc(DB.err)+'). 지금은 <b>이 브라우저에만</b> 저장돼요.';
+  m.hidden=!(st==='ok'&&local.length);if(!m.hidden&&!m.disabled)m.textContent=`이 브라우저에만 저장된 원가표 ${local.length}개 → 팀 목록으로 옮기기`;
+}
+function sync(){saved=dbOn()?fromDB():local;PACKSRC=saved.length?saved:null;renderList();editBar();status()}
+const store=()=>{try{localStorage.setItem(LIST,JSON.stringify(local));return true}catch(e){toast('이 브라우저에서는 저장이 안 돼요');return false}};
 const editing=()=>S.id?saved.findIndex(s=>s.id===S.id):-1;
 function editBar(){
   const i=editing();$('editing').hidden=i<0;
   if(i>=0){const was=title(saved[i].d),now=title(S);$('eName').textContent=was===now?was:`${was||'이름 없음'} → ${now||'이름 없음'}`}
-  $('bSave').firstChild.textContent=i>=0?'수정 저장':'저장';$('bSaveS').textContent=i>=0?'불러온 원가표에 덮어쓰기':'이 브라우저에';
+  $('bSave').firstChild.textContent=i>=0?'수정 저장':'저장';$('bSaveS').textContent=i>=0?'불러온 원가표에 덮어쓰기':dbOn()?'팀 목록에':'이 브라우저에';
 }
-const stamp=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const stamp=()=>stampOf(Date.now());
 const pack=id=>{S.id=id;return {id,d:JSON.parse(JSON.stringify(S)),total:won(tot().all),at:stamp()}};
 const LI='<li style="color:var(--sub);font-size:14px;padding:12px 4px">';
 function renderList(){
   const q=$('q').value.trim().toLowerCase().replace(/\s+/g,'');
-  const hits=saved.map((s,i)=>[s,i]).filter(([s])=>!q||[s.d.code,s.d.name,s.d.owner,String(s.d.code||'')+String(s.d.name||'')].some(v=>String(v||'').toLowerCase().replace(/\s+/g,'').includes(q)));
+  const hits=saved.map((s,i)=>[s,i]).filter(([s])=>!q||[s.d.code,s.d.name,s.d.owner,s.d.factory,String(s.d.code||'')+String(s.d.name||'')].some(v=>String(v||'').toLowerCase().replace(/\s+/g,'').includes(q)));
   $('cnt').textContent=saved.length?(q?`${hits.length} / ${saved.length}개`:saved.length+'개'):'';
-  $('list').innerHTML=!saved.length?LI+'아직 저장한 원가표가 없어요. 위의 저장 버튼을 눌러 보세요.</li>'
+  $('list').innerHTML=!saved.length?LI+(DB&&DB.state==='wait'?'불러오는 중…':'아직 저장한 원가표가 없어요. 위의 저장 버튼을 눌러 보세요.')+'</li>'
     :!hits.length?LI+'찾는 원가표가 없어요. 상품번호나 상품명을 다시 확인해 주세요.</li>'
-    :hits.map(([s,i])=>`<li${s.id===S.id?' class="on"':''}><button type="button" class="ld" data-ld="${i}"><b>${esc(title(s.d)||'이름 없는 원가표')}</b><small>${esc(s.total)}${s.d.owner?' · '+esc(s.d.owner):''}${s.d.factory?' · '+esc(s.d.factory):''} · ${esc(s.at)}</small></button><button type="button" class="del" data-rm="${i}" aria-label="저장한 원가표 지우기">×</button></li>`).join('');
+    :hits.map(([s,i])=>`<li${s.id===S.id?' class="on"':''}><button type="button" class="ld" data-ld="${i}"><b>${esc(title(s.d)||'이름 없는 원가표')}</b><small>${esc(s.total)}${s.d.owner?' · '+esc(s.d.owner):''}${s.d.factory?' · '+esc(s.d.factory):''} · ${esc(s.at)}${s.who?' '+esc(s.who)+' 저장':''}</small></button><button type="button" class="del" data-rm="${i}" aria-label="저장한 원가표 지우기">×</button></li>`).join('');
 }
 $('q').addEventListener('input',renderList);
+let busy=false;
+async function saveTo(i,msg){
+  if(busy)return;
+  if(dbOn()){busy=true;try{const id=await DB.save(i>=0?saved[i].id:null,S,tot().all);S.id=id;toast(msg+' · 팀 목록에 올라갔어요')}catch(e){toast(DB.msg(e))}busy=false;calc();return sync()}
+  if(i>=0)local[i]=pack(local[i].id);else local.unshift(pack(newId()));
+  if(store())toast(msg);sync();calc();
+}
 $('bSave').addEventListener('click',()=>{
   let i=editing(),msg='수정한 내용을 저장했어요';
   if(i<0){const k=s=>s.code?'c:'+s.code.trim():s.name?'n:'+s.name.trim():'';
     i=k(S)?saved.findIndex(s=>k(s.d)===k(S)):-1;msg=i>=0?'같은 상품번호라 덮어썼어요':'저장했어요'}
-  if(i>=0)saved[i]=pack(saved[i].id);else saved.unshift(pack(newId()));
-  if(store())toast(msg);renderList();editBar();calc();
+  saveTo(i,msg);
 });
-$('bAsNew').addEventListener('click',()=>{saved.unshift(pack(newId()));if(store())toast('새 원가표로 따로 저장했어요. 원래 원가표는 그대로예요');renderList();editBar();calc()});
+$('bAsNew').addEventListener('click',()=>saveTo(-1,'새 원가표로 따로 저장했어요. 원래 원가표는 그대로예요'));
 $('list').addEventListener('click',e=>{
   const l=e.target.closest('[data-ld]');if(l){const s=saved[+l.dataset.ld];S=fix(JSON.parse(JSON.stringify(s.d)));S.id=s.id;render();renderList();editBar();toast('불러왔어요. 고친 뒤 수정 저장을 누르세요');scrollTo({top:0,behavior:'smooth'});return}
-  const r=e.target.closest('[data-rm]');if(r){saved.splice(+r.dataset.rm,1);store();renderList();editBar()}
+  const r=e.target.closest('[data-rm]');if(!r)return;const s=saved[+r.dataset.rm];
+  if(dbOn()){if(!confirm(`'${title(s.d)||'이름 없는 원가표'}' 원가표를 지울까요?\n팀 목록에서 지워지고 되돌릴 수 없어요.`))return;DB.del(s.id).then(()=>toast('지웠어요')).catch(er=>toast(DB.msg(er)));return}
+  local.splice(+r.dataset.rm,1);store();sync();
 });
+// 예전에 브라우저에만 저장한 원가표 → 팀 목록으로 (옮긴 뒤 브라우저 목록은 비우고 백업 키에 남김)
+$('bMig').addEventListener('click',async()=>{
+  const m=$('bMig');if(!dbOn()||!local.length||m.disabled)return;m.disabled=true;m.textContent='옮기는 중…';let n=0;
+  for(const s of [...local].reverse()){try{await DB.save(null,s.d,tot(s.d).all);n++}catch(e){toast(DB.msg(e));break}}
+  if(n===local.length){try{localStorage.setItem(LIST+'-moved',JSON.stringify(local));localStorage.removeItem(LIST)}catch(e){}local=[]}
+  else local=local.slice(0,local.length-n);
+  store();m.disabled=false;toast(`${n}개를 팀 목록으로 옮겼어요`);sync();
+});
+const att=P=>{if(!P||DB)return;DB=P;DB.on(sync)};
+window.pbCost=att;try{if(parent!==window)att(parent.PBCOST)}catch(e){}
 
-const start=d=>{if(d&&d.F)S=fix(d);render();renderList();editBar()};
+const start=d=>{if(d&&d.F)S=fix(d);render();sync()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
