@@ -14,6 +14,7 @@ WD = '월화수목금토일'[d.weekday()]
 lab = f'{d.month}/{d.day}({WD})'
 
 rows, stat, miss = [], [], []
+tail = ''
 for ch, nm in CH:
     p = os.path.join(src, ch + '.txt')
     if not os.path.exists(p):
@@ -25,15 +26,17 @@ for ch, nm in CH:
         miss.append((nm, '결과 깨짐')); continue
     if 'err' in h:
         miss.append((nm, '오류 ' + str(h['err'])[:60])); continue
-    stat.append((nm, h['ok'], h['n'], h['cnt'], h['flag'], len(h.get('fail') or [])))
+    stat.append((nm, h['ok'], h['n'], h['cnt'], h['flag'], len(h.get('fail') or []), h.get('all', h['n'])))
+    if h.get('tail'): tail = h['tail']
     for ln in lines[1:]:
         f = ln.split('|')
         if len(f) < 9: continue
         lv, dt, sc, pid, pn, op, rp, kw = f[:8]
-        rows.append(dict(ch=ch, chn=nm, lv=lv, dt=dt, sc=sc, pid=pid, pn=pn, op=op, rp=rp == '1', kw=kw, tx='|'.join(f[8:]), url=URL[ch].format(pid)))
+        top = lv.endswith('*'); lv = lv.rstrip('*')
+        rows.append(dict(top=top, ch=ch, chn=nm, lv=lv, dt=dt, sc=sc, pid=pid, pn=pn, op=op, rp=rp == '1', kw=kw, tx='|'.join(f[8:]), url=URL[ch].format(pid)))
 
 order = {'R': 0, 'Y': 1}
-rows.sort(key=lambda r: (order.get(r['lv'], 2), [c for c, _ in CH].index(r['ch']), r['pn']))
+rows.sort(key=lambda r: (order.get(r['lv'], 2), not r['top'], [c for c, _ in CH].index(r['ch']), r['pn']))
 nR = sum(r['lv'] == 'R' for r in rows); nY = sum(r['lv'] == 'Y' for r in rows)
 total = sum(s[3] for s in stat)
 
@@ -66,17 +69,17 @@ if rows:
         tx = E(r['tx']) if r['tx'] else '<span style="color:#888">(글 없이 별점만)</span>'
         kw = f'<div style="color:#B42318;font-size:11.5px;margin-top:3px">잡힌 말: {E(r["kw"])}</div>' if r['kw'] else ''
         b.append(f'<tr style="background:{bg};border-bottom:1px solid #ddd;vertical-align:top">'
-                 f'<td style="white-space:nowrap">{"🔴 대응" if r["lv"] == "R" else "🟡 확인"}</td>'
+                 f'<td style="white-space:nowrap">{"🔴 대응" if r["lv"] == "R" else "🟡 확인"}{"<div style=\"color:#888;font-size:11px\">"+E(r["dt"][5:].replace("-","/"))+"</div>" if r["dt"]!=day else ""}</td>'
                  f'<td style="white-space:nowrap">{E(r["chn"])}</td>'
-                 f'<td><a href="{E(r["url"])}" style="color:#111">{E(r["pn"])}</a><div style="color:#666;font-size:11.5px">{E(r["op"])}</div></td>'
+                 f'<td>{"<span style=\"background:#111;color:#fff;font-size:10.5px;padding:1px 5px;border-radius:3px;margin-right:4px\">TOP10</span>" if r["top"] else ""}<a href="{E(r["url"])}" style="color:#111">{E(r["pn"])}</a><div style="color:#666;font-size:11.5px">{E(r["op"])}</div></td>'
                  f'<td style="white-space:nowrap;color:#C98A00">{star}</td>'
                  f'<td>{tx}{kw}</td>'
                  f'<td style="white-space:nowrap">{"완료" if r["rp"] else "-"}</td></tr>')
     b.append('</table>')
 b.append('<p style="margin:14px 0 4px;color:#555;font-size:12px">채널별: ' + ' · '.join(
-    E(f'{s[0]} 리뷰 {s[3]}건 / 잡힘 {s[4]}') + (f' <span style="color:#B42318">(상품 {s[5]}개 못 읽음)</span>' if s[5] else '') for s in stat) + '</p>')
+    E(f'{s[0]} 상품 {s[2]}/{s[6]}개 · 리뷰 {s[3]}건 · 잡힘 {s[4]}') + (f' <span style="color:#B42318">(상품 {s[5]}개 못 읽음)</span>' if s[5] else '') for s in stat) + '</p>')
 b.append('<p style="margin:0;color:#888;font-size:11.5px">🔴 = 별점 1~2점, 또는 3점이면서 불량·반품류 말 / 🟡 = 별점 3점, 4점인데 불만 말(털빠짐·보풀·사이즈·배송 등), 5점인데 불량·오배송 같은 말. '
-         '각 사이트 공개 리뷰 기준 · 리뷰 쓴 날짜 ' + lab + ' 하루치 · 답글 칸은 사이트에 판매자 답글이 보일 때만 \'완료\' (W컨셉은 못 읽음). 자동 발송 메일이에요.</p></div>')
+         'TOP10 = 그 채널 최근 30일 판매 TOP10. 매일은 최근 30일 3장 이상 팔린 상품만 봄(상품 n/전체), ' + (f'오늘은 주 1회 전체 확인이라 덜 팔린 상품은 {tail[5:].replace("-","/")}부터 본 리뷰도 들어감 · ' if tail else '월요일엔 덜 팔린 상품의 지난 한 주 리뷰도 같이 봄 · ') + '각 사이트 공개 리뷰 기준 · 리뷰 쓴 날짜 ' + lab + ' 하루치 · 답글 칸은 사이트에 판매자 답글이 보일 때만 \'완료\' (W컨셉은 못 읽음). 자동 발송 메일이에요.</p></div>')
 open(os.path.join(out, 'body.html'), 'w', encoding='utf8').write('\n'.join(b))
 open(os.path.join(out, 'subject.txt'), 'w', encoding='utf8').write(subj)
 t = [subj, '']
