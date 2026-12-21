@@ -3,7 +3,7 @@
 //   29CM https://www.29cm.co.kr/ · 지그재그 https://zigzag.kr/lovlovseoul · 롯데온 https://www.lotteon.com/ · W컨셉 https://www.wconcept.co.kr/Product/309040798 (화면에 보이는 탭에서)
 // 실행 전 window.__RVFROM='YYYY-MM-DD', window.__RVTO='YYYY-MM-DD' (한국 날짜, 둘 다 포함. 보통 어제), 테스트는 window.__RVN=5
 // 결과 window.__rv: 첫 줄 JSON {ch,at,from,to,n,ok,fail,cnt(기간 리뷰 수),flag(잡힌 수)} 다음 줄부터 잡힌 리뷰 한 줄씩:
-//   등급(R=별점 2 이하, 또는 4점 이하+불량·반품류 말 / Y=별점 3, 5점+불량류 말, 4점 이하+아쉬움류 말)|날짜|별점|상품명|옵션|답글(1/0)|잡힌 말|리뷰 내용(200자)
+//   등급 R(빨강) = 별점 1~2, 또는 3점+불량·반품류 말 / Y(노랑) = 별점 3, 4점+불량·아쉬움류 말, 5점+확실한 불량 말(불량·하자·오배송 등)|날짜|별점|상품명|옵션|답글(1/0)|잡힌 말|리뷰 내용(200자)
 // 진행: window.__prog
 window.__rv=null;window.__prog='';(async()=>{try{
 const W=ms=>new Promise(r=>setTimeout(r,ms));
@@ -23,17 +23,19 @@ const seenId={};L=L.filter(x=>{const k=String(x[0]);if(seenId[k])return false;se
 if(window.__RVN)L=L.slice(0,window.__RVN);
 // --- 부정 판단
 const HARD=['불량','하자','구멍','터졌','터짐','뜯어','실밥','오염','얼룩','냄새','이염','물빠짐','물 빠짐','변색','보풀','털빠짐','털 빠짐','털날림','털 날림','털이 빠','오배송','누락','파손','찢어','환불','반품','최악','비추','실망','엉망','짝짝이','지퍼가','단추가 떨어','배송이 너무 늦','배송 너무 늦','배송이 늦','늦게 왔','늦게 와','교환'];
-const SOFT=['아쉬','아쉽','별로','애매','작아요','커요','얇아','비침','비쳐','까끌','까슬','따가','따끔','가려','줄어','늘어나','늘어났','구김','무거','사진과 달','사진이랑 달','색이 달','색상이 달','생각보다'];
+const SOFT=['아쉬','아쉽','별로','애매','작아요','커요','얇아','비침','비쳐','까끌','까슬','따가','따끔','가려','줄어','늘어나','늘어났','구김','무거','사진과 달','사진이랑 달','색이 달','색상이 달'];
+const DEFECT=['불량','하자','구멍','터졌','터짐','오염','얼룩','이염','변색','오배송','누락','파손','찢어','환불','최악','실망'];  // 5점인데도 이 말이 있으면 Y
 const NEG=/^.{0,6}(없|안\s?나|안\s?생|않|전혀|하나도)/;
 const hit=(t,L)=>{const o=[];for(const k of L){let i=t.indexOf(k);while(i>=0){const after=t.slice(i+k.length,i+k.length+10);if(!NEG.test(after)&&!/(없|안)\s*$/.test(t.slice(Math.max(0,i-3),i))){o.push(k);break}i=t.indexOf(k,i+1)}}return o};
 const F=[];let cnt=0;
 const judge=(it,r)=>{cnt++;const t=String(r.text||'').replace(/\s+/g,' ').trim();const h=hit(t,HARD),s=hit(t,SOFT);let lv='';
- if(r.score&&r.score<=2)lv='R';else if(h.length)lv=(!r.score||r.score<=4)?'R':'Y';else if(r.score===3)lv='Y';else if(s.length&&r.score&&r.score<=4)lv='Y';
+ const sc=r.score||0,dfx=hit(t,DEFECT);
+ if(sc&&sc<=2)lv='R';else if(sc===3)lv=h.length?'R':'Y';else if(sc===4){if(h.length||s.length)lv='Y'}else if(sc>=5){if(dfx.length)lv='Y'}else if(h.length)lv='Y';
  if(!lv)return;const clean=x=>String(x||'').replace(/[|\n\r]/g,' ').trim();
  F.push([lv,r.date,r.score||'',clean(it[1]+(it[2]&&!/color|\(/i.test(it[2])?' '+it[2]:'')),clean(r.opt).slice(0,40),r.rep?1:0,h.concat(s).slice(0,4).join('·'),clean(t).slice(0,200)].join('|'))};
 // --- 채널별 리뷰 읽기: 한 상품에서 최신순으로 읽다가 FROM 이전 날짜가 나오면 멈춤
 const R={
- musinsa:async id=>{const out=[];const seen=new Set();for(let p=0;p<5;p++){const j=await fetch('https://goods.musinsa.com/api2/review/v1/view/list?page='+p+'&pageSize=30&goodsNo='+id+'&sort=new&selectedSimilarNo='+id+'&myFilter=false&hasPhoto=false&isExperience=false',{credentials:'include'}).then(r=>{if(!r.ok)throw r.status;return r.json()});const l=(j.data&&j.data.list)||[];let stop=!l.length;for(const x of l){if(seen.has(x.no))continue;seen.add(x.no);const d=String(x.createDate||'').slice(0,10);if(older(d)){stop=true;continue}if(inR(d))out.push({date:d,score:+x.grade||0,text:x.content,opt:x.goodsOption||'',rep:(x.commentReplyCount||0)>0})}if(stop||l.length<30)break}return out},
+ musinsa:async id=>{const out=[];const seen=new Set();for(let p=0;p<5;p++){const j=await fetch('https://goods.musinsa.com/api2/review/v1/view/list?page='+p+'&pageSize=20&goodsNo='+id+'&sort=new&selectedSimilarNo='+id+'&myFilter=false&hasPhoto=false&isExperience=false',{credentials:'include'}).then(r=>{if(!r.ok)throw r.status;return r.json()});const l=(j.data&&j.data.list)||[];let stop=!l.length;for(const x of l){if(seen.has(x.no))continue;seen.add(x.no);const d=String(x.createDate||'').slice(0,10);if(older(d)){stop=true;continue}if(inR(d))out.push({date:d,score:+x.grade||0,text:x.content,opt:x.goodsOption||'',rep:(x.commentReplyCount||0)>0})}if(stop||l.length<20)break}return out},
  '29cm':async id=>{const out=[];for(let p=0;p<5;p++){const j=await fetch('https://review-api.29cm.co.kr/api/v4/reviews?itemId='+id+'&page='+p+'&size=30').then(r=>{if(!r.ok)throw r.status;return r.json()});const l=(j.data&&j.data.results)||[];let stop=!l.length;for(const x of l){const d=String(x.insertTimestamp||'').slice(0,10);if(older(d)){stop=true;continue}if(inR(d))out.push({date:d,score:+x.point||0,text:x.contents,opt:(x.optionValue||[]).join(' '),rep:!!x.partnerComment})}if(stop||l.length<30)break}return out},
  zigzag:async id=>{const Q='query R($input: UxReviewSearchListInput!) { ux_review_search_list(input: $input) { has_next end_cursor component_list { ... on UxReviewListItem { review { id contents date_created rating reply_list { contents } product_info { option_detail_list { value } } } } } } }';
   const out=[];let cur=null;for(let p=0;p<5;p++){const body=JSON.stringify({operationName:'R',variables:{input:{product_id:String(id),body_filter:{my_body_filter_checked:false,similar_body_filter_checked:false,option_list:[],has_my_body_reviews:null},option_detail_list:[],order:'DATE_CREATED_DESC',topic_list:[],type_list:[],group_product_id_list:[String(id)],cursor:{end_cursor:cur,limit_count:30}}},query:Q});
