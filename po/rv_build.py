@@ -59,7 +59,7 @@ if miss:
     b.append('<p style="margin:0 0 12px;color:#B42318">⚠ 확인 못 한 채널: ' + ', '.join(E(f'{m[0]}({m[1]})') for m in miss) + ' — 내일 다시 봄</p>')
 if rows:
     b.append('<table cellpadding="6" style="border-collapse:collapse;width:100%;max-width:980px;font-size:12.5px">')
-    b.append('<tr style="background:#111;color:#fff;text-align:left"><th>구분</th><th>채널</th><th>상품 · 옵션</th><th>별점</th><th>리뷰</th><th>답글</th></tr>')
+    b.append('<tr style="background:#111;color:#fff;text-align:left;white-space:nowrap"><th>구분</th><th>채널</th><th>상품 · 옵션</th><th>별점</th><th>리뷰</th><th>답글</th></tr>')
     for r in rows:
         bg = '#FDECEC' if r['lv'] == 'R' else '#FFF7E0'
         star = ('★' * int(r['sc']) + '☆' * (5 - int(r['sc']))) if str(r['sc']).isdigit() else '-'
