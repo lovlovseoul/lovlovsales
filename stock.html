@@ -30,6 +30,10 @@ a{color:var(--info);text-decoration:none}a:hover{text-decoration:underline}
 table{border-collapse:collapse;width:100%;min-width:1080px}
 .flags .fl{white-space:nowrap}
 td.nm{min-width:170px}
+.bd.zz{background:#F3E8FF;color:#7C3AED;border:1px solid #DDD6FE}small.zzs{display:block;color:#7C3AED;font-size:11.5px}.zzc{color:#7C3AED;font-weight:600;font-size:12px}
+tr.zzh td{background:#FAF7FF;padding:8px 12px 12px!important}.zzbox{border:1px solid #E9D5FF;border-radius:10px;background:var(--card);overflow:hidden}.zzt{font-weight:700;font-size:13px;padding:9px 12px 4px;color:#6D28D9}.zzt small{font-weight:400;color:var(--ink3);font-size:11.5px;margin-left:6px}
+table.zzt2{min-width:760px}table.zzt2 th{background:#FAF7FF}.zzbar{display:inline-block;width:46px;height:6px;border-radius:3px;background:#EDE9FE;vertical-align:middle;overflow:hidden}.zzbar i{display:block;height:100%;background:#8B5CF6}
+html.dark tr.zzh td{background:rgba(139,92,246,.08)}html.dark .bd.zz{background:rgba(139,92,246,.18);color:#C4B5FD;border-color:rgba(139,92,246,.4)}html.dark small.zzs,html.dark .zzc{color:#C4B5FD}
 th{background:var(--bg);font-size:11.5px;color:var(--ink3);font-weight:600;text-align:center;padding:8px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line2);white-space:nowrap}
 th.l,td.l{text-align:left;padding-left:16px}
 td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:center;vertical-align:middle}
@@ -279,6 +283,19 @@ function rsvIso(n,o){const a=alertsOf(n,o).filter(a=>a.rsv).map(a=>a.rsv).sort()
   ds.sort();return ds.length?ds[0]:''}
 // 판매중단·리오더 안 함 — stop.json 한 파일 (홈 리오더·재고 알림과 같은 목록)
 let STOPL={};
+// 12/21 국주: 지그재그 직진배송(지그재그 물류센터) 재고·소진 — zzd.json (stk/zzd_build.py). 이지어드민 현재고와 별개 재고
+let ZZ=null,ZZM={};
+function zzOf(n){return ZZM[n]||[]}
+const zzSum=(L,k)=>L.reduce((a,x)=>a+(x[k]||0),0);
+function zzTot(n){return zzSum(zzOf(n),'tot')}
+function zzRate(x){return x.inQ>0?Math.max(0,Math.min(100,Math.round((x.inQ-x.tot)/x.inQ*100))):null}   // 소진율 = (입고 − 남은) ÷ 입고
+function zzSo(tot,t7){const r=(t7||0)/7;if(tot<=0)return '<span class="so14">품절</span>';if(!(r>0.05))return '<span class="zero">최근 7일 판매 없음</span>';const d=tot/r;if(d>180)return '<span class="zero">180일+</span>';const t=new Date(TODAY0.getTime()+Math.floor(d)*864e5);return `<span class="${d<=14?'so14':d<=30?'so30':''}">${t.getUTCMonth()+1}/${t.getUTCDate()} <small>(${Math.round(d)}일)</small></span>`}
+function zzLine(n){const L=zzOf(n);if(!L.length)return '';const tot=zzSum(L,'tot'),inQ=zzSum(L,'inQ'),sold=zzSum(L,'sold'),t7=zzSum(L,'t7'),r=inQ>0?Math.round((inQ-tot)/inQ*100):null;
+  return `<span class="bd zz" title="지그재그 직진배송 물류센터 재고 (이지어드민 현재고와 따로)">직진 ${N(tot)}장</span><small class="zzs">직진 입고 ${N(inQ)} · 판매 ${N(sold)} · 소진 ${r==null?'—':Math.max(0,r)+'%'} · 7일 ${N(t7)}장</small>`}
+function zzRows(n){const L=zzOf(n).slice().sort((a,b)=>b.tot-a.tot||b.sold-a.sold);if(!L.length)return '';
+  const h=`<tr class="zzh"><td colspan="8"><div class="zzbox"><div class="zzt">지그재그 직진배송 창고 <small>파트너센터 ${esc(ZZ.asof||'')} 기준 · 판매 = 직진 주문(${md(ZZ.from)}~, 취소 빼고 반품 포함) · 소진 = (입고 − 남은) ÷ 입고</small></div><div class="tw"><table class="zzt2"><thead><tr><th class="l">옵션</th><th>남은 재고</th><th>입고</th><th>판매</th><th>반품</th><th>소진</th><th>최근 7일 판매</th><th>소진 예상</th><th class="l">상태 · 최근 입고</th></tr></thead><tbody>`
+   +L.map(x=>{const r=zzRate(x);return `<tr><td class="l">${esc(x.c)} · ${esc(x.s)}</td><td class="${x.tot>0?'':'zero'}"><b>${N(x.tot)}</b>${x.av!==x.tot?' <small class="zero">판매 가능 '+N(x.av)+'</small>':''}</td><td>${N(x.inQ)}</td><td>${N(x.sold)}</td><td class="${x.ret?'':'zero'}">${N(x.ret)}</td><td>${r==null?'—':`<span class="zzbar"><i style="width:${r}%"></i></span> ${r}%`}</td><td>${N(x.t7)}</td><td>${zzSo(x.tot,x.t7)}</td><td class="l">${esc(x.st)}${x.sd?' '+md(x.sd):''}${x.li?' · 입고 '+md(x.li):''}${x.wt?' · <b>입고 대기 '+N(x.wt)+'</b>':''}${x.rec?' · 권장 '+N(x.rec):''}${x.bad?' · 불량 '+N(x.bad):''}</td></tr>`}).join('')
+   +'</tbody></table></div></div></td></tr>';return h}
 function stopOf(n,p){const a=STOPL[n];if(a)return a;const s=p&&p.stop;return s?{k:'판매중단',c:s.c||null,t:s.note||''}:null}
 function stopOpt(n,p,o){const a=stopOf(n,p);if(!a)return false;return !a.c||a.c.map(norm).includes(norm(o.c))}
 
@@ -295,9 +312,9 @@ function shareURL(){let base;try{base=window.parent!==window?window.parent.locat
   const st=stateStr();return base+'#stocksearch'+(st?'/'+encodeURIComponent(st):'')}
 function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 function copyTxt(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);return new Promise((ok,no)=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){no(e)}a.remove()})}
-function csvDl(){const R=rows();const H=['브랜드','상품','영문','시즌','컬러','사이즈','현재고','미송','가용','입고 예정','소진 예상(일)','평시 하루 판매(7일)','예발','판매중단·리오더'];
+function csvDl(){const R=rows();const H=['브랜드','상품','영문','시즌','컬러','사이즈','현재고','미송','가용','입고 예정','소진 예상(일)','평시 하루 판매(7일)','예발','판매중단·리오더','지그재그 직진 창고'];
   const L=[H];R.forEach(r=>{const p=r.p,a=stopOf(r.n,p);r.opts.forEach(x=>{const rate=(p.v7||0)*(x.sh||0),d=soDays(x.av,rate);
-    L.push([p.b,r.n,p.en||'',p.tag||'',x.c,x.s,x.st,miss(x),x.av,inbTxt(x.in),d==null?'':Math.round(d),rate.toFixed(2),rsvOf(r.n,x),stopOpt(r.n,p,x)?a.k:''])})});
+    L.push([p.b,r.n,p.en||'',p.tag||'',x.c,x.s,x.st,miss(x),x.av,inbTxt(x.in),d==null?'':Math.round(d),rate.toFixed(2),rsvOf(r.n,x),stopOpt(r.n,p,x)?a.k:'',zzSum(zzOf(r.n).filter(y=>norm(y.c)===norm(x.c)&&(norm(y.s)===norm(x.s)||szn(y.s)===szn(x.s))),'tot')||''])})});
   const csv='﻿'+L.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
   const d=new Date(Date.now()+9*36e5),fn='stock_'+String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'.csv';
   const b=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),A=document.createElement('a');A.href=u;A.download=fn;document.body.appendChild(A);A.click();setTimeout(()=>{URL.revokeObjectURL(u);A.remove()},500);toast(L.length-1+'개 옵션 내려받기')}
@@ -336,7 +353,7 @@ function rows(){
     let opts=p.o;const hs=TM.filter(x=>x.m.has(n));
     if(TM.length){if(!hs.length)continue;if(!hs.some(x=>x.m.get(n)===p.o)){const u=new Set(hs.flatMap(x=>x.m.get(n)));opts=p.o.filter(o=>u.has(o))}}
     if(F.length){const ok=o=>FM==='and'?F.every(k=>FX[k]&&FX[k](n,p,o)):F.some(k=>FX[k]&&FX[k](n,p,o));
-      const keepEmpty=!p.o.length&&stopOf(n,p)&&F.includes('stop')&&(FM==='or'||F.length===1);
+      const keepEmpty=!p.o.length&&((stopOf(n,p)&&F.includes('stop'))||(zzTot(n)>0&&F.includes('zz')))&&(FM==='or'||F.length===1);
       opts=opts.filter(ok);if(!opts.length&&!keepEmpty)continue}
     if(QM==='rng'){const v=sum(opts,'st');if(QN!==''&&!isNaN(+QN)&&v<+QN)continue;if(QX!==''&&!isNaN(+QX)&&v>+QX)continue}
     else if(QN!==''&&!isNaN(+QN)){const v=sum(opts,'st'),n=+QN;if(QM==='ge'&&v<n)continue;if(QM==='le'&&v>n)continue;if(QM==='near'&&Math.abs(v-n)>nearTol(n))continue}
@@ -344,11 +361,11 @@ function rows(){
     out.push({n,p,opts,score:(q&&norm(n).startsWith(q)?0:1)});
   }
   const cov=r=>{const v=r.p.v7||0,a=sum(r.opts,'av');return a<=0?-1:(v>0?a/v:1e9)};
-  const K={st:r=>-sum(r.opts,'st'),stUp:r=>sum(r.opts,'st'),v7:r=>-(r.p.v7||0),miss:r=>-sum(r.opts,'miss'),cov:r=>cov(r)};
+  const K={zz:r=>-zzTot(r.n),st:r=>-sum(r.opts,'st'),stUp:r=>sum(r.opts,'st'),v7:r=>-(r.p.v7||0),miss:r=>-sum(r.opts,'miss'),cov:r=>cov(r)};
   const k=(QM==='near'&&QN!==''&&SORT==='st')?(r=>Math.abs(sum(r.opts,'st')-(+QN))):(K[SORT]||K.st);   // 비슷한 수량: 기본 정렬이면 가까운 순
   out.sort((a,b)=>a.score-b.score||k(a)-k(b)||sum(b.opts,'st')-sum(a.opts,'st'));
   return out}
-const FX={miss:(n,p,o)=>miss(o)>0,nrsv:(n,p,o)=>miss(o)>0&&!rsvOf(n,o),rsv:(n,p,o)=>!!rsvOf(n,o),out:(n,p,o)=>(o.av||0)<=0,avl:(n,p,o)=>(o.av||0)>0,inb:(n,p,o)=>!!(o.in&&o.in.length),sell:(n,p,o)=>(p.v7||0)>0,stop:(n,p,o)=>stopOpt(n,p,o),nstop:(n,p,o)=>!stopOpt(n,p,o)};
+const FX={miss:(n,p,o)=>miss(o)>0,nrsv:(n,p,o)=>miss(o)>0&&!rsvOf(n,o),rsv:(n,p,o)=>!!rsvOf(n,o),out:(n,p,o)=>(o.av||0)<=0,avl:(n,p,o)=>(o.av||0)>0,inb:(n,p,o)=>!!(o.in&&o.in.length),sell:(n,p,o)=>(p.v7||0)>0,stop:(n,p,o)=>stopOpt(n,p,o),nstop:(n,p,o)=>!stopOpt(n,p,o),zz:(n,p,o)=>zzTot(n)>0};
 function sum(L,k){return L.reduce((a,o)=>a+(k==='miss'?miss(o):(o[k]||0)),0)}
 function cls(v){return v<0?'neg':(v===0?'zero':'')}
 function render(){
@@ -356,7 +373,7 @@ function render(){
   if(q&&R.length&&R.length<=3)R.forEach(r=>OPEN.add(r.n));
   qtRow();
   const all=R.flatMap(r=>r.opts);
-  $('#stats').innerHTML=[['상품',R.length,'개'],['현재고',sum(all,'st'),'장'],['미송',sum(all,'miss'),'장'],['가용',sum(all,'av'),'장'],['입고 예정',all.reduce((a,o)=>a+(o.in||[]).reduce((b,x)=>b+(x.q||0),0),0),'장']].map(x=>`<div class="st" style="cursor:default"><small>${x[0]}</small><b>${N(x[1])}</b><span>${x[2]}</span></div>`).join('');
+  $('#stats').innerHTML=[['상품',R.length,'개'],['현재고',sum(all,'st'),'장'],['미송',sum(all,'miss'),'장'],['가용',sum(all,'av'),'장'],['입고 예정',all.reduce((a,o)=>a+(o.in||[]).reduce((b,x)=>b+(x.q||0),0),0),'장']].concat(ZZ?[['지그재그 직진 창고',R.reduce((a,r)=>a+zzTot(r.n),0),'장']]:[]).map(x=>`<div class="st" style="cursor:default"><small>${x[0]}</small><b>${N(x[1])}</b><span>${x[2]}</span></div>`).join('');
   $('#cnt').textContent=R.length+'개 상품 · '+all.length+'개 옵션'+(TM.length>1?' · 검색어 '+TM.length+'개':q?' · "'+q.replace(/[\s,]+$/,'')+'" 검색':'')+(SORT==='cov'?' · 소진 = 가용 ÷ 최근 7일 일평균 판매 (가용 마이너스 먼저)':'')+(SORT==='v7'?' · 판매 = 최근 7일 일평균(행사일 뺀 평시)':'');
   let h='';
   R.slice(0,LIM).forEach(r=>{const p=r.p,o=r.opts,open=OPEN.has(r.n);
@@ -365,12 +382,13 @@ function render(){
     const risk=alertsOf(r.n).filter(a=>a.risk&&a.risk[0]==='위험').length;
     const rds=[...new Set(o.map(x=>rsvIso(r.n,x)).filter(Boolean))].sort();
     const rv=rds.length?md(rds[0])+(rds.length>1?'~'+md(rds[rds.length-1])+' (옵션별)':''):rsvOf(r.n,null);
-    h+=`<tr class="p${open?' open':''}" data-n="${esc(r.n)}"><td class="l nm"><b>${open?'▾':'▸'} ${esc(r.n)}</b>${p.b==='레세터'?'<span class="bd les">레세터</span>':''}${(()=>{const a=stopOf(r.n,p);return a?'<span class="bd stop" title="'+esc(a.t||'')+'">'+esc(a.k)+(a.c?' · 일부 옵션':'')+'</span>':''})()}${risk?'<span class="bd risk">출고 위험 '+risk+'</span>':''}<small>${esc(p.en)}${p.tag?' · '+esc(p.tag):''} · 옵션 ${o.length}개${(()=>{const a=stopOf(r.n,p);return a&&a.t?' · <span class="stopn">'+esc(a.t)+'</span>':''})()}</small></td>
+    h+=`<tr class="p${open?' open':''}" data-n="${esc(r.n)}"><td class="l nm"><b>${open?'▾':'▸'} ${esc(r.n)}</b>${p.b==='레세터'?'<span class="bd les">레세터</span>':''}${(()=>{const a=stopOf(r.n,p);return a?'<span class="bd stop" title="'+esc(a.t||'')+'">'+esc(a.k)+(a.c?' · 일부 옵션':'')+'</span>':''})()}${risk?'<span class="bd risk">출고 위험 '+risk+'</span>':''}${zzLine(r.n)}<small>${esc(p.en)}${p.tag?' · '+esc(p.tag):''} · 옵션 ${o.length}개${(()=>{const a=stopOf(r.n,p);return a&&a.t?' · <span class="stopn">'+esc(a.t)+'</span>':''})()}</small></td>
      <td class="${cls(sum(o,'st'))}">${N(sum(o,'st'))}</td><td class="${sum(o,'miss')?'neg':'zero'}">${N(sum(o,'miss'))}</td><td class="${cls(sum(o,'av'))}">${N(sum(o,'av'))}</td>
      <td class="l inl">${nx?N(o.flatMap(x=>x.in||[]).filter(y=>y.eta===nx.eta).reduce((a,y)=>a+y.q,0))+'장 '+md(nx.eta):''}${(()=>{if(!nx)return '';const L=o.flatMap(x=>x.in||[]).filter(y=>y.eta&&y.eta>nx.eta);if(!L.length)return '';const q=L.reduce((a,y)=>a+y.q,0),last=L.map(y=>y.eta).sort().pop();return ' <small class="zero">외 '+N(q)+'장 ~'+md(last)+'</small>'})()}${pend?(nx?' · ':'')+'일정 미정 있음':''}</td>
-     <td class="hide-m inl">${o.length?soTxt(sum(o,'av'),p.v7||0):'<span class="bd risk warn" title="이지어드민에 이 상품 옵션이 없어 재고를 못 읽어요">이지어드민 미등록</span>'}</td><td class="hide-m inl">${(p.v7||0).toFixed(1)} / ${(p.v28||0).toFixed(1)}</td><td class="l inl hide-m">${rv?'예발 '+rv:''}</td></tr>`;
+     <td class="hide-m inl">${o.length?soTxt(sum(o,'av'),p.v7||0):p.zzOnly?'<span class="zero">직진 창고에만 있음</span>':'<span class="bd risk warn" title="이지어드민에 이 상품 옵션이 없어 재고를 못 읽어요">이지어드민 미등록</span>'}</td><td class="hide-m inl">${(p.v7||0).toFixed(1)} / ${(p.v28||0).toFixed(1)}</td><td class="l inl hide-m">${rv?'예발 '+rv:''}</td></tr>`;
     if(open)o.forEach(x=>{const a=alertsOf(r.n,x).find(a=>a.risk);const rvo=rsvOf(r.n,x);
-      h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}${stopOpt(r.n,p,x)&&stopOf(r.n,p).c?' <span class="bd stop">'+esc(stopOf(r.n,p).k)+'</span>':''}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl">${soTxt(x.av,(p.v7||0)*(x.sh||0))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk'+(a.risk[0]==='위험'?'':' warn')+'">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}</td></tr>`});
+      h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}${stopOpt(r.n,p,x)&&stopOf(r.n,p).c?' <span class="bd stop">'+esc(stopOf(r.n,p).k)+'</span>':''}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl">${soTxt(x.av,(p.v7||0)*(x.sh||0))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk'+(a.risk[0]==='위험'?'':' warn')+'">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}${(()=>{const z=zzOf(r.n).filter(y=>norm(y.c)===norm(x.c)&&(norm(y.s)===norm(x.s)||szn(y.s)===szn(x.s)));const t=zzSum(z,'tot');return z.length?((rvo||a)?' · ':'')+'<span class="zzc">직진 '+N(t)+'</span>':''})()}</td></tr>`});
+    if(open)h+=zzRows(r.n);
   });
   $('#tb').innerHTML=h||(TM.some(x=>x.m.size)?'<tr><td colspan="8" class="empty">상품은 있는데 지금 고른 필터에 가려졌어요 <button class="rst" data-frst="1">필터 초기화</button></td></tr>':'<tr><td colspan="8" class="empty">찾는 상품이 없어요 — 한글/영문 상품명 일부나 컬러로 검색해보세요</td></tr>');
   $('#more').innerHTML=R.length>LIM?`<button class="chip" id="mo">${R.length-LIM}개 더 보기</button>`:'';
@@ -378,10 +396,10 @@ function render(){
 }
 function qHint(){if(QM==='rng'){const a=QN!==''&&!isNaN(+QN),b=QX!==''&&!isNaN(+QX);return a&&b?`현재고 ${N(+QN)}~${N(+QX)}장`:a?`현재고 ${N(+QN)}장부터`:b?`현재고 ${N(+QX)}장까지`:'두 칸에 범위를 넣어요 (한 칸만 넣어도 돼요)'}if(QN===''||isNaN(+QN))return '숫자 넣으면 그 수량 기준으로 걸러요';const n=+QN;return QM==='ge'?`현재고 ${N(n)}장 이상`:QM==='le'?`현재고 ${N(n)}장 이하`:`현재고 ${N(n-nearTol(n))}~${N(n+nearTol(n))}장 (±${N(nearTol(n))}) · 가까운 순`}
 function chips(){
-  const B=[['로브로브','로브로브'],['레세터','레세터']],X=[['miss','미송 있음'],['nrsv','미송인데 예발 없음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['avl','가용 있음'],['inb','입고 예정 있음'],['sell','최근 7일 팔린 것'],['stop','판매중단·리오더 안 함'],['nstop','판매중단 빼고']];
+  const B=[['로브로브','로브로브'],['레세터','레세터']],X=[['miss','미송 있음'],['nrsv','미송인데 예발 없음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['avl','가용 있음'],['inb','입고 예정 있음'],['sell','최근 7일 팔린 것'],['stop','판매중단·리오더 안 함'],['nstop','판매중단 빼고'],['zz','지그재그 직진 재고 있음']];
   const seas=[...new Set(Object.values(S.P).flatMap(p=>String(p.tag||'').split(',').map(s=>s.trim()).filter(Boolean)))].sort((a,b)=>seaK(b)-seaK(a)||a.localeCompare(b));
   const SE=seas.map(s=>[s,s]),QMS=[['ge','이상'],['le','이하'],['near','비슷한'],['rng','범위']];
-  const O=[['st','재고 많은 순'],['stUp','재고 적은 순'],['v7','판매 많은 순'],['miss','미송 많은 순'],['cov','빨리 소진되는 순']];
+  const O=[['st','재고 많은 순'],['stUp','재고 적은 순'],['v7','판매 많은 순'],['miss','미송 많은 순'],['cov','빨리 소진되는 순'],['zz','직진 재고 많은 순']];
   const ch=(L,cur,attr)=>L.map(b=>`<button class="chip${String(cur)===String(b[0])?' on':''}" data-${attr}="${b[0]}">${b[1]}</button>`).join('');
   const mc=(L,arr,attr,allTxt)=>`<button class="chip${arr.length?'':' on'} all44" data-${attr}="">${allTxt}</button>`+L.map(b=>`<button class="chip${arr.includes(b[0])?' on':''}" data-${attr}="${b[0]}">${arr.includes(b[0])?'<span class="ck44">✓</span>':''}${b[1]}</button>`).join('');
   const dirty=BR.length||F.length||SEA.length||QN!==''||QX!==''||SORT!=='st';
@@ -414,8 +432,10 @@ $('#q').addEventListener('paste',e=>{const t=(e.clipboardData||{getData(){return
   try{S=await fetch('stock.json'+v).then(r=>r.json())}catch(e){$('#tb').innerHTML='<tr><td colspan="8" class="empty">stock.json 을 못 불러왔어요</td></tr>';return}
   try{PO=await fetch('preorder.json'+v).then(r=>r.json())}catch(e){}
   try{const sj=await fetch('stop.json'+v).then(r=>r.json());(sj.items||[]).forEach(x=>{STOPL[x.n]={k:x.k,c:x.c||null,t:x.t||''}})}catch(e){}
+  try{ZZ=await fetch('zzd.json'+v).then(r=>r.json());(ZZ.opt||[]).forEach(x=>{(ZZM[x.sn]=ZZM[x.sn]||[]).push(x)});
+    Object.keys(ZZM).forEach(n=>{if(!S.P[n]&&zzTot(n)>0)S.P[n]={b:'로브로브',en:'',tag:'',o:[],zzOnly:1}})}catch(e){ZZ=null}
   const old=S.asof&&(Date.now()-new Date(S.asof.replace(' ','T')+':00+09:00'))>36e5*24;
-  $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>${esc(cutLbl(S)||('판매 차감 '+(S.salesTo||'')+'까지'))}</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트 · 물류 납기일 기준)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'');
+  $('#fresh').innerHTML=`<span class="${old?'old':''}">재고 ${esc(S.asof)} 기준 (이지어드민)</span><span>${esc(cutLbl(S)||('판매 차감 '+(S.salesTo||'')+'까지'))}</span><span>입고 예정 ${esc(S.inbAsof||'')} (입출고 시트 · 물류 납기일 기준)</span>`+(PO?`<span>예발 ${esc(PO.asof||'')}</span>`:'')+(ZZ?`<span>지그재그 직진 창고 ${esc(ZZ.asof||'')} (파트너센터)</span>`:'');
   const h=decodeURIComponent((location.hash||'').slice(1));if(h)applyState(h);
   chips();render();$('#q').focus();
 })();

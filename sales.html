@@ -24,6 +24,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.01em}
 .tab{padding:8px 15px;border-radius:999px;background:var(--card);color:var(--text-2);border:1px solid var(--line-2);cursor:pointer;font-size:12.5px;font-weight:600;font-family:inherit;transition:.15s}
 .tab:hover{border-color:var(--text-3)}
 .tab.on{background:var(--text-1);color:#fff;border-color:var(--text-1)}
+.zsub{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:-6px 0 16px}.zsub .zl{font-size:12px;font-weight:700;color:var(--text-2);margin-right:2px}.zsub .zb{padding:6px 13px;border-radius:999px;background:var(--card);color:var(--text-2);border:1px solid var(--line-2);cursor:pointer;font-size:12px;font-weight:600;font-family:inherit}.zsub .zb.on{background:#8B5CF6;color:#fff;border-color:#8B5CF6}.zsub .zn{font-size:11.5px;color:var(--text-3);flex-basis:100%;margin-top:2px}
 .daychips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .daychip{padding:6px 11px;border-radius:8px;background:var(--card);color:var(--text-2);border:1px solid var(--line);cursor:pointer;font-size:12px;font-weight:500;font-family:inherit;transition:.12s}
 .daychip:hover{border-color:var(--text-3)}
@@ -305,6 +306,32 @@ function moveTip(e){tip.style.left=Math.min(e.clientX+14,window.innerWidth-tip.o
 function hideTip(){tip.style.opacity=0;}
 
 let cur='전체통합';
+// 12/21 국주: 지그재그 탭에서 직진배송(지그재그 물류센터 출고)만 따로 — zzd.json (stk/zzd_build.py). 스토어배송 = 지그재그 전체 − 직진
+let ZSUB='all',ZZD=null,ZC={};
+try{ZSUB=localStorage.getItem('pbZsub')||'all'}catch(e){}
+fetch('zzd.json?v='+Date.now()).then(r=>r.json()).then(j=>{ZZD=j;ZC={};if(cur==='지그재그'&&typeof render==='function')render()}).catch(()=>{});
+function zlab(){return cur==='지그재그'&&ZSUB!=='all'&&ZZD?(ZSUB==='direct'?'지그재그 직진배송':'지그재그 스토어배송'):cur}
+function zsub(X){
+  if(!X||!X.byPlat)return null;
+  if(cur!=='지그재그'||ZSUB==='all'||!ZZD)return X.byPlat[cur];
+  const key=(X.days[0]||'')+'|'+ZSUB;if(ZC[key])return ZC[key];
+  const T=X.byPlat['지그재그']||{dayTotals:{},dayTop:{},dayCancel:{}},o={dayTotals:{},dayTop:{},dayCancel:{},periodAmt:0,periodQty:0,periodOrders:0,cancelAmt:0,cancelCnt:0,top:[]},tops={};
+  X.days.forEach(d=>{const z=ZZD.days[d];let t=null,dt=[],cn=null;
+    if(ZSUB==='direct'){if(z){t={amt:z.amt,qty:z.qty,orders:z.orders};dt=z.top.map(x=>({name:x.name,qty:x.qty,amt:x.amt}));cn=z.cn||null}}
+    else{const a=T.dayTotals&&T.dayTotals[d];if(a)t={amt:Math.max(0,a.amt-(z?z.amt:0)),qty:Math.max(0,a.qty-(z?z.qty:0)),orders:Math.max(0,a.orders-(z?z.orders:0))};
+      const m={};((T.dayTop&&T.dayTop[d])||[]).forEach(x=>{m[x.name]={name:x.name,qty:x.qty,amt:x.amt}});(z?z.top:[]).forEach(x=>{if(m[x.name]){m[x.name].qty-=x.qty;m[x.name].amt-=x.amt}});
+      dt=Object.values(m).filter(x=>x.qty>0&&x.amt>0).sort((a,b)=>b.amt-a.amt||b.qty-a.qty);
+      const c=T.dayCancel&&T.dayCancel[d];if(c){cn=[Math.max(0,c[0]-(z&&z.cn?z.cn[0]:0)),Math.max(0,c[1]-(z&&z.cn?z.cn[1]:0))];if(!cn[0])cn=null}}
+    if(t&&(t.amt||t.qty)){o.dayTotals[d]=t;o.periodAmt+=t.amt;o.periodQty+=t.qty;o.periodOrders+=t.orders}
+    o.dayTop[d]=dt;dt.forEach(x=>{const y=tops[x.name]||(tops[x.name]={name:x.name,qty:0,amt:0});y.qty+=x.qty;y.amt+=x.amt});
+    if(cn){o.dayCancel[d]=cn;o.cancelCnt+=cn[0];o.cancelAmt+=cn[1]}});
+  o.top=Object.values(tops).filter(x=>x.qty>0||x.amt>0).sort((a,b)=>b.amt-a.amt||b.qty-a.qty);
+  return ZC[key]=o}
+function zbar(){if(cur!=='지그재그')return '';const md=s=>s?(+s.slice(5,7))+'/'+(+s.slice(8,10))+(s.length>10?' '+s.slice(11,16):''):'';
+  const B=[['all','전체'],['store','스토어배송'],['direct','직진배송']];
+  return '<div class="zsub"><span class="zl">배송 구분</span>'+B.map(b=>'<button class="zb'+(ZSUB===b[0]?' on':'')+'" data-zs="'+b[0]+'">'+b[1]+'</button>').join('')
+   +'<span class="zn">'+(ZZD?'직진배송 = 지그재그 물류센터에서 나간 주문 · '+md(ZZD.from)+'부터 · 주문 '+md(ZZD.ordTo)+'까지 (파트너센터 기준) · 스토어배송 = 지그재그 전체 − 직진':'직진배송 데이터를 불러오는 중…')+'</span></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zs]');if(!b)return;ZSUB=b.dataset.zs;try{localStorage.setItem('pbZsub',ZSUB)}catch(x){}render()});
 let curDay=D.days[D.days.length-1];
 const TABS=['전체통합','W컨셉','29CM','롯데온','자사몰','지그재그','무신사','퀸잇','SSF','네이버'];
 const tabsEl=document.getElementById('tabs');
@@ -329,14 +356,14 @@ function cancelCard(isC,src){
     }
     rows+='<tr><td class="n">'+dlab(d)+'</td><td>'+v[0]+'건</td><td>-'+won(v[1])+'</td><td class="cs" style="text-align:left">'+extra+'</td></tr>';
   });
-  return '<div class="card"><h3>취소·환불 (일별)</h3><div class="cs">'+(isC?'전채널':cur)+' · 기간 합계 -'+won(src.cancelAmt)+' ('+src.cancelCnt+'건) · 실결제에서 제외된 분</div>'+
+  return '<div class="card"><h3>취소·환불 (일별)</h3><div class="cs">'+(isC?'전채널':zlab())+' · 기간 합계 -'+won(src.cancelAmt)+' ('+src.cancelCnt+'건) · 실결제에서 제외된 분</div>'+
     '<table><tr><th class="n">날짜</th><th>건수</th><th>취소·환불액</th><th style="text-align:left">플랫폼</th></tr>'+rows+'</table></div>';
 }
 
 function capCard(src,isC){   // 캡슐 발매 판매현황 (12/11) — 2차 신상 표와 같은 모양, CAPSET 비어 있으면 안 보임
   if(!CAPSET.size)return '';var items=src.top.filter(function(t){return isNew(t.name)});
   var sumA=0,sumQ=0; items.forEach(function(t){sumA+=t.amt;sumQ+=t.qty;});
-  var b='<div class="card"><h3>캡슐 발매 판매현황 <span class="new">NEW</span></h3><div class="cs">'+(isC?'전채널 합산':cur)+' · '+(curMonth.slice(5)*1)+'월 누적 · 캡슐 상품만</div>';
+  var b='<div class="card"><h3>캡슐 발매 판매현황 <span class="new">NEW</span></h3><div class="cs">'+(isC?'전채널 합산':zlab())+' · '+(curMonth.slice(5)*1)+'월 누적 · 캡슐 상품만</div>';
   if(!items.length){return b+'<div class="cs" style="padding:12px 2px">이 달 캡슐 상품 판매 내역 없음</div></div>';}
   b+='<div style="font-size:15px;font-weight:700;color:var(--text);margin:2px 0 10px">총 '+sumQ+'장 · '+won(sumA)+'</div>';
   b+='<table><tr><th class="n">순위 · 상품</th><th>수량</th><th>실결제</th><th>비중</th></tr>';
@@ -347,7 +374,7 @@ function capCard(src,isC){   // 캡슐 발매 판매현황 (12/11) — 2차 신�
 function newCard(src,isC){
   var EXTRA={'스노우블룸 집업':1,'마이 시어링 무스탕':1},aEx=curMonth>='2026-10';var items=src.top.filter(function(t){var nm=t.name.replace(/_\(\dcolor\)/,'');return is2nd(nm)||(aEx&&EXTRA[nm]);});
   var sumA=0,sumQ=0; items.forEach(function(t){sumA+=t.amt;sumQ+=t.qty;});
-  var b='<div class="card"><h3>26FW 2차 신상 판매현황</h3><div class="cs">'+(isC?'전채널 합산':cur)+' · '+(curMonth.slice(5)*1)+'월 오픈 후 누적 · 2차 신상만</div>';
+  var b='<div class="card"><h3>26FW 2차 신상 판매현황</h3><div class="cs">'+(isC?'전채널 합산':zlab())+' · '+(curMonth.slice(5)*1)+'월 오픈 후 누적 · 2차 신상만</div>';
   if(!items.length){return b+'<div class="cs" style="padding:12px 2px">이 달 2차 신상 판매 내역 없음</div></div>';}
   b+='<div style="font-size:15px;font-weight:700;color:var(--text);margin:2px 0 10px">총 '+sumQ+'장 · '+won(sumA)+'</div>';
   b+='<table><tr><th class="n">순위 · 상품</th><th>수량</th><th>실결제</th><th>비중</th></tr>';
@@ -356,14 +383,14 @@ function newCard(src,isC){
   return b+'</table></div>';
 }
 
-function v4Series(isC){var ks=Object.keys(DM).sort(),out=[];ks.forEach(function(m){var X=DM[m],S=isC?X.combined:X.byPlat[cur];X.days.forEach(function(d){var t=S&&S.dayTotals&&S.dayTotals[d];out.push({d:d,amt:t?t.amt:0,qty:t?t.qty:0,ord:t?t.orders:0})})});return out}
+function v4Series(isC){var ks=Object.keys(DM).sort(),out=[];ks.forEach(function(m){var X=DM[m],S=isC?X.combined:zsub(X);X.days.forEach(function(d){var t=S&&S.dayTotals&&S.dayTotals[d];out.push({d:d,amt:t?t.amt:0,qty:t?t.qty:0,ord:t?t.orders:0})})});return out}
 function v4Spark(vals,w,h,fill){var mx=Math.max.apply(null,vals.concat([1])),n=vals.length;if(n<2)return '';var pts=vals.map(function(v,i){return [(i/(n-1))*w,h-2-v/(mx||1)*(h-6)]});var d=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
  var a=fill?'<path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="url(#v4g)" />':'';var last=pts[n-1];
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v4g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#111" stop-opacity=".10"/><stop offset="1" stop-color="#111" stop-opacity="0"/></linearGradient></defs>'+a+'<path d="'+d+'" fill="none" stroke="'+(fill?'#111':'#9A9A97')+'" stroke-width="'+(fill?1.4:1.2)+'" vector-effect="non-scaling-stroke"/>'+(fill?'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3" fill="#111"/>':'')+'</svg>'}
 function v4Delta(a,b,cls){if(!b)return '<span class="'+cls+' eq">—</span>';var p=(a-b)/b*100,c=Math.abs(p)<0.5?'eq':(p>0?'up':'dn');return '<span class="'+cls+' '+c+'">'+(c==='up'?'▲ ':c==='dn'?'▼ ':'')+Math.abs(p).toFixed(1)+'%</span>'}
 function v4Won(v){return '<small>₩</small>'+Math.round(v).toLocaleString()}
 function v4Kpis(src,isC,nd){
- var ks=Object.keys(DM).sort(),pi=ks.indexOf(curMonth)-1,P=pi>=0?DM[ks[pi]]:null,PS=P?(isC?P.combined:P.byPlat[cur]):null,pa=0,pq=0,po=0,pd=P?P.days.slice(0,nd):[];
+ var ks=Object.keys(DM).sort(),pi=ks.indexOf(curMonth)-1,P=pi>=0?DM[ks[pi]]:null,PS=P?(isC?P.combined:zsub(P)):null,pa=0,pq=0,po=0,pd=P?P.days.slice(0,nd):[];
  if(PS&&PS.dayTotals)pd.forEach(function(d){var t=PS.dayTotals[d];if(t){pa+=t.amt;pq+=t.qty;po+=t.orders}});
  function lab(d){return (+d.slice(5,7))+'.'+(+d.slice(8))}
  var vs=pd.length?('전월 '+lab(pd[0])+(pd.length>1?'–'+lab(pd[pd.length-1]):'')+' 대비'):'';
@@ -382,13 +409,13 @@ function render(){
   if(cur!=='전체통합'&&!D.byPlat[cur])cur='전체통합';
   document.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('on',TABS[i]==cur);b.style.opacity=(TABS[i]=='전체통합'||D.byPlat[TABS[i]])?'':'0.35';});
   const isC=cur=='전체통합';
-  const src=isC?D.combined:D.byPlat[cur];
+  const src=isC?D.combined:zsub(D);
   // KPIs
   const nd=D.days.length;
-  document.getElementById('kpis').innerHTML=v4Kpis(src,isC,nd);
+  document.getElementById('kpis').innerHTML=zbar()+v4Kpis(src,isC,nd);
   let h='';
   // daily trend
-  h+=`<div class="card"><h3>일별 매출 추이</h3><div class="cs">${isC?'채널별 누적 (막대) · 일 합계':cur+' 일별 실결제금액'}</div>`+dailyChart(isC,src)+`</div>`;
+  h+=`<div class="card"><h3>일별 매출 추이</h3><div class="cs">${isC?'채널별 누적 (막대) · 일 합계':zlab()+' 일별 실결제금액'}</div>`+dailyChart(isC,src)+`</div>`;
   if(src.cancelAmt!=null && src.cancelCnt>0){ h+=cancelCard(isC,src); }
   if(isC){
     h+=`<div class="card"><h3>채널 비중</h3><div class="cs">기간 실결제금액 점유율</div>`+shareChart()+`</div>`;
@@ -397,11 +424,11 @@ function render(){
   // top products
   const top=src.top;
   h+=`<div class="grid">`;
-  h+=`<div class="card"><h3>TOP 상품</h3><div class="cs">${isC?'전채널 합산':cur} · 실결제금액</div>`+topBars(top, isC?'#CFCFCC':PCH[cur])+`</div>`;
+  h+=`<div class="card"><h3>TOP 상품</h3><div class="cs">${isC?'전채널 합산':zlab()} · 실결제금액</div>`+topBars(top, isC?'#CFCFCC':PCH[cur])+`</div>`;
   h+=`<div class="card"><h3>TOP 상품 표</h3><div class="cs">수량 · 실결제 · 비중</div>`+topTable(top,src.periodAmt)+`</div>`;
   h+=`</div>`;
   // daily top products
-  h+=`<div class="card"><h3>일별 TOP 상품</h3><div class="cs">${isC?'전채널 합산':cur} · 날짜 선택</div>`;
+  h+=`<div class="card"><h3>일별 TOP 상품</h3><div class="cs">${isC?'전채널 합산':zlab()} · 날짜 선택</div>`;
   h+=`<div class="daychips" id="daychips">`+D.days.map(d=>`<button class="daychip${d==curDay?' on':''}" data-day="${d}">${dlab(d)}</button>`).join('')+`</div>`;
   h+=`<div id="dayTopTable"></div></div>`;
   document.getElementById('views').innerHTML=h;
@@ -412,7 +439,7 @@ function render(){
 
 function renderDayTop(){
   const isC=cur=='전체통합';
-  const src=isC?D.combined:D.byPlat[cur];
+  const src=isC?D.combined:zsub(D);
   const list=(src.dayTop&&src.dayTop[curDay])?src.dayTop[curDay]:[];
   const dayAmt=list.reduce((s,t)=>s+t.amt,0);
   document.querySelectorAll('.daychip').forEach(b=>b.classList.toggle('on',b.dataset.day==curDay));
@@ -822,14 +849,14 @@ if(typeof render==='function'&&typeof v4Kpis==='function')render();
 (function(){
 function dsum(src,day){var T=(src&&src.dayTotals)||{},t=T[day];if(!t)return '';var ds=D.days,i=ds.indexOf(day),pv=i>0?T[ds[i-1]]:null,c=(src.dayCancel||{})[day];
  var dl=pv&&pv.amt?(t.amt-pv.amt)/pv.amt*100:null,o=t.orders||0,q=t.qty||0;
- var w7=(function(){var d=new Date(day+'T00:00:00');d.setDate(d.getDate()-7);var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var M=(typeof DM!=='undefined')?DM[k.slice(0,7)]:null;if(!M)return null;var S=(typeof cur==='undefined'||cur==='전체통합'||!M.byPlat)?M.combined:M.byPlat[cur];var x=S&&S.dayTotals&&S.dayTotals[k];return x&&x.amt?x.amt:null})();
+ var w7=(function(){var d=new Date(day+'T00:00:00');d.setDate(d.getDate()-7);var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var M=(typeof DM!=='undefined')?DM[k.slice(0,7)]:null;if(!M)return null;var S=(typeof cur==='undefined'||cur==='전체통합'||!M.byPlat)?M.combined:zsub(M);var x=S&&S.dayTotals&&S.dayTotals[k];return x&&x.amt?x.amt:null})();
  var dw=w7?(t.amt-w7)/w7*100:null;
  var em=function(v,l){return v===null?'':'<em class="'+(v>=0?'up':'dn')+'">'+l+' '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(0)+'%</em>'};
  var lab=(typeof dlab==='function'?dlab(day):day);
  return '<div class="dsum" aria-label="'+lab+' 합계"><div class="k"><span>'+lab+' 실결제</span><b>'+won(t.amt)+'</b><div class="cmp">'+em(dl,'전일')+em(dw,'지난주 같은 요일')+'</div></div>'
   +'<div><span>주문</span><b>'+o.toLocaleString()+'<small>건</small></b></div><div><span>판매 수량</span><b>'+q.toLocaleString()+'<small>장</small></b></div>'
   +'<div><span>객단가</span><b>'+won(Math.round(t.amt/Math.max(o,1)))+'</b></div>'+(c&&c[0]?'<div class="cx"><span>취소·환불</span><b>'+c[0]+'<small>건</small></b></div>':'')+'</div>'}
-if(typeof renderDayTop==='function'){var _r=renderDayTop;renderDayTop=function(){_r();var el=document.getElementById('dayTopTable');if(!el)return;var isC=cur=='전체통합',src=isC?D.combined:D.byPlat[cur];el.insertAdjacentHTML('afterbegin',dsum(src,curDay))};renderDayTop();}
+if(typeof renderDayTop==='function'){var _r=renderDayTop;renderDayTop=function(){_r();var el=document.getElementById('dayTopTable');if(!el)return;var isC=cur=='전체통합',src=isC?D.combined:zsub(D);el.insertAdjacentHTML('afterbegin',dsum(src,curDay))};renderDayTop();}
 else if(typeof dayTopTable==='function'&&typeof curSrc==='function'){var _t=dayTopTable;dayTopTable=function(){return dsum(curSrc(),curDay)+_t()};var el=document.getElementById('dayTopTable');if(el)el.innerHTML=dayTopTable();}
 })();
 </script>
@@ -1022,7 +1049,7 @@ v4Kpis=function(src,isC,nd){
  var ring='<div class="v7-ring" title="작년 '+m+'월 전체 실결제 '+won(F.a)+' 대비 · 흰 눈금 = 이번 달 경과일('+el+'/'+dim+'일)"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*a)+' '+C+'"/><line x1="'+tx+'" y1="'+ty+'" x2="'+tx2+'" y2="'+ty2+'" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/></svg><div class="t"><div>'+Math.round(r*100)+'%<small>작년 '+m+'월 대비</small></div></div><div class="c">작년 '+m+'월 한 달 매출의 '+Math.round(r*100)+'%<br>'+m+'월은 '+el+'/'+dim+'일 지남</div></div>';
  return h.replace('<div class="v4-main">','<div class="v4-main">'+ring)};
 // 하루 요약: 작년 같은 날 추가
-if(typeof renderDayTop==='function'){var _r2=renderDayTop;renderDayTop=function(){_r2();var c=document.querySelector('#dayTopTable .dsum .k .cmp');if(!c||typeof curDay==='undefined')return;var isC=cur=='전체통합',src=isC?D.combined:D.byPlat[cur],t=src&&src.dayTotals&&src.dayTotals[curDay],x=one(curDay,isC);if(!t)return;
+if(typeof renderDayTop==='function'){var _r2=renderDayTop;renderDayTop=function(){_r2();var c=document.querySelector('#dayTopTable .dsum .k .cmp');if(!c||typeof curDay==='undefined')return;var isC=cur=='전체통합',src=isC?D.combined:zsub(D),t=src&&src.dayTotals&&src.dayTotals[curDay],x=one(curDay,isC);if(!t)return;
  if(x&&x[0]){var v=(t.amt-x[0])/x[0]*100;c.insertAdjacentHTML('beforeend','<em class="'+(v>=0?'up':'dn')+'" title="작년 '+lab(lyd(curDay))+' '+won(x[0])+' · 반품 미차감">작년 같은 날 '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(0)+'%</em>')}}}
 if(typeof render==='function')render();
 })();
