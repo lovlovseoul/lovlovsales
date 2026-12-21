@@ -1102,7 +1102,7 @@ var IA=[
   {t:'경쟁사',items:[{id:'comp',name:'경쟁사 제품',icon:'comp',st:'mock'},{id:'compad',name:'경쟁사 광고',icon:'ads',st:'mock'},{id:'compct',name:'경쟁사 콘텐츠',icon:'content',st:'mock'}]}]},
  {id:'tools',name:'매뉴얼·도구',icon:'tools',groups:[
   {t:'매뉴얼',items:[{id:'guide',name:'그룹웨어 사용법',icon:'info',src:'guide.html'},{id:'manual',name:'업무 매뉴얼',icon:'manual',src:'manual.html'}]},
-  {t:'도구',items:[{id:'calc',name:'레세터 가격 계산기',icon:'calc',src:'https://statuesque-lily-46a102.netlify.app/'},{id:'weather',name:'서울 날씨',icon:'weather',src:'weather.html'}]}]}
+  {t:'도구',items:[{id:'calc',name:'레세터 가격 계산기',icon:'calc',src:'https://statuesque-lily-46a102.netlify.app/'},{id:'costlov',name:'로브로브 원가 계산기',icon:'calc',src:'tools/lovlov-cost-calc.html'},{id:'weather',name:'서울 날씨',icon:'weather',src:'weather.html'}]}]}
 ];
 var ITEM={},SPACE_OF={};IA.forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(it){ITEM[it.id]=it;SPACE_OF[it.id]=s.id})})});
 var FAV=[];try{FAV=JSON.parse(localStorage.getItem('pbFav')||'["sales","promo","calendar","approval"]')}catch(e){FAV=['sales','promo','calendar','approval']}
@@ -1124,7 +1124,7 @@ function navTo(key){key=navD(key);var st=history.state,p=NV.pop;NV.pop=false;
  if(NV.k[NV.i]!==key){NV.i++;NV.k.length=NV.i;NV.y.length=NV.i;NV.k.push(key)}history.replaceState({pb:NV.i},'','#'+key);navBtn()}
 function go(id,sub){if(id==='lovlov')id='sales';if(ITEM[id]&&ITEM[id].alias)id=ITEM[id].alias;var it=ITEM[id];if(!it){id='home';it=ITEM.home}
  cur.id=id;cur.space=SPACE_OF[id];rail();menu();$('#mTitle').textContent=it.name;
- if(it.src){page.classList.remove('on');if(!loaded[id]){var f=document.createElement('iframe');f.title=it.name;f.src=it.src+(it.src.indexOf('http')===0?'':'?v='+Date.now())+(sub?'#'+sub:'');frames.appendChild(f);loaded[id]=f}else if(sub||id==='guide'){try{loaded[id].contentWindow.go(sub||'')}catch(e){}}
+ if(it.src){page.classList.remove('on');if(!loaded[id]){var f=document.createElement('iframe');f.title=it.name;f.setAttribute('allow','clipboard-write');f.src=it.src+(it.src.indexOf('http')===0?'':'?v='+Date.now())+(sub?'#'+sub:'');frames.appendChild(f);loaded[id]=f}else if(sub||id==='guide'){try{loaded[id].contentWindow.go(sub||'')}catch(e){}}
   for(var k in loaded)loaded[k].classList.toggle('on',k===id)}
  else{for(var k2 in loaded)loaded[k2].classList.remove('on');page.classList.add('on');page.scrollTop=0;page.innerHTML='<div class="wrap">'+(R[id]?R[id]():R.soon(it))+'</div>';if(A[id])A[id]()}
  var key=id+(sub?'/'+sub:'');navTo(key);$('#app').classList.remove('open')}
