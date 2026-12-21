@@ -208,7 +208,7 @@ td.r,th.r{text-align:right}
 .heat{display:grid;grid-template-columns:110px repeat(31,minmax(0,1fr));gap:3px;align-items:center;font-size:10px;color:var(--ink3)}
 .heat .nm{font-size:12px;color:var(--ink);display:flex;align-items:center;gap:8px}
 .heat .cl{height:20px;border-radius:5px;background:var(--card-2)}
-.heat .cl.we{background:rgba(17,17,17,.06)}.heat .cl.f{background:#111}.heat .cl.h{background:linear-gradient(90deg,#111 50%,var(--card-2) 50%)}.heat .cl.t{outline:1.5px solid rgba(17,17,17,.45);outline-offset:-1.5px}
+.heat .cl.we{background:rgba(17,17,17,.06)}.heat .cl.f{background:#111}.heat .cl.h{background:linear-gradient(90deg,#111 50%,var(--card-2) 50%)}.heat .cl.h.pm{background:linear-gradient(90deg,var(--card-2) 50%,#111 50%)}.heat .cl.t{outline:1.5px solid rgba(17,17,17,.45);outline-offset:-1.5px}
 /* ⌘K */
 .cmdk{position:fixed;inset:0;background:rgba(17,17,17,.28);backdrop-filter:blur(6px);display:grid;place-items:start center;padding-top:12vh;z-index:100}
 .cmdk[hidden]{display:none}
@@ -3488,10 +3488,10 @@ function heat() {
     const d = i + 1, ds = pre + String(d).padStart(2, "0"), wd = (first + i) % 7, hit = ppl[e].find(l => l.date <= ds && l.end >= ds);
     const f = hit && hit.type === "연차" && wd && wd < 6, h = hit && hit.type !== "연차";
     if (f || h) cnt[d] = (cnt[d] || 0) + (f ? 1 : .5);
-    return '<div class="cl' + (wd === 0 || wd === 6 ? " we" : "") + (f ? " f" : "") + (h ? " h" : "") + (d === today ? " t" : "") + '"' + (hit && hit.status === "대기" ? ' style="opacity:.45"' : "") + ' title="' + E(nameByEmail(e)) + " " + (m + 1) + "/" + d + (hit ? " " + E(hit.type) + " · " + E(hit.status) : "") + '"></div>';
+    return '<div class="cl' + (wd === 0 || wd === 6 ? " we" : "") + (f ? " f" : "") + (h ? " h" + (hit.type === "오후 반차" ? " pm" : "") : "") + (d === today ? " t" : "") + '"' + (hit && hit.status === "대기" ? ' style="opacity:.45"' : "") + ' title="' + E(nameByEmail(e)) + " " + (m + 1) + "/" + d + (hit ? " " + E(hit.type) + " · " + E(hit.status) : "") + '"></div>';
   }).join("")).join("");
   const crowd = Object.keys(cnt).filter(d => cnt[d] >= 3);
-  return '<div class="c s12"><div class="ch"><h2>' + (m + 1) + '월 팀 휴가</h2><div style="display:flex;gap:6px;margin-left:12px"><button class="chip" data-lm51="-1">‹ 이전 달</button><button class="chip" data-lm51="1">다음 달 ›</button></div><span class="sm muted" style="margin-left:auto">진한 칸 = 승인 · 흐린 칸 = 승인 대기 · 반차는 반칸' + (crowd.length ? ' · <b class="dn">같은 날 3명 이상: ' + crowd.map(d => (m + 1) + "/" + d).join(", ") + "</b>" : "") + "</span></div>"
+  return '<div class="c s12"><div class="ch"><h2>' + (m + 1) + '월 팀 휴가</h2><div style="display:flex;gap:6px;margin-left:12px"><button class="chip" data-lm51="-1">‹ 이전 달</button><button class="chip" data-lm51="1">다음 달 ›</button></div><span class="sm muted" style="margin-left:auto">진한 칸 = 승인 · 흐린 칸 = 승인 대기 · 반차는 반칸 (오전 반차 = 왼쪽 · 오후 반차 = 오른쪽)' + (crowd.length ? ' · <b class="dn">같은 날 3명 이상: ' + crowd.map(d => (m + 1) + "/" + d).join(", ") + "</b>" : "") + "</span></div>"
     + (keys.length ? '<div class="tblw"><div class="heat"><div></div>' + Array.from({ length: dim }, (_, i) => { const wd = (first + i) % 7; return '<div style="text-align:center;' + (wd === 0 || wd === 6 ? "opacity:.5" : "") + '">' + (i + 1) + "</div>"; }).join("") + rows + "</div></div>" : '<div class="empty50">' + (m + 1) + "월엔 아직 휴가 신청이 없어요.</div>") + "</div>";
 }
 
@@ -3644,7 +3644,8 @@ window.PBFS = { refreshLeave, db, au: { auth, signInWithCredential, OAuthProvide
 if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 15000); }
 </script>
 
-<script src="promo_fs.js?v=1218d" defer></script>
+<script src="t24.js?v=1221a"></script>
+<script src="promo_fs.js?v=1221a" defer></script>
 <script src="slots_fs.js?v=1216b" defer></script>
 <script src="clr_fs.js?v=1218d" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
@@ -3654,7 +3655,7 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="reqs_fs.js?v=1219a" defer></script>
 <script src="leave_fs.js?v=1218b" defer></script>
 <script src="seat_fs.js?v=1218c" defer></script>
-<script src="lang.js?v=1221a" defer></script>
+<script src="lang.js?v=1221b" defer></script>
 <script src="move_addr.js?v=1217b" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">

@@ -45,7 +45,7 @@ function make(lang, J) {          // J: {f:{한국어:[en,zh]}, t:{낱말:[en,zh
 }
 if (typeof module !== 'undefined' && module.exports) { module.exports = { make }; return; }
 
-const V = '1221a', LG = [['ko', '한국어'], ['en', 'English'], ['zh', '中文']], SKIP = 'script,style,textarea,noscript,[contenteditable="true"],[data-nolang]', AT = ['placeholder', 'title', 'aria-label'];
+const V = '1221b', LG = [['ko', '한국어'], ['en', 'English'], ['zh', '中文']], SKIP = 'script,style,textarea,noscript,[contenteditable="true"],[data-nolang]', AT = ['placeholder', 'title', 'aria-label'];
 // 랭킹·레퍼런스 카드의 다른 브랜드 상품명은 원문 그대로 둠
 const CARD = '.nm,.br,.onm,.obr,.ownm,.pn', RAW = /ranking\.html|ref_summer\.html/;
 let lang = 'ko', EN = null, J = null, TRN = null, mtOn = false, users = 0; const M = new WeakMap(), DOCS = new Map(), CH = new Map(), MT = new Map(), Q = []; let busy = false;
