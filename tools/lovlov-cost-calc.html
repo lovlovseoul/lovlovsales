@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로브로브 원가 계산기</title>
+<meta name="claude:search" content="의류 한 장(1PCS)의 생산 원가를 계산하는 원가 시트 계산기. 상품번호와 상품명, 담당자, 원단 요척과 단가, 부자재, 포장부자재, 담당공장과 임가공비를 입력하면 총 원가가 바로 계산되고, 추천 원가율 버튼으로 판매가를 채울 수 있다. 엑셀 원가표를 대신하는 계산기 모양의 페이지로, 결과를 엑셀이나 메신저용으로 복사하고 상품별로 저장한 뒤 검색해 불러오고 고쳐서 다시 저장할 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 레세터 가격 계산기와 같은 계산기 모양: 밝은 회색 몸체, 차콜 화면, 확인 버튼만 빨강 */
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe0e4,#141517);--body:light-dark(#ececef,#1f2023);
+--key:light-dark(#fbfbfc,#2c2d31);--key2:light-dark(#ececef,#25262a);--edge:light-dark(#c3c4ca,#0d0e10);
+--ink:light-dark(#18191b,#efeff1);--sub:light-dark(#6c6e74,#a0a2a8);--line:light-dark(#d6d7dc,#34363b);
+--scr:light-dark(#1d1f23,#0b0c0e);--scrink:#f2f3f5;--scrsub:#9aa0a8;--red:#e0322f;--rededge:#a11d1b;--good:#7ee0a8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 그룹웨어 안: 그룹웨어 다크 모드 버튼(pbDark)을 따라감 */
+:root.dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>(function(){var a=function(){try{var v=localStorage.getItem('pbDark');if(v===null)return;var on=v==='1';document.documentElement.dataset.theme=on?'dark':'light';document.documentElement.classList.toggle('dark',on)}catch(e){}};a();addEventListener('storage',function(e){if(e.key==='pbDark')a()})})();</script>
+</head>
+<body>
+<style>
+.calc{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+.shell{background:var(--body);border-radius:28px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 12px}
+.top h1{font-size:18px;margin:0;font-weight:700}.top span{font-size:13px;color:var(--sub)}
+.screen{background:var(--scr);color:var(--scrink);border-radius:20px;padding:18px 18px 14px;box-shadow:inset 0 3px 10px rgba(0,0,0,.5)}
+.screen .k{font-size:14px;color:var(--scrsub);display:flex;justify-content:space-between;gap:8px}
+.screen .k b{color:var(--scrink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big{font-size:clamp(44px,13vw,66px);font-weight:700;line-height:1.05;margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.say{font-size:15px;color:var(--scrsub);min-height:22px}.say b{color:#fff;font-weight:600}
+.bars{display:grid;gap:8px;margin-top:14px;border-top:1px solid #33363c;padding-top:12px}
+.bar{display:grid;grid-template-columns:6.2em minmax(0,1fr) 5.8em;gap:8px;align-items:center;font-size:13px;color:var(--scrsub)}
+.bar .t{height:10px;background:#2e3137;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);border-radius:5px;transition:width .35s}
+.bar .v{text-align:right;color:var(--scrink);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<main class="calc">
+<div class="shell">
+  <div class="top"><h1>로브로브 원가 계산기</h1><span>LOVLOV · 1PCS 기준</span></div>
+
+  <section class="screen" aria-live="polite">
+    <div class="k">총 원가 <b id="oName"></b></div>
+    <div class="big" id="oBig">0원</div>
+    <div class="say" id="oSay"></div>
+    <div class="bars" id="oBars"></div>
+  </section>
+
+<style>
+h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 6px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.card{background:linear-gradient(180deg,var(--key),var(--key2));border-radius:18px;padding:6px 14px;box-shadow:0 6px 0 var(--edge),0 10px 16px rgba(0,0,0,.1)}
+.field{display:block;padding:8px 0}
+.field span{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
+.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--body);padding:8px 10px;font-size:16px;font-variant-numeric:tabular-nums}
+.in.num{text-align:right}
+.head,.row{display:grid;gap:6px;align-items:center}
+.f .head,.f .row{grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) 4.4em minmax(0,1fr) minmax(0,1fr) 34px}
+.s .head,.s .row{grid-template-columns:minmax(0,1.8fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) 34px}
+.p .head,.p .row{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 34px}
+.head{font-size:12px;color:var(--sub);padding:8px 0 2px}.head span:not(:first-child){text-align:right}
+.row{padding:6px 0;border-top:1px solid var(--line)}.head+.row{border-top:0}
+.row .sum{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .sum.zero{color:var(--sub);font-weight:500}
+select.in{padding:8px 4px;text-align:center}
+.del{appearance:none;border:0;background:none;width:34px;height:44px;border-radius:10px;cursor:pointer;color:var(--sub);font-size:20px}
+.del:hover{background:var(--body);color:var(--red)}
+.add{appearance:none;border:1px dashed var(--line);background:none;width:100%;min-height:44px;border-radius:12px;margin:6px 0 8px;cursor:pointer;color:var(--sub);font-weight:600}
+.add:hover{color:var(--ink);border-color:var(--sub)}
+.one{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.one label{font-weight:600}.one .in{max-width:12em}
+@media(max-width:520px){
+  .f .head,.s .head{display:none}
+  .f .row{grid-template-columns:minmax(0,1fr) 4.2em minmax(0,1fr) 34px;grid-template-areas:"n n s d" "q u p p"}
+  .s .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;grid-template-areas:"n s d" "q p p"}
+  .row .n{grid-area:n}.row .q{grid-area:q}.row .u{grid-area:u}.row .pr{grid-area:p}.row .sum{grid-area:s}.row .del{grid-area:d}
+  .f .row .q::placeholder,.s .row .q::placeholder,.row .pr::placeholder{color:var(--sub)}
+}
+</style>
+  <h2>상품 정보</h2>
+  <div class="card">
+    <label class="field"><span>상품번호 (품번)</span><input class="in" id="code" placeholder="예: LD1TP10382" autocomplete="off"></label>
+    <label class="field"><span>상품명</span><input class="in" id="name" placeholder="예: So Basic T-Shirt" autocomplete="off"></label>
+    <label class="field"><span>담당자</span><input class="in" id="owner" placeholder="예: 이름" autocomplete="off"></label>
+  </div>
+
+  <h2>원단 <b id="tF">0원</b></h2>
+  <div class="card f"><div class="head"><span>원단</span><span>요척</span><span>단위</span><span>단가</span><span>합계</span><span></span></div><div id="gF"></div><button type="button" class="add" data-add="F">+ 원단 추가</button></div>
+
+  <h2>부자재 <b id="tS">0원</b></h2>
+  <div class="card s"><div class="head"><span>부자재</span><span>수량</span><span>단가</span><span>합계</span><span></span></div><div id="gS"></div><button type="button" class="add" data-add="S">+ 부자재 추가</button></div>
+
+  <h2>포장부자재 <b id="tP">0원</b></h2>
+  <div class="card p"><div class="head"><span>항목</span><span>금액</span><span></span></div><div id="gP"></div><button type="button" class="add" data-add="P">+ 포장부자재 추가</button></div>
+
+  <h2>공장 임가공</h2>
+  <div class="card"><div class="one"><label for="factory">담당공장</label><input class="in" id="factory" placeholder="예: OO섬유" autocomplete="off"></div><div class="one" style="border-top:1px solid var(--line)"><label for="labor">임가공비</label><input class="in num" id="labor" inputmode="numeric" placeholder="0"></div></div>
+
+  <h2>참고 <small style="font-weight:400;font-size:13px">비워 둬도 돼요</small></h2>
+<style>
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 0 10px}
+.rate{appearance:none;border:0;min-height:48px;border-radius:14px;cursor:pointer;font-weight:700;font-size:16px;background:var(--body);box-shadow:0 4px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.rate[aria-pressed=true]{background:#18191b;color:#fff;box-shadow:0 1px 0 #000;transform:translateY(3px)}
+.rate:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.hint{font-size:13px;color:var(--sub);margin:0 0 8px}
+</style>
+  <div class="card">
+    <div class="one" style="padding-bottom:4px"><label>추천 원가율</label><small style="color:var(--sub);font-size:13px">누르면 판매가를 채워요</small></div>
+    <div class="rates" id="rates"><button type="button" class="rate" data-r="20">20%</button><button type="button" class="rate" data-r="25">25%</button><button type="button" class="rate" data-r="30">30%</button></div>
+    <p class="hint" id="rHint">원가율에 맞는 판매가를 100원 단위로 올려 계산해요</p>
+    <div class="one" style="border-top:1px solid var(--line)"><label for="price">판매가</label><input class="in num" id="price" inputmode="numeric" placeholder="예: 39,000"></div>
+  </div>
+
+<style>
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:24px}
+.btn{appearance:none;border:0;font-size:16px;font-weight:700;min-height:56px;border-radius:18px;cursor:pointer;transition:transform .08s,box-shadow .08s;padding:6px 10px;line-height:1.25}
+.btn small{display:block;font-size:12px;font-weight:500;opacity:.75}
+.btn.gray{background:linear-gradient(180deg,var(--key),var(--key2));color:var(--ink);box-shadow:0 6px 0 var(--edge),0 10px 16px rgba(0,0,0,.12)}
+.btn.red{background:linear-gradient(180deg,#f0453f,var(--red));color:#fff;box-shadow:0 6px 0 var(--rededge),0 10px 18px rgba(224,50,47,.35)}
+.btn:active{transform:translateY(5px)}.btn.gray:active{box-shadow:0 1px 0 var(--edge)}.btn.red:active{box-shadow:0 1px 0 var(--rededge)}
+.toast{text-align:center;font-size:14px;color:var(--sub);min-height:22px;margin-top:12px}
+.out{width:100%;min-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--body);padding:10px;font-size:13px}
+.saved{margin-top:8px}
+.saved li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.saved ul{list-style:none;margin:0;padding:0}.saved li:first-child{border-top:0}
+.saved .ld{appearance:none;border:0;background:none;flex:1;text-align:left;min-height:44px;cursor:pointer;padding:0 4px;border-radius:10px}
+.saved .ld:hover{background:var(--body)}
+.saved .ld b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved .ld small{color:var(--sub);font-size:13px}
+.note{font-size:13px;color:var(--sub);margin:10px 6px 0}
+.editing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding:10px 14px;border-radius:14px;background:var(--scr);color:var(--scrsub);font-size:14px}
+.editing b{display:block;color:var(--scrink);font-weight:600;overflow-wrap:anywhere}
+.editing button{appearance:none;border:1px solid #4a4d54;background:none;color:var(--scrink);min-height:40px;padding:0 12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600}
+.saved li.on .ld b::after{content:" · 수정 중";color:var(--red);font-weight:600}
+</style>
+  <div class="editing" id="editing" hidden><span>저장된 원가표 수정 중<b id="eName"></b></span><button type="button" id="bAsNew">새 원가표로 따로 저장</button></div>
+  <div class="btns">
+    <button type="button" class="btn gray" id="bNew">새 원가표<small>비우고 시작</small></button>
+    <button type="button" class="btn gray" id="bSave">저장<small id="bSaveS">이 브라우저에</small></button>
+    <button type="button" class="btn red" id="bXls">엑셀용 복사<small>시트에 붙여넣기</small></button>
+    <button type="button" class="btn red" id="bTxt">요약 복사<small>카톡·메신저용</small></button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <textarea class="out" id="out" readonly hidden aria-label="복사할 내용"></textarea>
+
+  <h2>저장한 원가표 <small id="cnt" style="font-weight:400;font-size:13px"></small></h2>
+  <div class="card saved"><input class="in" id="q" type="search" placeholder="상품번호, 상품명, 담당자로 찾기" aria-label="저장한 원가표 검색" autocomplete="off" style="margin:8px 0 4px"><ul id="list"></ul></div>
+  <p class="note">원단 합계는 요척 × 단가, 부자재 합계는 수량 × 단가예요. 저장한 원가표는 지금 쓰는 브라우저에만 남아요. 다른 사람과 나누려면 복사 버튼을 쓰세요.</p>
+</div>
+</main>
+
+<script>
+{
+const KEY='lovlov-cost-calc-v1',LIST='lovlov-cost-calc-saved-v1';
+const UNITS=['YD','M','KG','EA'];
+// 포장부자재 단가는 파일에 안 넣음(저장소가 공개라 원가 숫자 X). 새 원가표는 마지막에 저장한 원가표의 포장부자재 값을 그대로 가져와요
+const PACK=['가격택·품질보증택','재생폴리백','행잉 폴리(PE)','옷걸이','종이가격택','케어라벨+스티커','택고리','로브로브 메인라벨'];
+const lastPack=()=>{try{const L=JSON.parse(localStorage.getItem('lovlov-cost-calc-saved-v1')||'[]');const p=L[0]&&L[0].d&&L[0].d.P;if(Array.isArray(p)&&p.length)return p.map(r=>[String(r[0]??''),String(r[1]??'')])}catch(e){}return null};
+const blank=()=>({code:'',name:'',owner:'',F:[['겉감','','YD',''],['안감','','YD',''],['립감','','YD',''],['배색감/파이핑','','YD','']],S:[['','',''],['','','']],P:lastPack()||PACK.map(n=>[n,'']),factory:'',labor:'',price:'',rate:''});
+// 예전 버전(상품명 한 칸)에 저장된 값은 품번과 상품명으로 나눠요
+const fix=d=>{if(d&&d.code===undefined){const m=String(d.name||'').match(/^([A-Za-z0-9-]+)\s+(.*)$/);if(m&&/\d/.test(m[1])){d.code=m[1];d.name=m[2]}else d.code=''}
+  if(d){d.factory??='';d.rate??='';d.price??='';d.owner??=''}return d};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const title=d=>[d.code,d.name].filter(Boolean).join(' ');
+
+let S;
+try{S=fix(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+if(!S||!S.F)S=blank();
+
+const $=i=>document.getElementById(i);
+const num=s=>{const v=parseFloat(String(s??'').replace(/,/g,''));return isFinite(v)?v:0};
+const won=x=>Math.round(x).toLocaleString('ko-KR')+'원';
+const comma=s=>{s=String(s??'').replace(/[^\d.]/g,'');if(s==='')return '';const [a,b]=s.split('.');return Number(a||0).toLocaleString('ko-KR')+(b!==undefined?'.'+b:'')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const lineF=r=>Math.round(num(r[1])*num(r[3]));
+const lineS=r=>Math.round(num(r[1])*num(r[2]));
+const tot=()=>{const f=S.F.reduce((a,r)=>a+lineF(r),0),s=S.S.reduce((a,r)=>a+lineS(r),0),p=S.P.reduce((a,r)=>a+num(r[1]),0),l=num(S.labor);return {f,s,p,l,all:f+s+p+l}};
+const recPrice=(cost,r)=>cost>0?Math.ceil(cost/(num(r)/100)/100)*100:0;
+const sumCell=v=>`<span class="sum${v?'':' zero'}">${v?won(v):'—'}</span>`;
+
+function render(){
+  $('gF').innerHTML=S.F.map((r,i)=>`<div class="row">
+    <input class="in n" data-g="F" data-i="${i}" data-c="0" value="${esc(r[0])}" placeholder="원단 이름" aria-label="원단 이름">
+    <input class="in num q" data-g="F" data-i="${i}" data-c="1" value="${esc(r[1])}" inputmode="decimal" placeholder="요척" aria-label="요척">
+    <select class="in u" data-g="F" data-i="${i}" data-c="2" aria-label="단위">${UNITS.map(u=>`<option${u===r[2]?' selected':''}>${u}</option>`).join('')}</select>
+    <input class="in num pr" data-g="F" data-i="${i}" data-c="3" value="${esc(comma(r[3]))}" inputmode="numeric" placeholder="단가" aria-label="단가">
+    ${sumCell(lineF(r))}<button type="button" class="del" data-del="F" data-i="${i}" aria-label="이 원단 지우기">×</button></div>`).join('');
+  $('gS').innerHTML=S.S.map((r,i)=>`<div class="row">
+    <input class="in n" data-g="S" data-i="${i}" data-c="0" value="${esc(r[0])}" placeholder="예: 지퍼, 단추" aria-label="부자재 이름">
+    <input class="in num q" data-g="S" data-i="${i}" data-c="1" value="${esc(r[1])}" inputmode="decimal" placeholder="수량" aria-label="수량">
+    <input class="in num pr" data-g="S" data-i="${i}" data-c="2" value="${esc(comma(r[2]))}" inputmode="numeric" placeholder="단가" aria-label="단가">
+    ${sumCell(lineS(r))}<button type="button" class="del" data-del="S" data-i="${i}" aria-label="이 부자재 지우기">×</button></div>`).join('');
+  $('gP').innerHTML=S.P.map((r,i)=>`<div class="row">
+    <input class="in" data-g="P" data-i="${i}" data-c="0" value="${esc(r[0])}" placeholder="항목 이름" aria-label="포장부자재 이름">
+    <input class="in num" data-g="P" data-i="${i}" data-c="1" value="${esc(comma(r[1]))}" inputmode="numeric" placeholder="0" aria-label="${esc(r[0]||'포장부자재')} 금액">
+    <button type="button" class="del" data-del="P" data-i="${i}" aria-label="이 항목 지우기">×</button></div>`).join('');
+  $('code').value=S.code;$('name').value=S.name;$('owner').value=S.owner;$('factory').value=S.factory;$('labor').value=comma(S.labor);$('price').value=comma(S.price);
+  calc();
+}
+
+function calc(){
+  const t=tot();
+  for(const g of ['F','S']){const fn=g==='F'?lineF:lineS;document.querySelectorAll(`#g${g} .row`).forEach((el,i)=>{const v=fn(S[g][i]);const c=el.querySelector('.sum');c.textContent=v?won(v):'—';c.classList.toggle('zero',!v)})}
+  $('tF').textContent=won(t.f);$('tS').textContent=won(t.s);$('tP').textContent=won(t.p);
+  $('oBig').textContent=won(t.all);$('oName').textContent=title(S);
+  if(S.rate){const p=recPrice(t.all,S.rate);if(p!==num(S.price)){S.price=String(p);$('price').value=comma(p)}}
+  document.querySelectorAll('.rate').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.rate));
+  $('rHint').textContent=S.rate?`원가 ${won(t.all)} ÷ ${S.rate}% → 판매가 ${won(recPrice(t.all,S.rate))} (100원 단위 올림)`:'원가율에 맞는 판매가를 100원 단위로 올려 계산해요';
+  const pr=num(S.price);
+  $('oSay').innerHTML=pr?`판매가 <b>${esc(won(pr))}</b> 기준 원가율 <b>${(t.all/pr*100).toFixed(1)}%</b> · 원가의 <b>${(pr/(t.all||1)).toFixed(2)}배</b>`:'원단 · 부자재 · 포장 · 임가공을 더한 1장 원가';
+  const parts=[['원단',t.f],['부자재',t.s],['포장부자재',t.p],['공장 임가공',t.l]],mx=Math.max(1,...parts.map(p=>p[1]));
+  $('oBars').innerHTML=parts.map(([n,v])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${won(v)}</span></div>`).join('');
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+
+document.querySelector('.shell').addEventListener('input',e=>{
+  const el=e.target,g=el.dataset.g;
+  if(g){const c=+el.dataset.c,i=+el.dataset.i;let v=el.value;
+    if(el.inputMode==='numeric'){const pos=el.value.length-el.selectionStart;v=v.replace(/[^\d]/g,'');el.value=comma(v);try{el.setSelectionRange(el.value.length-pos,el.value.length-pos)}catch(_){}}
+    if(el.inputMode==='decimal'){v=v.replace(/[^\d.]/g,'');if(el.value!==v)el.value=v}
+    S[g][i][c]=v;return calc();}
+  if(['code','name','owner','factory'].includes(el.id)){S[el.id]=el.value;calc();return editBar()}
+  if(el.id==='labor'||el.id==='price'){const v=el.value.replace(/[^\d]/g,'');el.value=comma(v);S[el.id]=v;if(el.id==='price')S.rate='';calc()}
+});
+$('rates').addEventListener('click',e=>{const b=e.target.closest('.rate');if(!b)return;S.rate=S.rate===b.dataset.r?'':b.dataset.r;if(!S.rate){S.price='';$('price').value=''}calc()});
+document.querySelector('.shell').addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT'&&el.dataset.g){S[el.dataset.g][+el.dataset.i][+el.dataset.c]=el.value;calc()}});
+document.querySelector('.shell').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');
+  if(a){const g=a.dataset.add;S[g].push(g==='F'?['','','YD','']:g==='S'?['','','']:['','']);render();const rows=document.querySelectorAll(`#g${g} .row`);rows[rows.length-1]?.querySelector('input')?.focus();return}
+  const d=e.target.closest('[data-del]');
+  if(d){S[d.dataset.del].splice(+d.dataset.i,1);render();return}
+});
+
+const toast=t=>{$('toast').textContent=t};
+async function copy(text,msg){
+  $('out').hidden=true;
+  try{await navigator.clipboard.writeText(text);toast(msg)}
+  catch(e){$('out').hidden=false;$('out').value=text;$('out').focus();$('out').select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요')}
+}
+$('bXls').addEventListener('click',()=>{
+  const t=tot(),L=[['상품 원가 시트'],['상품번호',S.code],['상품명',S.name],['담당자',S.owner],['1PCS기준','요척','단위','단가','합계']];
+  S.F.forEach(r=>L.push(['원단 · '+r[0],r[1],r[1]?r[2]:'',r[3],lineF(r)||'']));
+  L.push(['원단 합계','','','',t.f]);
+  S.S.filter(r=>r[0]||num(r[1])||num(r[2])).forEach(r=>L.push(['부자재 · '+r[0],r[1],'EA',r[2],lineS(r)||'']));
+  L.push(['부자재 합계','','','',t.s]);
+  S.P.forEach(r=>L.push(['포장부자재 · '+r[0],'','','',r[1]]));
+  L.push(['포장부자재 합계','','','',t.p],['담당공장',S.factory],['공장 임가공','','','',num(S.labor)],['총합','','','',t.all]);
+  if(num(S.price))L.push(['판매가','','','',num(S.price)],['원가율',(t.all/num(S.price)*100).toFixed(1)+'%']);
+  copy(L.map(r=>r.join('\t')).join('\n'),'복사했어요. 엑셀 칸 하나를 누르고 붙여넣기 하면 돼요');
+});
+$('bTxt').addEventListener('click',()=>{
+  const t=tot(),pr=num(S.price);
+  const L=[`[로브로브 원가] ${title(S)||'상품명 없음'}`,...(S.owner?[`담당자 ${S.owner}`]:[]),`총 원가 ${won(t.all)} (1PCS)`,`· 원단 ${won(t.f)}`,`· 부자재 ${won(t.s)}`,`· 포장부자재 ${won(t.p)}`,`· 공장 임가공 ${won(num(S.labor))}${S.factory?` (${S.factory})`:''}`];
+  if(pr)L.push(`판매가 ${won(pr)} · 원가율 ${(t.all/pr*100).toFixed(1)}%`);
+  copy(L.join('\n'),'복사했어요. 카톡에 붙여넣기 하면 돼요');
+});
+$('bNew').addEventListener('click',()=>{S=blank();render();renderList();editBar();toast('새 원가표를 시작했어요');$('code').focus()});
+
+let saved=[];try{saved=JSON.parse(localStorage.getItem(LIST)||'[]');saved.forEach(s=>{fix(s.d);s.id??=newId();s.d.id=s.id})}catch(e){}
+const store=()=>{try{localStorage.setItem(LIST,JSON.stringify(saved));return true}catch(e){toast('이 브라우저에서는 저장이 안 돼요');return false}};
+const editing=()=>S.id?saved.findIndex(s=>s.id===S.id):-1;
+function editBar(){
+  const i=editing();$('editing').hidden=i<0;
+  if(i>=0){const was=title(saved[i].d),now=title(S);$('eName').textContent=was===now?was:`${was||'이름 없음'} → ${now||'이름 없음'}`}
+  $('bSave').firstChild.textContent=i>=0?'수정 저장':'저장';$('bSaveS').textContent=i>=0?'불러온 원가표에 덮어쓰기':'이 브라우저에';
+}
+const stamp=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const pack=id=>{S.id=id;return {id,d:JSON.parse(JSON.stringify(S)),total:won(tot().all),at:stamp()}};
+const LI='<li style="color:var(--sub);font-size:14px;padding:12px 4px">';
+function renderList(){
+  const q=$('q').value.trim().toLowerCase().replace(/\s+/g,'');
+  const hits=saved.map((s,i)=>[s,i]).filter(([s])=>!q||[s.d.code,s.d.name,s.d.owner,String(s.d.code||'')+String(s.d.name||'')].some(v=>String(v||'').toLowerCase().replace(/\s+/g,'').includes(q)));
+  $('cnt').textContent=saved.length?(q?`${hits.length} / ${saved.length}개`:saved.length+'개'):'';
+  $('list').innerHTML=!saved.length?LI+'아직 저장한 원가표가 없어요. 위의 저장 버튼을 눌러 보세요.</li>'
+    :!hits.length?LI+'찾는 원가표가 없어요. 상품번호나 상품명을 다시 확인해 주세요.</li>'
+    :hits.map(([s,i])=>`<li${s.id===S.id?' class="on"':''}><button type="button" class="ld" data-ld="${i}"><b>${esc(title(s.d)||'이름 없는 원가표')}</b><small>${esc(s.total)}${s.d.owner?' · '+esc(s.d.owner):''}${s.d.factory?' · '+esc(s.d.factory):''} · ${esc(s.at)}</small></button><button type="button" class="del" data-rm="${i}" aria-label="저장한 원가표 지우기">×</button></li>`).join('');
+}
+$('q').addEventListener('input',renderList);
+$('bSave').addEventListener('click',()=>{
+  let i=editing(),msg='수정한 내용을 저장했어요';
+  if(i<0){const k=s=>s.code?'c:'+s.code.trim():s.name?'n:'+s.name.trim():'';
+    i=k(S)?saved.findIndex(s=>k(s.d)===k(S)):-1;msg=i>=0?'같은 상품번호라 덮어썼어요':'저장했어요'}
+  if(i>=0)saved[i]=pack(saved[i].id);else saved.unshift(pack(newId()));
+  if(store())toast(msg);renderList();editBar();calc();
+});
+$('bAsNew').addEventListener('click',()=>{saved.unshift(pack(newId()));if(store())toast('새 원가표로 따로 저장했어요. 원래 원가표는 그대로예요');renderList();editBar();calc()});
+$('list').addEventListener('click',e=>{
+  const l=e.target.closest('[data-ld]');if(l){const s=saved[+l.dataset.ld];S=fix(JSON.parse(JSON.stringify(s.d)));S.id=s.id;render();renderList();editBar();toast('불러왔어요. 고친 뒤 수정 저장을 누르세요');scrollTo({top:0,behavior:'smooth'});return}
+  const r=e.target.closest('[data-rm]');if(r){saved.splice(+r.dataset.rm,1);store();renderList();editBar()}
+});
+
+const start=d=>{if(d&&d.F)S=fix(d);render();renderList();editBar()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
