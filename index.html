@@ -2313,10 +2313,12 @@ function noroAll(){return NORO.map(function(x){return [x[0],x[1]||'',x[2]||'',1]
 function noro(name,c){var k=nz(name);return noroAll().filter(function(x){return nz(x[0])===k&&(!x[1]||x[1]===c)})[0]||null}
 function noroSave(){lsSet('pbNoro',NOROL)}
 // 12/11 판매중단·리오더 안 함 = stop.json 한 파일 (현재고 검색·재고 알림과 같은 목록) → 하드코딩 NORO 대체
-(function(){fetch('stop.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;
+(function(){fetch('stop.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items||(window.PBSTOP&&PBSTOP.ready()))return;
  NORO.length=0;j.items.forEach(function(x){if(x.ro)return;var note=(x.k||'')+(x.t?' · '+x.t:''),since=(x.since?'국주 '+(+x.since.slice(5,7))+'/'+(+x.since.slice(8,10)):'');
   (x.c&&x.c.length?x.c:['']).forEach(function(c){NORO.push([x.n,c,note,since])})});
  try{if(typeof roRefresh==='function')roRefresh()}catch(e){}}).catch(function(){})})();
+// v83: MD팀이 그룹웨어에서 고친 목록(stop_fs.js → PBSTOP)이 오면 NORO 를 그걸로 다시 만듦
+window.addEventListener('pb-stop',function(){var P=window.PBSTOP;if(!P||!P.ready())return;NORO.length=0;P.items().forEach(function(x){if(x.ro)return;var note=(x.k||'')+(x.t?' · '+x.t:''),since=x.src==='doc'&&x.by?x.by:(x.since?'국주 '+(+x.since.slice(5,7))+'/'+(+x.since.slice(8,10)):'');(x.c&&x.c.length?x.c:['']).forEach(function(c){NORO.push([x.n,c,note,since])})});try{if(typeof roRefresh==='function')roRefresh()}catch(e){}});
 // ---------- 리드타임 (공장별, 일) — 이 브라우저에서 고칠 수 있음
 var LTD={'칸':45,'칸 어패럴':45,'희망사':21,'리도어':21,'유림':null,'사입':null,'중국 사입':null},LT=Object.assign({},LTD,lsGet('pbLT',{}));
 function factOf(st){var c={};(st.o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.f)c[x.f]=(c[x.f]||0)+1})});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0];return k||''}
@@ -3693,6 +3695,7 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="leave_fs.js?v=1222d" defer></script>
 <script src="seat_fs.js?v=1222a" defer></script>
 <script src="cal_fs.js?v=1222a" defer></script>
+<script src="stop_fs.js?v=1222a" defer></script>
 <script src="lang.js?v=1221b" defer></script>
 <script src="move_addr.js?v=1221a" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>

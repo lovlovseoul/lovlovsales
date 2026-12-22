@@ -249,7 +249,7 @@ html.dark #toast{background:#F2F2EF;color:#111}
  <div class="fr qt" id="qt"></div>
  <div class="chips fr" id="chips"></div>
  <div class="stats" id="stats"></div>
- <div class="card" id="tbl"><h2>상품별 재고 <small id="cnt"></small><span class="tact"><button class="tbtn" id="cpLink" title="지금 고른 필터·검색어 그대로 열리는 링크">링크 복사</button><button class="tbtn" id="dlCsv" title="지금 걸러진 상품을 옵션별로 엑셀에서 열리는 파일로">엑셀 받기</button></span></h2>
+ <div class="card" id="tbl"><h2>상품별 재고 <small id="cnt"></small><span class="tact"><button class="tbtn" id="stop83" title="판매중단 · 소진 후 종료 · 리오더 안 함 목록 보기·추가 (MD팀)">판매중단 관리</button><button class="tbtn" id="cpLink" title="지금 고른 필터·검색어 그대로 열리는 링크">링크 복사</button><button class="tbtn" id="dlCsv" title="지금 걸러진 상품을 옵션별로 엑셀에서 열리는 파일로">엑셀 받기</button></span></h2>
   <div class="sub">현재고 = 이지어드민 정상재고 · 미송 = 송장 중 재고로 못 보낸 수량 · 가용 = 현재고 − 송장(재고 시점 이후 판매 반영) · 입고 예정 = 입출고 시트 미입고 오더, 날짜는 <b>물류 입고(납기) 예정일</b>(공장 출고·입항일 아님, 괄호 안은 특이사항)</div>
   <div class="tw"><table><thead><tr><th class="l">상품 · 옵션</th><th>현재고</th><th>미송</th><th>가용</th><th class="l">입고 예정<br><small>물류 납기일 기준</small></th><th class="hide-m">소진 예상<br><small>가용 ÷ 평시 하루 판매</small></th><th class="hide-m">일평균 판매<br><small>최근 7일 / 28일</small></th><th class="l hide-m">예약발송 · 알림</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="more" id="more"></div></div>
@@ -318,7 +318,7 @@ function csvDl(){const R=rows();const H=['브랜드','상품','영문','시즌',
   const csv='﻿'+L.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
   const d=new Date(Date.now()+9*36e5),fn='stock_'+String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'.csv';
   const b=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),A=document.createElement('a');A.href=u;A.download=fn;document.body.appendChild(A);A.click();setTimeout(()=>{URL.revokeObjectURL(u);A.remove()},500);toast(L.length-1+'개 옵션 내려받기')}
-document.addEventListener('click',e=>{if(e.target.closest('#cpLink')){const u=shareURL();copyTxt(u).then(()=>toast('링크 복사됨 — 이 필터 그대로 열려요'),()=>toast(u));return}if(e.target.closest('#dlCsv'))csvDl()});
+document.addEventListener('click',e=>{if(e.target.closest('#stop83')){try{const PS=parent!==window&&parent.PBSTOP;if(PS){PS.open();return}}catch(er){}toast('그룹웨어(pillowbook.pages.dev) 안에서 열면 관리할 수 있어요');return}if(e.target.closest('#cpLink')){const u=shareURL();copyTxt(u).then(()=>toast('링크 복사됨 — 이 필터 그대로 열려요'),()=>toast(u));return}if(e.target.closest('#dlCsv'))csvDl()});
 // 12/17 여러 상품 한 번에 — 쉼표·줄바꿈으로 나눈 검색어마다 찾아서 합침. 한 검색어 안의 띄어쓰기는 '상품 + 컬러·사이즈' (예: 멜팅 BLACK)
 const HC=new Map();let TM=[];
 const SEP=/[,，、;；\n\t]+/;
@@ -435,6 +435,8 @@ $('#q').addEventListener('paste',e=>{const t=(e.clipboardData||{getData(){return
   try{S=await fetch('stock.json'+v).then(r=>r.json())}catch(e){$('#tb').innerHTML='<tr><td colspan="8" class="empty">stock.json 을 못 불러왔어요</td></tr>';return}
   try{PO=await fetch('preorder.json'+v).then(r=>r.json())}catch(e){}
   try{const sj=await fetch('stop.json'+v).then(r=>r.json());(sj.items||[]).forEach(x=>{STOPL[x.n]={k:x.k,c:x.c||null,t:x.t||''}})}catch(e){}
+  // v83: 그룹웨어 안에서 열렸으면 MD팀이 고친 목록(부모 창 PBSTOP)을 씀 — 바뀌면 바로 다시 그림
+  try{const PS=parent!==window&&parent.PBSTOP;if(PS){const ap=()=>{if(!PS.ready())return false;STOPL={};PS.items().forEach(x=>{STOPL[x.n]={k:x.k,c:x.c&&x.c.length?x.c:null,t:x.t||''}});return true};ap();PS.on(()=>{if(ap()&&S){chips();render()}})}}catch(e){}
   try{ZZ=await fetch('zzd.json'+v).then(r=>r.json());(ZZ.opt||[]).forEach(x=>{(ZZM[x.sn]=ZZM[x.sn]||[]).push(x)});
     Object.keys(ZZM).forEach(n=>{if(!S.P[n]&&zzTot(n)>0)S.P[n]={b:'로브로브',en:'',tag:'',o:[],zzOnly:1}})}catch(e){ZZ=null}
   const old=S.asof&&(Date.now()-new Date(S.asof.replace(' ','T')+':00+09:00'))>36e5*24;
