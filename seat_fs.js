@@ -91,7 +91,9 @@ function home() {
   let b = $('.seat59', c); if (!b) { Array.from(c.children).forEach(x => { if (!x.classList.contains('ch') && !x.classList.contains('hedt')) x.remove(); }); b = document.createElement('div'); b.className = 'seat59'; c.appendChild(b); } const n = homeHTML(); if (b._h !== n) { b.innerHTML = n; b._h = n; }
 }
 // 캘린더 · 홈 '이번 주' 에 실제 휴가 (예시 휴가는 지움)
-function putEv(el, iso) { $$('.ev59', el).forEach(x => x.remove()); if (!ST.staff || !iso) return; offs(iso).forEach(o => el.insertAdjacentHTML('beforeend', '<div class="ev ev59" data-c="leave" data-go="leave" style="border-left-color:var(--cat-leave);cursor:pointer' + (o.w ? ';opacity:.65' : '') + '" title="' + E(o.n + ' ' + ltx(o.l) + (o.w ? ' (승인 대기)' : '')) + '">' + E(o.n) + ' ' + E(o.l.type) + (o.w ? ' (대기)' : '') + '</div>')); }
+function putEv(el, iso) { $$('.ev59', el).forEach(x => x.remove()); if (!ST.staff || !iso) return; offs(iso).forEach(o => el.insertAdjacentHTML('beforeend', '<div class="ev ev59" data-c="leave" data-go="leave" style="border-left-color:var(--cat-leave);cursor:pointer' + (o.w ? ';opacity:.65' : '') + '" title="' + E(o.n + ' ' + ltx(o.l) + (o.w ? ' (승인 대기)' : '')) + '">' + E(o.n) + ' ' + E(o.l.type) + (o.w ? ' (대기)' : '') + '</div>'));
+  // v86: 근무 현황에 올린 외근·직출·직퇴·출장도 캘린더·홈 '이번 주'에 (범주 '외근·출장')
+  outs(iso).forEach(o => el.insertAdjacentHTML('beforeend', '<div class="ev ev59" data-c="out" data-go="where" style="border-left-color:#7A6A9E;cursor:pointer" title="' + E([o.n + ' ' + o.k + (o.p ? ' · ' + o.p : ''), o.e > o.d ? lab(o.d) + ' ~ ' + lab(o.e) : '', o.w, o.t].filter(Boolean).join(' · ')) + '">' + E(o.n + ' ' + o.k + (o.p ? ' · ' + o.p : '')) + '</div>')); }
 function evs() { const id = X.cur && X.cur.id; if (id === 'calendar') $$('#calG .cd[data-d]').forEach(c => putEv(c, c.dataset.d)); if (id === 'home') { const t = X.TODAY || today(); $$('#hWk .d').forEach((c, i) => putEv(c, add(t, i))); } }
 let last = -1;
 function sync() {
