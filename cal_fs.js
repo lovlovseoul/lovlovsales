@@ -7,7 +7,7 @@
 const X = window.PBX, F = window.PBFS, B = window.PBF; if (!X || !F || !B) return;
 const { E, $, $$ } = B, ST = F.ST, fs = F.fs;
 const Q = { docs: {}, err: '', on: false }; let un = null;
-const KIND = [['연차', 'leave'], ['오전 반차', 'leave'], ['오후 반차', 'leave'], ['미팅', 'meet'], ['촬영', 'shoot'], ['품평·런칭', 'launch'], ['외근·출장', 'out'], ['기타', 'etc']];
+const KIND = [['연차', 'leave'], ['오전 반차', 'leave'], ['오후 반차', 'leave'], ['경조사', 'leave'], ['미팅', 'meet'], ['촬영', 'shoot'], ['품평·런칭', 'launch'], ['외근·출장', 'out'], ['기타', 'etc']];
 const CATN = { leave: '휴가', meet: '미팅', shoot: '촬영', launch: '품평·런칭', out: '외근·출장', etc: '기타' };
 const COL = { leave: 'var(--cat-leave)', meet: 'var(--cat-meet)', shoot: 'var(--cat-shoot)', launch: 'var(--cat-launch)', out: '#7A6A9E', etc: '#8A8A8A' };
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -22,7 +22,9 @@ const label = c => c.cat === 'leave' ? (c.who || []).map(nm).join('·') + ' ' + 
 const list = () => Object.keys(Q.docs).map(id => ({ id, ...Q.docs[id] })).filter(c => DT(c.d)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.tm || '') < (b.tm || '') ? -1 : 1);
 const on = iso => list().filter(c => c.d <= iso && endOf(c) >= iso);
 const wd = (a, b) => { let n = 0; for (let d = a; d <= b; d = addD(d, 1)) { const w = new Date(d + 'T00:00:00').getDay(); if (w && w < 6) n++; } return n; };
-const daysOf = c => c.cat !== 'leave' ? 0 : (c.sub && c.sub !== '연차') ? 0.5 : wd(c.d, endOf(c));
+// v85: 경조사(연차에서 안 빠짐, 휴일 포함해서 셈) · led = 연차관리대장에 이미 반영된 휴가 (MD캘린더 시트에서 옮긴 것 — 연차 표에서 다시 빼지 않음)
+const HALF = s => s === '오전 반차' || s === '오후 반차';
+const daysOf = c => c.cat !== 'leave' ? 0 : HALF(c.sub) ? 0.5 : c.sub === '경조사' ? Math.round((new Date(endOf(c) + 'T00:00:00') - new Date(c.d + 'T00:00:00')) / 864e5) + 1 : wd(c.d, endOf(c));
 
 function listen() {
   if (un) { un(); un = null; } Q.docs = {}; Q.err = ''; Q.on = false;
@@ -45,7 +47,7 @@ function view(id) {
   const c = Q.docs[id] && { id, ...Q.docs[id] }; if (!c) return; if (canEd(c)) return form(id);
   const dr = F.drawer(); dr.dataset.n50 = ''; dr.dataset.ap68 = '';
   dr.innerHTML = '<button class="x" aria-label="닫기">✕</button><div class="hd"><span class="pill dk" style="background:' + (COL[c.cat] || '#111') + '">' + E(kindOf(c)) + '</span><h2 style="font-size:20px;font-weight:600;letter-spacing:-.02em;margin:10px 40px 6px 0">' + E(label(c)) + '</h2><div class="sm muted">' + per(c) + '</div></div>'
-    + '<div class="bd"><dl class="dl77">' + ((c.who || []).length ? '<dt>' + (c.cat === 'leave' ? '누가' : '참석') + '</dt><dd>' + c.who.map(e => E(nm(e))).join(', ') + '</dd>' : '') + (c.note ? '<dt>메모</dt><dd style="white-space:pre-wrap">' + E(c.note) + '</dd>' : '') + '<dt>올린 사람</dt><dd>' + E(c.by && c.by.name || '?') + (c.upd && c.by && c.upd.email !== c.by.email ? ' · 마지막 수정 ' + E(c.upd.name) : '') + '</dd></dl><div class="sm muted" style="margin-top:14px">고치거나 지우는 건 올린 사람·관리자만 돼요.</div></div>';
+    + '<div class="bd"><dl class="dl77">' + ((c.who || []).length ? '<dt>' + (c.cat === 'leave' ? '누가' : '참석') + '</dt><dd>' + c.who.map(e => E(nm(e))).join(', ') + '</dd>' : '') + (c.note ? '<dt>메모</dt><dd style="white-space:pre-wrap">' + E(c.note) + '</dd>' : '') + (c.led ? '<dt>연차</dt><dd>연차관리대장에 이미 반영된 휴가라 연차 표에서 다시 빼지 않아요</dd>' : c.cat === 'leave' && c.sub === '경조사' ? '<dt>연차</dt><dd>경조사는 연차에서 빠지지 않아요</dd>' : '') + '<dt>올린 사람</dt><dd>' + E(c.by && c.by.name || '?') + (c.upd && c.by && c.upd.email !== c.by.email ? ' · 마지막 수정 ' + E(c.upd.name) : '') + '</dd></dl><div class="sm muted" style="margin-top:14px">고치거나 지우는 건 올린 사람·관리자만 돼요.</div></div>';
   dr.querySelector('.x').onclick = () => dr.classList.remove('on'); requestAnimationFrame(() => dr.classList.add('on'));
 }
 const WD = '일월화수목금토', dl = s => (+s.slice(5, 7)) + '/' + (+s.slice(8, 10)) + '(' + WD[new Date(s + 'T00:00:00').getDay()] + ')';
@@ -68,10 +70,10 @@ function form(id, day) {
     + '<label for="n77">메모 <span class="muted" style="font-weight:400">(선택)</span></label><textarea id="n77" maxlength="1000" style="min-height:80px" placeholder="장소·준비할 것·연락처 등">' + E(o ? o.note || '' : '') + '</textarea>'
     + '<div class="err" id="er77" role="alert"></div><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn pri" id="sv77">' + (o ? '수정 저장' : '올리기') + '</button><button class="btn" id="cx77">취소</button>' + (o ? '<button class="btn" id="rm77" style="margin-left:auto;color:#B42318">이 일정 지우기</button>' : '') + '</div></div>';
   requestAnimationFrame(() => dr.classList.add('on'));
-  const close = () => dr.classList.remove('on'), isLv = () => ['연차', '오전 반차', '오후 반차'].includes(k);
+  const close = () => dr.classList.remove('on'), isLv = () => ['연차', '오전 반차', '오후 반차', '경조사'].includes(k);
   const draw = () => {
     $$('#ck77 .chip').forEach(b => b.classList.toggle('on', b.dataset.k77 === k));
-    const lv = isLv(), half = lv && k !== '연차';
+    const lv = isLv(), half = lv && HALF(k);
     $('#tl77').innerHTML = lv ? '사유 <span class="muted" style="font-weight:400">(선택)</span>' : '제목'; $('#t77').placeholder = lv ? '예: 개인 일정' : '예: 쇼만마 월간 미팅, SS 룩북 촬영';
     $('#ew77').style.display = half ? 'none' : ''; $('#tw77').style.display = lv ? 'none' : '';
     $('#wl77').textContent = lv ? '누가 쉬나요' : '참석 (선택)';
@@ -86,7 +88,7 @@ function form(id, day) {
   dr.querySelector('.x').onclick = close; $('#cx77').onclick = close;
   const rm = $('#rm77'); if (rm) rm.onclick = async () => { if (!rm.dataset.sure) { rm.dataset.sure = 1; rm.textContent = '한 번 더 누르면 지워져요'; return; } rm.disabled = true; try { await fs.deleteDoc(fs.doc(F.db, 'cal', id)); close(); } catch (x) { $('#er77').textContent = '지우기 실패: ' + msg(x); rm.disabled = false; } };
   $('#sv77').onclick = async () => {
-    const cat = (KIND.find(x => x[0] === k) || [0, 'etc'])[1], lv = cat === 'leave', d = $('#d77').value, e = lv && k !== '연차' ? d : $('#e77').value, t = $('#t77').value.trim(), tm = lv ? '' : $('#m77').value.trim(), note = $('#n77').value.trim();
+    const cat = (KIND.find(x => x[0] === k) || [0, 'etc'])[1], lv = cat === 'leave', d = $('#d77').value, e = lv && HALF(k) ? d : $('#e77').value, t = $('#t77').value.trim(), tm = lv ? '' : $('#m77').value.trim(), note = $('#n77').value.trim();
     if (!DT(d)) return void ($('#er77').textContent = '날짜를 골라 주세요.');
     if (!DT(e) || e < d) return void ($('#er77').textContent = '끝나는 날을 시작일 이후로 골라 주세요.');
     if (!lv && !t) return void ($('#er77').textContent = '제목을 적어 주세요.');
@@ -105,8 +107,8 @@ function leaveOf(email, Y) {
   const e = (email || '').toLowerCase(), LV = (F.LST.leaves || []).filter(l => (l.email || '').toLowerCase() === e && !l.cx && ['승인', '대기'].includes(l.status));
   const cov = d => LV.some(l => l.date <= d && (l.end || l.date) >= d);
   let n = 0; const L = [];
-  list().filter(c => c.cat === 'leave' && (c.who || [])[0] === e).forEach(c => {
-    if (c.sub && c.sub !== '연차') { if (c.d.slice(0, 4) === String(Y) && !cov(c.d)) { n += 0.5; L.push({ c, n: 0.5, d: [c.d] }); } return; }
+  list().filter(c => c.cat === 'leave' && !c.led && (!c.sub || c.sub === '연차' || HALF(c.sub)) && (c.who || [])[0] === e).forEach(c => {
+    if (HALF(c.sub)) { if (c.d.slice(0, 4) === String(Y) && !cov(c.d)) { n += 0.5; L.push({ c, n: 0.5, d: [c.d] }); } return; }
     const ds = []; for (let d = c.d; d <= endOf(c); d = addD(d, 1)) { const w = new Date(d + 'T00:00:00').getDay(); if (w && w < 6 && d.slice(0, 4) === String(Y) && !cov(d)) ds.push(d); }
     if (ds.length) { n += ds.length; L.push({ c, n: ds.length, d: ds }); }
   });
