@@ -504,6 +504,8 @@ u.exu,.cal .ev u{text-decoration:none;font-size:9.5px;font-weight:600;background
 .ptbl td{vertical-align:top}.ptbl td.r,.ptbl th.r{white-space:nowrap}.chd{display:inline-flex;gap:7px;align-items:center;white-space:nowrap}.chd i{width:8px;height:8px;border-radius:50%}
 /* 캘린더 */
 .cal .ev{cursor:default}.cal .ev.ex{border-left-style:dashed;opacity:.82}
+.ev.ib78{white-space:normal;display:block}.ev.ib78>b{display:block;font-weight:600}.ev.ib78>span{display:flex;gap:4px;justify-content:space-between;white-space:nowrap}.ev.ib78>span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}.ev.ib78>span em{font-style:normal;color:var(--ink2,#555);flex:none}.ev.ib78>span.m{color:var(--ink3,#888)}
+.ib-ps78{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.ib-ps78 span{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:4px 9px;border-radius:999px;background:var(--card-2,#f3f2ee)}.ib-ps78 i{font-style:normal}.ib-ps78 b{font-weight:600}.ib-ps78 em{font-style:normal;font-size:11px;color:var(--ink3,#888)}
 .cal.h-ban .ev[data-c=ban],.cal.h-promo .ev[data-c=promo],.cal.h-shoot .ev[data-c=shoot],.cal.h-meet .ev[data-c=meet],.cal.h-leave .ev[data-c=leave],.cal.h-in .ev[data-c=in],.cal.h-launch .ev[data-c=launch]{display:none}
 #calLeg .chip{cursor:pointer}#calLeg .chip:not(.on){opacity:.4;text-decoration:line-through}
 .wk .ev.end{opacity:.6}
@@ -1184,7 +1186,7 @@ var CATN={ban:'취·반 처리 금지',promo:'프로모션',shoot:'촬영',meet:
 var REALEV=[{a:'2026-12-04',t:'W컨셉 취·반 처리 금지',c:'ban'}];
 function WEEKEV(iso){var ev=REALEV.filter(function(e){return e.a===iso}).map(function(e){return {t:e.t,c:e.c}});
  var st=DATA.stock;if(st&&st.P){var q=0,ps={};Object.keys(st.P).forEach(function(nm){(st.P[nm].o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.eta===iso){q+=x.q||0;ps[nm]=1}})})});
-  var k=Object.keys(ps);if(k.length)ev.push({t:'물류 입고 '+k.length+'상품 · '+q.toLocaleString()+'장',tt:'물류 입고(납기) 예정 — 입출고 시트 입고 예정일 기준: '+k.join(', '),c:'in',go:'inbound'})}
+  var k=Object.keys(ps);if(k.length)ev.push({t:'물류 입고 '+q.toLocaleString()+'장 · '+inbLine78(iso,1),tt:'물류 입고(납기) 예정 — 입출고 시트 입고 예정일 기준: '+inbLine78(iso,30),c:'in',go:'inbound'})}
  return ev}
 function weekHTML(){return [0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=WEEKEV(iso);PROMO.forEach(function(p){if(iso>=p.a&&iso<=p.b&&!ev.some(function(e){return e.c==='promo'&&e.t.indexOf(p.ch)>=0}))ev.push({t:(p.t.indexOf(p.ch)>=0?p.t:p.ch+' '+p.t),c:'promo'})});
   return '<div class="d'+(i===0?' today':'')+'"><div class="n"><b>'+d.getDate()+'</b>'+WD[d.getDay()]+'</div>'+ev.slice(0,4).map(function(e){return '<div class="ev"'+(e.go?' data-go="'+e.go+'"':'')+' style="border-left-color:'+CATC[e.c]+(e.go?';cursor:pointer':'')+'" title="'+(e.tt||e.t)+'">'+e.t+'</div>'}).join('')+'</div>'}).join('')}
@@ -1362,6 +1364,7 @@ function ibRender(){var D=IBD,W=$('#ibWrap');if(!W)return;
  if(!order.length)h+='<div class="c">'+empty('inout','해당하는 입고 일정이 없어요','입출고 시트에 입고 예정일이 들어오면 여기 날짜순으로 쌓여요.')+'</div>';
  order.forEach(function(k){var L=G[k],dd=k==='미정'?null:new Date(k+'T00:00:00'),dn=dd?Math.round((dd-new Date(D.today+'T00:00:00'))/864e5):null,prods={};L.forEach(function(r){prods[r.p]=1});
   h+='<div class="c ib-day'+(dn===0?' today':'')+'"><div class="ib-dh"><div class="dt">'+(dd?'<b>'+(dd.getMonth()+1)+'/'+dd.getDate()+'</b><span>'+WD[dd.getDay()]+'</span>':'<b>미정</b>')+'</div><div class="dm">'+(dn===null?'입고일 미정':dn===0?'오늘':dn>0?'D-'+dn:(-dn)+'일 지남')+' · '+Object.keys(prods).length+'상품 · <b>'+sumq(L).toLocaleString()+'장</b></div></div>'
+  +(function(){var P={},o=[];L.forEach(function(r){var key=r.b+'|'+r.p;if(!P[key]){P[key]={b:r.b,p:r.p,q:0,n:0};o.push(key)}P[key].q+=r.q;P[key].n++});o.sort(function(x,y){return P[y].q-P[x].q});var more=o.length-12;o=o.slice(0,12);return '<div class="ib-ps78">'+o.map(function(key){var x=P[key];return '<span><i>'+x.p+'</i><b>'+x.q.toLocaleString()+'장</b>'+(x.n>1?'<em>옵션 '+x.n+'</em>':'')+(IBS.b==='all'&&x.b==='레세터'?'<em>레세터</em>':'')+'</span>'}).join('')+(more>0?'<span><i>+'+more+'상품 더 — 아래 표</i></span>':'')+'</div>'})()
   +'<div class="tblw"><table class="dense"><tr><th>브랜드</th><th>상품 · 옵션</th><th class="r">입고</th><th>차수 · 공장</th><th class="r">미송</th><th>예발</th><th>확인</th></tr>'
   +L.map(function(r){var i=D.rows.indexOf(r);return '<tr class="clk" data-ib="'+i+'"><td class="sm muted nw">'+r.b+'</td><td class="pn"><b title="'+r.p+'">'+r.p+'</b><span class="sm muted">'+r.c+(r.s&&r.s!=='FREE'?' · '+r.s:'')+'</span></td><td class="r nw"><b style="font-weight:600">'+r.q.toLocaleString()+'</b></td><td class="sm nw muted">'+[r.rd,r.f].filter(Boolean).join(' · ')+'</td><td class="r nw'+(r.sj>0?'':' muted')+'">'+(r.sj>0?r.sj.toLocaleString():'—')+'</td><td class="nw">'+(/^\d{4}-/.test(r.pre)?'<span class="pill run">'+md2(r.pre)+'</span>':(r.pre?'<span class="sm muted">'+r.pre+'</span>':'<span class="sm muted">—</span>'))+'</td><td>'+(r.why?'<span class="flg'+(r.lv>=2?'':' w')+'">'+r.why+'</span>':'')+'</td></tr>'}).join('')+'</table></div></div>'});
  W.innerHTML=h;
@@ -1652,7 +1655,11 @@ R.calendar=function(){var y=NOW.getFullYear(),m=NOW.getMonth(),first=new Date(y,
  +'<div class="ch" style="margin:0 0 10px"><h2>'+y+'년 '+(m+1)+'월</h2></div><div class="cal'+hide+'" id="calG">'+WD.map(function(w){return '<div class="hd">'+w+'</div>'}).join('')+cells.map(function(c){var e=c.o?[]:(EV[c.iso]||[]);return '<div class="cd'+(c.o?' o':'')+(c.iso===TODAY?' t':'')+'"'+(c.iso?' data-d="'+c.iso+'"':'')+'><div class="dn">'+c.d+'</div>'+e.map(evh).join('')+'</div>'}).join('')+'</div>'};
 A.calendar=function(){var lg=$('#calLeg');if(lg)lg.onclick=function(e){var b=e.target.closest('[data-cat]');if(!b)return;var k=b.dataset.cat;CALHIDE[k]=!CALHIDE[k];b.classList.toggle('on',!CALHIDE[k]);$('#calG').classList.toggle('h-'+k,!!CALHIDE[k]);try{localStorage.setItem('pbCalHide',JSON.stringify(CALHIDE))}catch(er){}};
  LOAD.then(function(){var st=DATA.stock;if(!st||!st.P)return;var by={};Object.keys(st.P).forEach(function(nm){(st.P[nm].o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(!x.eta)return;var b=by[x.eta]=by[x.eta]||{q:0,p:{}};b.q+=x.q||0;b.p[nm]=1})})});
-  Object.keys(by).forEach(function(d){var cell=document.querySelector('.cal .cd[data-d="'+d+'"]');if(!cell)return;var k=Object.keys(by[d].p);cell.insertAdjacentHTML('beforeend','<div class="ev" data-c="in" data-go="inbound" style="border-left-color:'+CATC.in+';cursor:pointer" title="물류 입고(납기) 예정 — 입출고 시트 입고 예정일 기준: '+k.join(', ')+'">물류 입고 '+k.length+'상품 · '+by[d].q.toLocaleString()+'장</div>')})})};
+  Object.keys(by).forEach(function(d){var cell=document.querySelector('.cal .cd[data-d="'+d+'"]');if(!cell||cell.querySelector('.ev.ib78'))return;cell.insertAdjacentHTML('beforeend',inbChip78(d,by[d]))})})};
+// v78: 캘린더 입고 칸에 무슨 상품이 몇 장 들어오는지
+function inbChip78(d,b){var L=evInbound(d),k=L.length,q=b?b.q:L.reduce(function(a,x){return a+x[1]},0);if(!k)return '';var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ return '<div class="ev ib78" data-c="in" data-t="물류 입고 '+k+'상품 · '+q.toLocaleString()+'장" style="border-left-color:'+CATC.in+';cursor:pointer" title="물류 입고(납기) 예정 — 입출고 시트 입고 예정일 기준&#10;'+L.map(function(x){return esc(x[0])+' '+x[1].toLocaleString()+'장'}).join('&#10;')+'"><b>입고 '+q.toLocaleString()+'장</b>'+L.slice(0,3).map(function(x){return '<span><i>'+esc(x[0])+'</i><em>'+x[1].toLocaleString()+'</em></span>'}).join('')+(k>3?'<span class="m">+'+(k-3)+'상품 더</span>':'')+'</div>'}
+function inbLine78(d,n){var L=evInbound(d);return L.slice(0,n||2).map(function(x){return x[0]+' '+x[1].toLocaleString()+'장'}).join(', ')+(L.length>(n||2)?' 외 '+(L.length-(n||2))+'상품':'')}
 
 // ---------- 홈 '이번 주': 프로모션은 시작·종료만
 function weekHTML(){return [0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=WEEKEV(iso);
@@ -1674,7 +1681,7 @@ function buildNoti(){var N=[],J=DATA.stock||{},al=J.alerts||[],tm=addD(TODAY,1),
  var nr=al.filter(function(a){return a.lv===3&&!a.rsv});
  if(nr.length)add('inout','미송인데 예약발송일 없는 옵션 '+nr.length+'건',nr.slice(0,2).map(function(a){return a.p+' '+a.c}).join(', ')+(nr.length>2?' 외':'')+' · 상세페이지 예발 안내 확인','inbound','nr'+(J.asof||'')+nr.length);
  if(J.P){var inb={};Object.keys(J.P).forEach(function(nm){(J.P[nm].o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.eta===TODAY||x.eta===tm){var b=inb[x.eta]=inb[x.eta]||{q:0,p:{}};b.q+=x.q||0;b.p[nm]=1}})})});
-  [TODAY,tm].forEach(function(d){var b=inb[d];if(b){var k=Object.keys(b.p);add('inout',(d===TODAY?'오늘':'내일')+' 물류 입고 '+k.length+'상품 · '+b.q.toLocaleString()+'장',k.slice(0,3).join(', ')+(k.length>3?' 외':''),'inbound','in'+d)}})}
+  [TODAY,tm].forEach(function(d){var b=inb[d];if(b){var k=Object.keys(b.p);add('inout',(d===TODAY?'오늘':'내일')+' 물류 입고 '+k.length+'상품 · '+b.q.toLocaleString()+'장',inbLine78(d,3),'inbound','in'+d)}})}
  var rk=DATA.rank;if(rk){var P=rk.P,best={};Object.keys(rk.L).forEach(function(k){var pl=k.split('|')[0];rk.L[k].forEach(function(e){var p=P[e[0]];if(e[1]<=10&&p&&/로브로브|레세터|lovlov|lessetter/i.test(p[0])){var b=best[pl];if(!b||e[1]<b.r)best[pl]={r:e[1],k:k,p:p}}})});
   Object.keys(best).forEach(function(pl){var b=best[pl],seg=b.k.split('|').slice(1).filter(function(x){return x!=='전체'}).join(' ');add('ranking','랭킹 TOP10 — '+pl+(seg?' '+seg:'')+' '+b.r+'위',b.p[0]+' · '+b.p[1],'ranking','rn'+rk.date+pl)})}
  return N}
@@ -1964,7 +1971,7 @@ function openEvt(el,mineId){var d,t,c,ex,mine=null;
  var body=(c==='in'||c==='ban'?'':flds)
   +(c==='in'?'<h4 class="ph4">물류 입고 상품 '+inb.length+'개 · '+inb.reduce(function(a,x){return a+x[1]},0).toLocaleString()+'장</h4><div class="sm muted" style="margin:-2px 0 10px">이 날짜 = <b>물류 입고(납기) 예정일</b> · 입출고 시트 \'입고 예정일\' 칸 그대로'+(DATA.stock&&DATA.stock.inbAsof?' (시트 반영 '+esc20(DATA.stock.inbAsof)+')':'')+' · 공장 출고·입항일 아님</div>'+(inb.length?inb.map(function(x){return '<div class="pp"><div class="pph"><b>'+esc20(x[0])+'</b><span class="sm muted">'+x[1].toLocaleString()+'장'+(x[3]&&x[3].length?' · 시트: '+esc20(x[3].join(' / ')):'')+'</span></div><div class="ops2">'+x[2].map(function(o){return '<div class="op"><span>'+esc20(o)+'</span></div>'}).join('')+'</div></div>'}).join(''):'<div class="sm muted">재고 데이터 불러오는 중…</div>')+'<button class="btn" data-go="inbound" style="margin-top:10px">입고 일정 페이지 '+ic('arrow')+'</button>':'')
   +(c==='ban'?'<div class="rules" style="margin-top:0"><b>이날은 W컨셉 취소·반품 처리 금지</b><ul><li>들어온 취소·반품 요청은 다음 날 처리</li><li>고객 문의엔 "다음 영업일 처리" 안내</li></ul></div>':'')
-  +(c==='in'||c==='ban'?'<h4 class="ph4">상세</h4>'+flds:'')
+
   +'<h4 class="ph4">준비사항</h4><div class="evp">'+prep.map(function(x,i){var isAdd=i>=(base.prep||[]).length;return '<label class="evc'+(S.chk[x]?' on':'')+'"><input type="checkbox" data-evc="'+esc20(x)+'"'+(S.chk[x]?' checked':'')+'><span>'+esc20(x)+'</span>'+(isAdd?'<button type="button" class="evx" data-evdel="'+esc20(x)+'" aria-label="빼기">✕</button>':'')+'</label>'}).join('')
   +'<div class="evadd"><input id="evAddIn" placeholder="+ 준비사항 추가 (엔터)"></div></div>'
   +'<h4 class="ph4">메모</h4><textarea id="evMemo" rows="5" placeholder="자유 메모 — 준비할 것, 같이 알아야 할 것">'+esc20(S.memo)+'</textarea>'
