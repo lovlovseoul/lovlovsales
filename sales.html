@@ -1132,4 +1132,5 @@ new MutationObserver(later).observe(document.documentElement,{attributes:true,at
 })();</script><script id="miss63">/* 12/18 판매 파일 빠진 날 안내 — homeext.json files.pending, 파일 들어오면 자동으로 사라짐 */
 fetch('homeext.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var ks=Object.keys(DM).sort(),M=DM[ks[ks.length-1]],d=M.days[M.days.length-1],P=((j.files||{}).pending||[]).filter(function(x){return x.d===d&&/판매 파일/.test(x.t)}),N=M.platforms.filter(function(k){return !((M.byPlat[k].dayTotals[d]||{}).amt>0)&&P.some(function(x){return x.t.indexOf(k)===0})});if(!N.length)return;
 var e=document.createElement('div');e.style.cssText='position:relative;z-index:5;margin:0 auto 0;max-width:1240px;padding:9px 16px;border-radius:12px;background:rgba(208,82,74,.12);color:#b3372f;font-size:13px;font-weight:600';e.textContent='⚠ '+(+d.slice(5,7))+'/'+(+d.slice(8))+' '+N.join('·')+' 판매 파일 대기 — 이 날 합계와 '+(+d.slice(5,7))+'월 누적에 '+N.join('·')+' 하루치가 빠져 있어요';document.body.insertBefore(e,document.body.firstChild)}).catch(function(){});</script>
+<script src="stopmark.js?v=1222a"></script>
 </body></html>
