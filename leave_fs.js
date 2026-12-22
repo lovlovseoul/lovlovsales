@@ -21,7 +21,7 @@ const n1 = v => String(Math.round(v * 10) / 10);
 function wdays(a, z) { const r = []; for (let d = pdt(a); dstr(d) <= z; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w && w < 6) r.push(dstr(d)); } return r; }
 function wdm(a, z, days) { const m = Array(12).fill(0); if (!a) return m; z = z || a; if (z === a || days < 1) { m[+a.slice(5, 7) - 1] += days; return m; } let n = 0; for (let d = pdt(a); dstr(d) <= z; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w && w < 6) { m[d.getMonth()] += 1; n++; } } if (n && n !== days) m.forEach((v, i) => { m[i] = v * days / n; }); return m; }
 function of(e, Y) {
-  const D = Q[e] || {}, q = D['y' + Y], L = LS.leaves.filter(l => (l.email || '').toLowerCase() === e && !l.cx && l.date.slice(0, 4) === String(Y)), s = k => L.filter(l => l.status === k).reduce((a, l) => a + (+l.days || 0), 0), u = s('승인'), w = s('대기');
+  const D = Q[e] || {}, q = D['y' + Y], L = LS.leaves.filter(l => (l.email || '').toLowerCase() === e && !l.cx && (F.DEDT ? F.DEDT(l.type) : true) && l.date.slice(0, 4) === String(Y)), s = k => L.filter(l => l.status === k).reduce((a, l) => a + (+l.days || 0), 0), u = s('승인'), w = s('대기');
   const cq = window.PBCAL ? PBCAL.leaveOf(e, Y) : { n: 0, L: [] }, c = cq.n, hire = D.hire || '';
   const set = !!q && q.t != null, est = !set && /^\d{4}-/.test(hire) ? auto(hire, Y, 'fiscal') : null;
   const t = set ? +q.t || 0 : est != null ? est : 0, p = set ? +q.p || 0 : 0;
@@ -200,12 +200,12 @@ async function excel(a, z, withW, withC) {
   const cals = withC && window.PBCAL ? L.flatMap(e => [Y - 1, Y, Y + 1].flatMap(y => PBCAL.leaveOf(e, y).L.map(x => ({ e, x })))).filter(o => o.x.d.some(d => d >= a && d <= z)) : [];
   const ts = t => t && t.seconds ? dstr(new Date(t.seconds * 1000)) : '';
   const S2 = [['이름', '팀', '종류', '시작', '끝', '일수', '상태', '결재', '사유', '사후 제출', '올린 날', '출처']]
-    .concat(lvs.sort((x, y) => x.date < y.date ? -1 : 1).map(l => [l.name || F.nameByEmail(l.email), TN[l.team] || TN[F.teamOf(l.email)] || '', l.type, l.date, l.end || l.date, +l.days || 0, l.status, (l.line || []).map(x => x.role + ' ' + F.nameByEmail(x.email) + (x.st ? '(' + x.st + ')' : '')).join(' → '), l.reason || '', l.late ? 'O' : '', ts(l.createdAt), '휴가 신청']))
+    .concat(lvs.sort((x, y) => x.date < y.date ? -1 : 1).map(l => [l.name || F.nameByEmail(l.email), TN[l.team] || TN[F.teamOf(l.email)] || '', l.type + (l.sub ? '(' + l.sub + ')' : ''), l.date, l.end || l.date, +l.days || 0, l.status, (l.line || []).map(x => x.role + ' ' + F.nameByEmail(x.email) + (x.st ? '(' + x.st + ')' : '')).join(' → '), l.reason || '', l.late ? 'O' : '', ts(l.createdAt), '휴가 신청']))
     .concat(cals.map(o => [F.nameByEmail(o.e), TN[F.teamOf(o.e)] || '', o.x.c.sub || '연차', o.x.c.d, PBCAL.endOf(o.x.c), o.x.n, '캘린더 등록', '', o.x.c.t || '', '', ts(o.x.c.createdAt), '캘린더 (올린 사람 ' + (o.x.c.by && o.x.c.by.name || '?') + ')']));
   const S3 = [['날짜', '요일', '인원', '일수 합', '쉬는 사람']];
   for (let d = a; d <= z; d = dstr(new Date(pdt(d).getTime() + 864e5))) {
     const w = pdt(d).getDay(); if (!w || w === 6) continue; const P = [];
-    lvs.forEach(l => { if (l.date <= d && (l.end || l.date) >= d) P.push([l.name || F.nameByEmail(l.email), l.type + (l.status === '대기' ? '·대기' : ''), l.type === '연차' ? 1 : 0.5]); });
+    lvs.forEach(l => { if (l.date <= d && (l.end || l.date) >= d) P.push([l.name || F.nameByEmail(l.email), l.type + (l.sub ? '(' + l.sub + ')' : '') + (l.status === '대기' ? '·대기' : ''), F.HALF && F.HALF(l.type) ? 0.5 : 1]); });
     cals.forEach(o => { if (o.x.d.includes(d)) P.push([F.nameByEmail(o.e), (o.x.c.sub || '연차') + '·캘린더', o.x.c.sub && o.x.c.sub !== '연차' ? 0.5 : 1]); });
     S3.push([d, wdn(d), P.length, P.reduce((s2, p) => s2 + p[2], 0), P.map(p => p[0] + '(' + p[1] + ')').join(', ')]);
   }
