@@ -3691,4 +3691,16 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 /* 레일 아이콘 말풍선이 옆 메뉴 판 뒤로 숨던 문제(둘 다 반투명 블러라 뒤에 그려지는 메뉴 판이 덮음) */
 @media(min-width:761px){.rail{position:relative;z-index:50}}
 </style>
+<style id="v81fold">.sf81{display:flex;align-items:center;gap:8px;width:calc(100% - 28px);margin:2px 14px 8px;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}.sf81:hover{background:rgba(255,255,255,.8)}.sf81 .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf81 em{font-style:normal;font-size:10.5px;color:var(--dn);font-weight:600}.sf81 .cv{color:var(--ink2);font-size:11px}.sf81 .live{margin-right:0}html.dark .sf81{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}.side.fold81 #darkRow,.side.fold81 #thRow,.side.fold81 #upd{display:none}</style>
+<script>/* v81 (12/22 국주): 사이드바 아래 다크 모드 · 테마 · 데이터 업데이트를 접고 펴기 (기본 접힘, 이 브라우저에 기억) — 접혀 있어도 데이터가 오래되면 빨간 점·'N개 오래됨'이 보임 */
+(function(){var K='pbSideFold',side=document.querySelector('aside.side');if(!side)return;
+var on=true;try{on=localStorage.getItem(K)!=='0'}catch(e){}side.classList.toggle('fold81',on);
+function sync(){var u=document.getElementById('upd');if(!u)return;var b=document.getElementById('sf81');
+ if(!b){b=document.createElement('button');b.id='sf81';b.type='button';b.className='sf81';var f0=document.getElementById('darkRow')||u;f0.parentNode.insertBefore(b,f0);
+  b.onclick=function(){var f=!side.classList.contains('fold81');try{localStorage.setItem(K,f?'1':'0')}catch(e){}side.classList.toggle('fold81',f);sync()}}
+ else{var d=document.getElementById('darkRow');if(d&&b.nextElementSibling!==d)d.parentNode.insertBefore(b,d)}
+ var f=side.classList.contains('fold81'),st=u.querySelector('.stc'),off=!!u.querySelector('.live.off');
+ var h='<span class="live'+(off?' off':'')+'"></span><span class="t">화면 · 데이터 업데이트</span>'+(f&&st?'<em>'+st.textContent+'</em>':'')+'<span class="cv">'+(f?'▸':'▾')+'</span>';
+ if(b.innerHTML!==h)b.innerHTML=h;b.setAttribute('aria-expanded',String(!f))}
+var T;new MutationObserver(function(){clearTimeout(T);T=setTimeout(sync,30)}).observe(side,{childList:true,subtree:true,characterData:true});sync()})();</script>
 </body></html>
