@@ -1520,14 +1520,21 @@ R.soon=function(it){var p=PLAN[it.id]||['','',''];return ph({crumb:crumbOf(it.id
 // ---------- ⌘K
 var ALL=[];IA.forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(it){ALL.push({id:it.id,name:it.name,sp:s.name,icon:it.icon})})})});
 ALL.push({id:'manual/csguide',name:'CS 대응 매뉴얼 (제품별)',sp:'매뉴얼',icon:'manual'},{id:'manual/coupons',name:'프로모션별 쿠폰 스킴',sp:'매뉴얼',icon:'manual'},{id:'manual/reorder',name:'리오더 수량 책정',sp:'매뉴얼',icon:'manual'});
-Object.keys(DK).forEach(function(k){(DK[k].posts||[]).forEach(function(p){ALL.push({id:k,name:p[1],sp:DK[k].t,icon:'notice'})})});
+// v92: 게시판 예시 글은 Ctrl K에서 뺌 (게시판이 실제로 바뀌어서 가짜 글이 검색에 걸렸음) — 실제 글은 k92 가 찾음
 var sel=0,res=[];
 function openK(){$('#cmdk').hidden=false;$('#cq').value='';drawK();setTimeout(function(){$('#cq').focus()},10)}
 function closeK(){$('#cmdk').hidden=true}
+// v92 (12/24): Ctrl K 에서 행사·게시판 글·채널 작업도 찾기 (상품은 아래 v27 drawK)
+function k92(q){var out=[];if(!q||q.length<2)return out;var hit=function(s){return String(s||'').replace(/\s/g,'').toLowerCase().indexOf(q)};
+ PROMO.concat(CLRP).forEach(function(p){if(out.length>6)return;var t=(p.br==='레세터'?'레세터 ':'')+pcn(p);if(hit(t)>=0||hit(p.ch)>=0&&q.length>2)out.push({id:'@pr:'+p.id,name:t,sp:'행사 · '+md(p.a)+(p.b?'–'+md(p.b):''),icon:'promo'})});
+ var F=window.PBFS;((F&&F.ST&&F.ST.notices)||[]).forEach(function(p){if(out.length>12||p.del)return;if(hit(p.title)>=0)out.push({id:'@n:'+p.id,name:p.title,sp:'게시판 글',icon:'notice'})});
+ var C=window.PBCT;if(C)C.tasks().forEach(function(t){if(out.length>18||C.isDone(t))return;if(hit(t.n)>=0)out.push({id:'chtask',name:t.k+' · '+t.n,sp:'채널 작업 · '+C.pend(t).length+'곳 남음',icon:'sales'})});
+ return out}
+function kgo(id){closeK();if(id.indexOf('@p:')===0){var n=id.slice(3);if(DATA.prod)openProd(n);else PRODP.then(function(){openProd(n)});return}if(id.indexOf('@pr:')===0){openPromo(id.slice(4));return}if(id.indexOf('@n:')===0){var F=window.PBFS;if(F&&F.openNotice)F.openNotice(id.slice(3));return}var g=id.split('/');go(g[0]==='manual'?'manual':g[0],g[1])}
 function drawK(){var q=$('#cq').value.replace(/\s/g,'').toLowerCase();res=ALL.filter(function(x){return !q||(x.name+x.sp).replace(/\s/g,'').toLowerCase().indexOf(q)>=0});sel=Math.min(sel,Math.max(res.length-1,0));$('#cres').innerHTML=res.map(function(x,i){return '<button class="'+(i===sel?'sel':'')+'" data-k="'+x.id+'">'+ic(x.icon)+x.name+'<span class="sp">'+x.sp+'</span></button>'}).join('')||'<div class="sm muted" style="padding:12px">없어요</div>'}
 $('#cq').addEventListener('input',function(){sel=0;drawK()});
-$('#cq').addEventListener('keydown',function(e){if(e.key==='ArrowDown'){sel=Math.min(sel+1,res.length-1);drawK();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);drawK();e.preventDefault()}else if(e.key==='Enter'&&res[sel]){var g=res[sel].id.split('/');closeK();go(g[0]==='manual'?'manual':g[0],g[1])}else if(e.key==='Escape')closeK()});
-$('#cres').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b){var g=b.dataset.k.split('/');closeK();go(g[0],g[1])}});
+$('#cq').addEventListener('keydown',function(e){if(e.key==='ArrowDown'){sel=Math.min(sel+1,res.length-1);drawK();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);drawK();e.preventDefault()}else if(e.key==='Enter'&&res[sel]){kgo(res[sel].id)}else if(e.key==='Escape')closeK()});
+$('#cres').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b){kgo(b.dataset.k)}});
 $('#cmdk').addEventListener('click',function(e){if(e.target.id==='cmdk')closeK()});
 document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#cmdk').hidden?openK():closeK()}});
 try{if(!/Mac|iPhone|iPad/.test(navigator.platform)){$('#kk').textContent='Ctrl K'}}catch(e){}
@@ -1689,6 +1696,10 @@ function buildNoti(){var N=[],J=DATA.stock||{},al=J.alerts||[],tm=addD(TODAY,1),
   Object.keys(best).forEach(function(pl){var b=best[pl],seg=b.k.split('|').slice(1).filter(function(x){return x!=='전체'}).join(' ');add('ranking','랭킹 TOP10 — '+pl+(seg?' '+seg:'')+' '+b.r+'위',b.p[0]+' · '+b.p[1],'ranking','rn'+rk.date+pl)})}
  return N}
 var NOTIX=[];
+// v92: 내 담당 채널 작업 — 새로 생기면 알림 (같은 묶음이면 다시 안 뜸) · 마감 지남은 따로
+var _bn92=buildNoti;buildNoti=function(){var N=_bn92(),C=window.PBCT;if(!C||!C.mineOpen)return N;var L=C.mineOpen();if(!L.length)return N;var lt=L.filter(C.late);
+ N.unshift({ic:'sales',t:'채널 작업 '+L.length+'건 · 내 담당'+(lt.length?' · 마감 지남 '+lt.length:''),s:L.slice(0,3).map(function(t){return t.k+' '+t.n}).join(' · ')+(L.length>3?' 외 '+(L.length-3):''),go:'chtask',k:'ev92|'+L.map(function(t){return t.id}).sort().join(',')+(lt.length?'|lt'+lt.length:'')});return N};
+window.PBNOTI=function(){try{NOTI16=buildNoti();setBadge()}catch(e){}};
 // v91: 알림 읽음을 계정(users/{내 uid}.ns91)에 저장 → PC에서 읽으면 폰에서도 읽음
 function ns91put(){var F=window.PBFS;if(!F||!F.ST||!F.ST.user||!F.ST.staff)return;var K=Object.keys(NSEEN);if(K.length>400){K=K.slice(-400);var o={};K.forEach(function(k){o[k]=1});NSEEN=o}try{F.fs.setDoc(F.fs.doc(F.db,'users',F.ST.user.uid),{ns91:K},{merge:true}).catch(function(){})}catch(e){}}
 window.addEventListener('pb-users',function(){var F=window.PBFS,u=F&&F.ST&&F.ST.user&&F.ST.users[F.ST.user.uid];if(!u||!Array.isArray(u.ns91))return;var ch=0;u.ns91.forEach(function(k){if(!NSEEN[k]){NSEEN[k]=1;ch=1}});if(ch){try{localStorage.setItem('pbSeen',JSON.stringify(NSEEN))}catch(e){}setBadge()}});
@@ -2270,9 +2281,10 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-pro
 var PDL=[];
 drawK=function(){var q=$('#cq').value.replace(/\s/g,'').toLowerCase();res=ALL.filter(function(x){return !q||(x.name+x.sp).replace(/\s/g,'').toLowerCase().indexOf(q)>=0});
  PDL=[];if(q.length>=2&&DATA.stock){prodNames().forEach(function(n){var st=DATA.stock.P[n];if(PDL.length<8&&(nz(n).indexOf(q)>=0||nz(st.en||'').indexOf(q)>=0))PDL.push(n)})}
- PDL.forEach(function(n,i){res.push({id:'pd:'+i,name:n,sp:'상품 · '+(DATA.stock.P[n].b||''),icon:'refs',pd:1})});
- sel=Math.min(sel,Math.max(res.length-1,0));var firstPd=true;
- $('#cres').innerHTML=res.map(function(x,i){var h=(x.pd&&firstPd?(firstPd=false,'<div class="kgrp">상품 — 누르면 판매·재고·예발·행사</div>'):'');return h+'<button class="'+(i===sel?'sel':'')+'" data-k="'+x.id+'">'+ic(x.icon)+esc20(x.name)+'<span class="sp">'+x.sp+'</span></button>'}).join('')||'<div class="sm muted" style="padding:12px">없어요</div>'};
+ PDL.forEach(function(n,i){var o=DATA.stock.P[n].o||[],av=o.reduce(function(a,y){return a+(y.av||0)},0),so=o.filter(function(y){return (y.av||0)<=0}).length;res.push({id:'pd:'+i,name:n,sp:'상품 · '+(DATA.stock.P[n].b||'')+' · 재고 '+av+(so?' · 품절 옵션 '+so:''),icon:'refs',pd:1})});
+ k92(q).forEach(function(x){x.k92=x.sp.split(' · ')[0];res.push(x)});   // v92: 행사·게시판 글·채널 작업
+ sel=Math.min(sel,Math.max(res.length-1,0));var firstPd=true,lk='';
+ $('#cres').innerHTML=res.map(function(x,i){var h=(x.pd&&firstPd?(firstPd=false,'<div class="kgrp">상품 — 누르면 판매·재고·예발·행사</div>'):'');if(x.k92&&x.k92!==lk){lk=x.k92;h='<div class="kgrp">'+x.k92+'</div>'}return h+'<button class="'+(i===sel?'sel':'')+'" data-k="'+esc20(x.id)+'">'+ic(x.icon)+esc20(x.name)+'<span class="sp">'+esc20(x.sp)+'</span></button>'}).join('')||'<div class="sm muted" style="padding:12px">없어요</div>';var sb=$('#cres .sel');if(sb&&sb.scrollIntoView)sb.scrollIntoView({block:'nearest'})};
 var _go27=go;go=function(id){if(typeof id==='string'&&id.indexOf('pd:')===0){var n=PDL[+id.slice(3)];if(n){if(DATA.prod)openProd(n);else PRODP.then(function(){openProd(n)})}return}return _go27.apply(this,arguments)};
 var _ok27=openK;openK=function(){_ok27();var c=$('#cq');if(c)c.placeholder='메뉴·페이지·상품 찾기 (한글·영문)'};
 
@@ -3737,7 +3749,7 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="cal_fs.js?v=1222b" defer></script>
 <script src="stop_fs.js?v=1224b" defer></script>
 <script src="lang.js?v=1224a" defer></script>
-<script src="v91.js?v=1224b" defer></script>
+<script src="v91.js?v=1224c" defer></script>
 <script src="move_addr.js?v=1221a" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">

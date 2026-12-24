@@ -28,7 +28,8 @@ function clisten() { if (cun) { cun(); cun = null; } CQ.doc = null; CQ.on = fals
 ['pb-auth', 'pb-org'].forEach(x => window.addEventListener(x, () => { if (!cun && ST && ST.staff) clisten(); }));
 setTimeout(() => { if (!cun && ST && ST.staff) clisten(); }, 1500);
 const canCT = () => { const t = T(); return !!(t && t.can && t.can()); };
-const tasks = () => Object.keys((CQ.doc && CQ.doc.items) || {}).map(id => ({ id, ...CQ.doc.items[id] })).filter(t => !t.del).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+const late = t => !!(t.due && t.due < today() && !isDone(t));   // v92: 마감 지남
+const tasks = () => Object.keys((CQ.doc && CQ.doc.items) || {}).map(id => ({ id, ...CQ.doc.items[id] })).filter(t => !t.del).sort((a, b) => (late(b) - late(a)) || (b.at || '').localeCompare(a.at || ''));
 const own = () => (CQ.doc && CQ.doc.own) || {};
 const pend = t => CHS.filter(c => t.ch[c] === 0), isDone = t => Object.keys(t.ch).length > 0 && !pend(t).length;
 const mineOpen = () => { const m = mail(), O = own(); return tasks().filter(t => pend(t).some(c => O[c] === m)); };
@@ -40,13 +41,15 @@ async function ctAdd(o) { const id = newId(), ch = {}; (o.chs && o.chs.length ? 
   await ctSave(d => { d.items[id] = v; return d; }, '채널 작업 추가 · ' + v.k + ' · ' + v.n); return id; }
 async function ctMark(id, c, v) { await ctSave(d => { const t = d.items[id]; if (!t) return d; const x = { ...t, ch: { ...t.ch, [c]: v }, dn: { ...(t.dn || {}) } }; if (v === 0) delete x.dn[c]; else x.dn[c] = { n: stamp(), at: nowS() }; d.items[id] = x; return d; }, '채널 작업 ' + (v === 1 ? '완료' : v === 2 ? '해당 없음' : '되돌림') + ' · ' + c); }
 async function ctDel(id) { await ctSave(d => { if (d.items[id]) d.items[id] = { ...d.items[id], del: true }; return d; }, '채널 작업 지움 · ' + id); }
+async function ctEdit(id, o) { await ctSave(d => { const t = d.items[id]; if (!t) return d; const ch = {}, dn = {}; o.chs.forEach(c => { ch[c] = t.ch && t.ch[c] != null ? t.ch[c] : 0; if (t.dn && t.dn[c]) dn[c] = t.dn[c]; }); d.items[id] = { ...t, k: o.k, n: o.n, c: o.c, t: o.t, due: o.due, ch, dn }; return d; }, '채널 작업 고침 · ' + o.n); }
+async function ctMine(id) { const O = own(), m = mail(); await ctSave(d => { const t = d.items[id]; if (!t) return d; const x = { ...t, ch: { ...t.ch }, dn: { ...(t.dn || {}) } }; Object.keys(x.ch).forEach(c => { if (x.ch[c] === 0 && O[c] === m) { x.ch[c] = 1; x.dn[c] = { n: stamp(), at: nowS() }; } }); d.items[id] = x; return d; }, '채널 작업 내 채널 완료 · ' + id); }
 async function ctOwn(O) { await ctSave(d => { d.own = O; return d; }, '채널 담당 바꿈'); }
 
 let CF = 'open';
 function cpage() {
   const L = tasks(), m = mail(), O = own(), mine = L.filter(t => pend(t).some(c => O[c] === m));
   const tabs = [['open', '진행 중', L.filter(t => !isDone(t)).length], ['mine', '내 담당', mine.length], ['done', '완료', L.filter(isDone).length], ['all', '전체', L.length]];
-  const act = '<div class="tabs" id="ct91t">' + tabs.map(t => '<button type="button" class="' + (CF === t[0] ? 'on' : '') + '" data-ct91f="' + t[0] + '">' + t[1] + '<span class="n">' + t[2] + '</span></button>').join('') + '</div>' + (canCT() ? '<button type="button" class="btn" data-ct91own>채널 담당</button><button type="button" class="btn pri" data-ct91new>' + (X.ic ? X.ic('plus') : '') + '작업 요청</button>' : '');
+  const act = '<div class="tabs" id="ct91t">' + tabs.map(t => '<button type="button" class="' + (CF === t[0] ? 'on' : '') + '" data-ct91f="' + t[0] + '">' + t[1] + '<span class="n">' + t[2] + '</span></button>').join('') + '</div><span id="ct92a" style="display:contents"' + (canCT() ? '' : ' hidden') + '><button type="button" class="btn" data-ct91own>채널 담당</button><button type="button" class="btn pri" data-ct91new>' + (X.ic ? X.ic('plus') : '') + '작업 요청</button></span>';
   return X.ph({ crumb: X.crumbOf ? X.crumbOf('chtask') : '채널 작업 요청', title: '채널 작업 요청', desc: '품절·판매 재개·예발·가격 변경을 한 건으로 올리면 채널마다 칸이 생기고, 처리한 사람이 체크해요. 판매 상태를 \'판매중단\'으로 바꾸면 품절 요청을 바로 만들 수 있어요.', act }) + '<div id="ct91">' + clist() + '</div>';
 }
 function clist() {
@@ -55,16 +58,25 @@ function clist() {
   const O = own(), m = mail(), L = tasks().filter(t => CF === 'all' ? true : CF === 'done' ? isDone(t) : CF === 'mine' ? pend(t).some(c => O[c] === m) : !isDone(t)), ed = canCT();
   const nm = e => e ? (F.nameByEmail ? F.nameByEmail(e) : e) : '';
   if (!L.length) return '<div class="c"><div class="empty50">' + (CF === 'done' ? '완료된 작업이 없어요.' : CF === 'mine' ? '내 담당 채널에 남은 작업이 없어요.' + (Object.keys(O).length ? '' : ' (채널 담당을 먼저 정해 주세요)') : '남은 작업이 없어요.') + '</div></div>';
-  return '<div class="c"><div class="tblw"><table class="dense ct91"><tr><th>종류</th><th>대상</th><th>요청</th>' + CHS.map(c => '<th class="cc" title="' + E(c + (O[c] ? ' · 담당 ' + nm(O[c]) : '')) + '">' + E(c.replace('레세터 ', '레세터<br>')).replace('&lt;br&gt;', '<br>') + (O[c] ? '<div class="ow">' + E(nm(O[c]).slice(-2)) + '</div>' : '') + '</th>').join('') + '<th>상태</th>' + (ed ? '<th></th>' : '') + '</tr>'
-    + L.map(t => { const p = pend(t), d = isDone(t); return '<tr' + (d ? ' class="dn91"' : '') + '><td class="nw"><span class="pill ' + (KC[t.k] || '') + '">' + E(t.k) + '</span></td><td class="pn"><b>' + E(t.n) + '</b>' + (t.c ? '<div class="sm muted">' + E(t.c) + '</div>' : '') + (t.t ? '<div class="sm muted">' + E(t.t) + '</div>' : '') + '</td><td class="sm nw">' + E(t.by) + '<div class="muted">' + md(t.at) + (t.due ? ' · 마감 ' + md(t.due) : '') + '</div></td>'
+  return '<div class="c"><div class="tblw ct91w"><table class="dense ct91"><tr><th>종류</th><th>대상</th><th>요청</th>' + CHS.map(c => '<th class="cc" title="' + E(c + (O[c] ? ' · 담당 ' + nm(O[c]) : '')) + '">' + E(c.replace('레세터 ', '레세터<br>')).replace('&lt;br&gt;', '<br>') + (O[c] ? '<div class="ow">' + E(nm(O[c]).slice(-2)) + '</div>' : '') + '</th>').join('') + '<th>상태</th>' + (ed ? '<th></th>' : '') + '</tr>'
+    + L.map(t => { const p = pend(t), d = isDone(t); const mineP = p.filter(c => O[c] === m); return '<tr' + (d ? ' class="dn91"' : late(t) ? ' class="lt92"' : '') + '><td class="nw"><span class="pill ' + (KC[t.k] || '') + '">' + E(t.k) + '</span></td><td class="pn">' + (ed ? '<button type="button" class="ed92" data-ct92e="' + t.id + '" title="고치기">' + E(t.n) + '</button>' : '<b>' + E(t.n) + '</b>') + (mineP.length > 1 && ed ? '<button type="button" class="mn92" data-ct92m="' + t.id + '">내 채널 ' + mineP.length + '곳 완료</button>' : '') + (t.c ? '<div class="sm muted">' + E(t.c) + '</div>' : '') + (t.t ? '<div class="sm muted">' + E(t.t) + '</div>' : '') + '</td><td class="sm nw">' + E(t.by) + '<div class="muted">' + md(t.at) + (t.due ? ' · <span class="' + (late(t) ? 'lt92d' : '') + '">마감 ' + md(t.due) + (late(t) ? ' 지남' : '') + '</span>' : '') + '</div></td>'
       + CHS.map(c => { const v = t.ch[c], dn = t.dn[c]; if (v == null) return '<td class="cc muted">·</td>'; const lab = v === 1 ? '✓' : v === 2 ? '–' : '○'; return '<td class="cc"><button type="button" class="ck91 s' + v + '"' + (ed ? '' : ' disabled') + ' data-ct91k="' + t.id + '|' + E(c) + '" title="' + E(c + ' · ' + (v === 1 ? '완료' + (dn ? ' ' + dn.n + ' ' + md(dn.at) : '') : v === 2 ? '해당 없음' : '대기 — 누르면 완료 · 한 번 더 누르면 해당 없음')) + '">' + lab + '</button></td>'; }).join('')
       + '<td class="nw">' + (d ? '<span class="pill ok">완료</span>' : '<span class="pill wait">' + p.length + '곳 남음</span>') + '</td>' + (ed ? '<td><button type="button" class="lk91" data-ct91del="' + t.id + '">지우기</button></td>' : '') + '</tr>'; }).join('') + '</table></div>'
+    + mcards(L, O, m, ed)
     + '<div class="sm muted" style="margin-top:8px">○ 대기 → 누르면 ✓ 완료 → 한 번 더 누르면 – 해당 없음 → 다시 누르면 대기 · 고치기는 MD팀 · 관리자</div></div>';
 }
+// v92: 폰에서는 표 대신 카드 (채널 칩을 눌러 체크)
+function mcards(L, O, m, ed) { return '<div class="ct92m">' + L.map(t => { const p = pend(t), d = isDone(t), mineP = p.filter(c => O[c] === m);
+  return '<div class="cd92' + (d ? ' dn91' : late(t) ? ' lt92' : '') + '"><div class="h"><span class="pill ' + (KC[t.k] || '') + '">' + E(t.k) + '</span>' + (ed ? '<button type="button" class="ed92" data-ct92e="' + t.id + '">' + E(t.n) + '</button>' : '<b>' + E(t.n) + '</b>') + '<span class="st">' + (d ? '완료' : p.length + '곳 남음') + '</span></div>'
+    + (t.c || t.t ? '<div class="sm muted">' + E([t.c, t.t].filter(Boolean).join(' · ')) + '</div>' : '') + '<div class="sm muted">' + E(t.by) + ' ' + md(t.at) + (t.due ? ' · <span class="' + (late(t) ? 'lt92d' : '') + '">마감 ' + md(t.due) + (late(t) ? ' 지남' : '') + '</span>' : '') + '</div>'
+    + '<div class="cs">' + Object.keys(t.ch).sort((a, b) => CHS.indexOf(a) - CHS.indexOf(b)).map(c => { const v = t.ch[c]; return '<button type="button" class="cp92 s' + v + (O[c] === m ? ' me' : '') + '"' + (ed ? '' : ' disabled') + ' data-ct91k="' + t.id + '|' + E(c) + '">' + (v === 1 ? '✓ ' : v === 2 ? '– ' : '') + E(c) + '</button>'; }).join('') + '</div>'
+    + (mineP.length > 1 && ed ? '<button type="button" class="mn92" data-ct92m="' + t.id + '">내 채널 ' + mineP.length + '곳 완료</button>' : '') + '</div>'; }).join('') + '</div>'; }
+css('css92m', '.ct92m{display:none}@media(max-width:760px){.ct91w{display:none}.ct92m{display:grid;gap:10px}}.cd92{padding:12px 14px;border-radius:16px;background:var(--card-2,rgba(17,17,17,.04))}.cd92.lt92{box-shadow:inset 3px 0 0 #D92D20}.cd92.dn91{opacity:.55}.cd92 .h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.cd92 .h .st{margin-left:auto;font-size:12px;color:var(--ink2);white-space:nowrap}.cd92 .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cp92{font:inherit;font-size:12px;padding:6px 11px;border-radius:999px;border:1.5px solid var(--line-2,rgba(17,17,17,.18));background:var(--card,#fff);cursor:pointer}.cp92.me{border-color:#111}.cp92.s1{background:#111;color:#fff;border-color:#111}.cp92.s2{background:transparent;color:var(--ink2);border-style:dashed}html.dark .cp92.s1{background:#f4f4f2;color:#111}');
 function cpaint() {
   const I = X.ITEM && X.ITEM.chtask; if (I) { I.st = null; const n = ST && ST.staff && CQ.on ? mineOpen().length || tasks().filter(t => !isDone(t)).length : 0; if (I.bd !== (n || 0)) { I.bd = n || 0; if (X.menu) try { X.menu(); } catch (e) {} } }
   csubs.forEach(f => { try { f(); } catch (e) {} });
-  if (X.cur && X.cur.id === 'chtask') { const el = $('#ct91'); if (el) el.innerHTML = clist(); $$('#ct91t [data-ct91f]').forEach(b => { const k = b.dataset.ct91f, L = tasks(), O = own(), m = mail(), n = k === 'all' ? L.length : k === 'done' ? L.filter(isDone).length : k === 'mine' ? L.filter(t => pend(t).some(c => O[c] === m)).length : L.filter(t => !isDone(t)).length, s = b.querySelector('.n'); if (s) s.textContent = n; }); }
+  if (X.cur && X.cur.id === 'chtask') { const ab = $('#ct92a'); if (ab) ab.hidden = !canCT();   // v92: 권한 정보가 늦게 오면 버튼이 안 보이던 것
+    const el = $('#ct91'); if (el) el.innerHTML = clist(); $$('#ct91t [data-ct91f]').forEach(b => { const k = b.dataset.ct91f, L = tasks(), O = own(), m = mail(), n = k === 'all' ? L.length : k === 'done' ? L.filter(isDone).length : k === 'mine' ? L.filter(t => pend(t).some(c => O[c] === m)).length : L.filter(t => !isDone(t)).length, s = b.querySelector('.n'); if (s) s.textContent = n; }); }
 }
 X.R.chtask = cpage; if (X.A) X.A.chtask = () => cpaint();
 if (X.ITEM && X.ITEM.chtask) { X.ITEM.chtask.st = null; try { X.menu(); } catch (e) {} }
@@ -72,16 +84,17 @@ if (X.ITEM && X.ITEM.chtask) { X.ITEM.chtask.st = null; try { X.menu(); } catch 
 if (X.cur && X.cur.id === 'chtask' && !document.getElementById('ct91')) { try { X.go('chtask'); } catch (e) {} }
 function cform(pre) {
   const t = T(); if (!t || !t.dr_) return; pre = pre || {};
-  const D = t.dr_('채널 작업 요청', '채널마다 칸이 생기고 처리한 사람이 체크해요', '<label>종류</label><select id="cf91k">' + KINDS.map(k => '<option' + (k === (pre.k || '품절') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>'
+  const D = t.dr_(pre.id ? '채널 작업 고치기' : '채널 작업 요청', pre.id ? '이미 체크한 채널은 그대로 두고, 새로 고른 채널만 대기로 생겨요' : '채널마다 칸이 생기고 처리한 사람이 체크해요', '<label>종류</label><select id="cf91k">' + KINDS.map(k => '<option' + (k === (pre.k || '품절') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>'
     + '<label>상품</label><input id="cf91n" value="' + E(pre.n || '') + '" placeholder="상품명 (재고 이름)" list="cf91l"><datalist id="cf91l">' + ((X.DATA && X.DATA.stock && X.DATA.stock.P) ? Object.keys(X.DATA.stock.P).slice(0, 800).map(n => '<option value="' + E(n) + '">').join('') : '') + '</datalist>'
     + '<label>컬러·옵션 <span class="muted" style="font-weight:400">(전체면 비워 두기)</span></label><input id="cf91c" value="' + E(pre.c || '') + '" placeholder="예: MELANGE GREY">'
     + '<label>채널</label><div class="ch91">' + CHS.map(c => '<label><input type="checkbox" value="' + E(c) + '"' + (!pre.chs || pre.chs.includes(c) ? ' checked' : '') + '> ' + E(c) + '</label>').join('') + '</div>'
     + '<label>마감 <span class="muted" style="font-weight:400">(선택)</span></label><input id="cf91d" type="date" value="' + E(pre.due || '') + '">'
-    + '<label>메모</label><textarea id="cf91t" rows="3" placeholder="예: 소진 후 종료 · 재입고 없음">' + E(pre.t || '') + '</textarea><div class="err" id="cf91e" role="alert"></div><div class="row50"><button type="button" class="btn pri" id="cf91s">올리기</button><button type="button" class="btn" id="cf91x">취소</button></div>');
+    + '<label>메모</label><textarea id="cf91t" rows="3" placeholder="예: 소진 후 종료 · 재입고 없음">' + E(pre.t || '') + '</textarea><div class="err" id="cf91e" role="alert"></div><div class="row50"><button type="button" class="btn pri" id="cf91s">' + (pre.id ? '저장' : '올리기') + '</button><button type="button" class="btn" id="cf91x">취소</button></div>');
   const err = m => { $('#cf91e').textContent = m || ''; };
   $('#cf91x').onclick = () => D.classList.remove('on');
   $('#cf91s').onclick = async () => { const n = $('#cf91n').value.trim(), chs = $$('.ch91 input:checked', D).map(i => i.value); if (!n) return err('상품을 적어 주세요.'); if (!chs.length) return err('채널을 하나 이상 골라 주세요.'); const b = $('#cf91s'); b.disabled = true; err('저장 중…');
-    try { await ctAdd({ k: $('#cf91k').value, n, c: $('#cf91c').value.trim(), chs, due: $('#cf91d').value, t: $('#cf91t').value.trim(), src: pre.src || '' }); D.classList.remove('on'); toast('채널 작업 요청을 올렸어요'); } catch (e) { b.disabled = false; err(t.errTxt ? t.errTxt(e) : '저장 실패'); } };
+    const o = { k: $('#cf91k').value, n, c: $('#cf91c').value.trim(), chs, due: $('#cf91d').value, t: $('#cf91t').value.trim(), src: pre.src || '' };
+    try { if (pre.id) { await ctEdit(pre.id, o); toast('고쳤어요'); } else { await ctAdd(o); toast('채널 작업 요청을 올렸어요'); } D.classList.remove('on'); } catch (e) { b.disabled = false; err(t.errTxt ? t.errTxt(e) : '저장 실패'); } };
 }
 function oform() {
   const t = T(); if (!t || !t.dr_) return; const O = own(), md_ = Object.keys((ST && ST.users) || {}).map(k => ST.users[k]).filter(u => u && u.email).sort((a, b) => ((F.teamOf && F.teamOf((a.email || '').toLowerCase()) === 'md') ? 0 : 1) - ((F.teamOf && F.teamOf((b.email || '').toLowerCase()) === 'md') ? 0 : 1) || String(a.name || '').localeCompare(String(b.name || '')));
@@ -94,17 +107,27 @@ document.addEventListener('click', async e => {
   const f = e.target.closest('[data-ct91f]'); if (f) { CF = f.dataset.ct91f; $$('#ct91t button').forEach(b => b.classList.toggle('on', b === f)); const el = $('#ct91'); if (el) el.innerHTML = clist(); return; }
   if (e.target.closest('[data-ct91new]')) return cform(); if (e.target.closest('[data-ct91own]')) return oform();
   const k = e.target.closest('[data-ct91k]'); if (k && !k.disabled) { const [id, c] = k.dataset.ct91k.split('|'), t = tasks().find(x => x.id === id); if (!t) return; const v = t.ch[c], nv = v === 0 ? 1 : v === 1 ? 2 : 0; k.disabled = true; try { await ctMark(id, c, nv); } catch (er) { k.disabled = false; toast(T().errTxt ? T().errTxt(er) : '저장 실패'); } return; }
+  const ed2 = e.target.closest('[data-ct92e]'); if (ed2) { const t = tasks().find(x => x.id === ed2.dataset.ct92e); if (t) cform({ id: t.id, k: t.k, n: t.n, c: t.c, t: t.t, due: t.due, chs: Object.keys(t.ch), src: t.src }); return; }
+  const mn = e.target.closest('[data-ct92m]'); if (mn) { mn.disabled = true; try { await ctMine(mn.dataset.ct92m); toast('내 채널 완료'); } catch (er) { mn.disabled = false; toast('저장 실패'); } return; }
   const d = e.target.closest('[data-ct91del]'); if (d) { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = '한 번 더'; return; } try { await ctDel(d.dataset.ct91del); toast('지웠어요'); } catch (er) { toast('지우기 실패'); } }
 });
-css('css91ct', '.ct91 th.cc,.ct91 td.cc{text-align:center;padding-left:4px;padding-right:4px;font-size:11.5px;line-height:1.25}.ct91 .ow{font-weight:400;color:var(--ink2);font-size:10.5px}.ck91{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-2,rgba(17,17,17,.18));background:var(--card,#fff);font:inherit;font-weight:700;cursor:pointer;color:var(--ink2)}.ck91.s1{background:#111;border-color:#111;color:#fff}.ck91.s2{background:var(--card-2,#eee);border-color:transparent}.ck91.s0:hover{border-color:#111}.ck91:disabled{cursor:default}.ct91 tr.dn91 td{opacity:.55}.lk91{font:inherit;font-size:12px;color:var(--ink2);background:none;border:0;cursor:pointer;text-decoration:underline}.ch91{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:6px}.ch91 label{display:inline-flex;align-items:center;gap:5px;font-weight:500;margin:0;font-size:13px}html.dark .ck91.s1{background:#f4f4f2;color:#111}');
+css('css91ct', '.ct91 th.cc,.ct91 td.cc{text-align:center;padding-left:4px;padding-right:4px;font-size:11.5px;line-height:1.25}.ct91 .ow{font-weight:400;color:var(--ink2);font-size:10.5px}.ck91{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-2,rgba(17,17,17,.18));background:var(--card,#fff);font:inherit;font-weight:700;cursor:pointer;color:var(--ink2)}.ck91.s1{background:#111;border-color:#111;color:#fff}.ck91.s2{background:var(--card-2,#eee);border-color:transparent}.ck91.s0:hover{border-color:#111}.ck91:disabled{cursor:default}.ct91 tr.dn91 td{opacity:.55}.lk91{font:inherit;font-size:12px;color:var(--ink2);background:none;border:0;cursor:pointer;text-decoration:underline}.ch91{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:6px}.ch91 label{display:inline-flex;align-items:center;gap:5px;font-weight:500;margin:0;font-size:13px}html.dark .ck91.s1{background:#f4f4f2;color:#111}.ed92{font:inherit;font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit}.ed92:hover{text-decoration:underline;text-underline-offset:3px}.mn92{display:block;margin-top:5px;font:inherit;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line-2,rgba(17,17,17,.15));background:var(--card,#fff);cursor:pointer}.mn92:hover{background:#111;color:#fff}.ct91 tr.lt92 td:first-child{box-shadow:inset 3px 0 0 #D92D20}.lt92d{color:#D92D20;font-weight:600}');
 
 // ================= 2) 판매중단 → 품절 요청 =================
-window.addEventListener('pb-stopset', e => { const d = e.detail || {}; if (d.k !== '판매중단' || !canCT()) return; if (tasks().some(t => t.k === '품절' && t.n === d.n && !isDone(t))) return;
+window.addEventListener('pb-stopset', e => { const d = e.detail || {}; if (d.k === '-' && canCT()) return resume(d.n); if (d.k !== '판매중단' || !canCT()) return; if (tasks().some(t => t.k === '품절' && t.n === d.n && !isDone(t))) return;
   let b = $('#sq91'); if (b) b.remove(); b = document.createElement('div'); b.id = 'sq91'; b.setAttribute('role', 'status');
   b.innerHTML = '<div><b>' + E(d.n) + '</b> — 판매중단으로 바꿨어요.<br>채널 품절 처리 요청도 만들까요?</div><div class="bt"><button type="button" class="btn pri" data-sq91="go">품절 요청 만들기</button><button type="button" class="btn" data-sq91="edit">채널 골라서</button><button type="button" class="btn" data-sq91="no">안 함</button></div>';
   document.body.appendChild(b); b.onclick = async ev => { const a = ev.target.closest('[data-sq91]'); if (!a) return; const k = a.dataset.sq91; b.remove(); if (k === 'no') return; if (k === 'edit') return cform({ k: '품절', n: d.n, t: '판매중단 결정', src: 'stop' });
     try { await ctAdd({ k: '품절', n: d.n, t: '판매중단 결정', src: 'stop' }); toast('채널 작업 요청에 품절 요청을 올렸어요'); } catch (er) { toast(T().errTxt ? T().errTxt(er) : '저장 실패'); } };
   clearTimeout(b._t); b._t = setTimeout(() => { if (b.isConnected) b.remove(); }, 20000); });
+// v92: 판매중단을 풀면 — 전에 품절 요청한 채널로 '판매 재개' 요청 제안
+function resume(n) { const T0 = tasks().filter(t => t.k === '품절' && t.n === n); if (!T0.length || tasks().some(t => t.k === '판매 재개' && t.n === n && !isDone(t))) return; const chs = []; T0.forEach(t => Object.keys(t.ch).forEach(c => { if (t.ch[c] !== 2 && !chs.includes(c)) chs.push(c); }));
+  let b = $('#sq91'); if (b) b.remove(); b = document.createElement('div'); b.id = 'sq91'; b.setAttribute('role', 'status');
+  b.innerHTML = '<div><b>' + E(n) + '</b> — 판매중단을 풀었어요.<br>품절 처리했던 ' + chs.length + '개 채널에 판매 재개 요청도 만들까요?</div><div class="bt"><button type="button" class="btn pri" data-sq92="go">판매 재개 요청 만들기</button><button type="button" class="btn" data-sq92="edit">채널 골라서</button><button type="button" class="btn" data-sq92="no">안 함</button></div>';
+  document.body.appendChild(b); b.onclick = async ev => { const a = ev.target.closest('[data-sq92]'); if (!a) return; const k = a.dataset.sq92; b.remove(); if (k === 'no') return; if (k === 'edit') return cform({ k: '판매 재개', n, chs, t: '판매중단 해제', src: 'stop' });
+    try { await ctAdd({ k: '판매 재개', n, chs, t: '판매중단 해제', src: 'stop' }); toast('판매 재개 요청을 올렸어요'); } catch (er) { toast('저장 실패'); } };
+  setTimeout(() => { if (b.isConnected) b.remove(); }, 20000); }
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const r = $('#rc91'), q = $('#sq91'); if (r) { r.remove(); e.stopPropagation(); } else if (q) q.remove(); });
 css('css91sq', '#sq91{position:fixed;right:22px;bottom:22px;z-index:9998;max-width:360px;padding:14px 16px;border-radius:18px;background:var(--card,#fff);box-shadow:0 14px 40px rgba(0,0,0,.18);font-size:13px;line-height:1.5}#sq91 .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#sq91 .btn{font-size:12.5px;padding:6px 12px}@media(max-width:760px){#sq91{left:12px;right:12px;bottom:96px;max-width:none}}');
 
 // ================= 3) 재무팀 요청 처리 상태 =================
@@ -175,7 +198,7 @@ css('css91r', '[data-rf91] svg{fill:none;stroke:currentColor;stroke-width:2;stro
 // 5-3 언어 선택 → 사이드바 설정(다크 모드 아래). 모바일 윗줄은 그대로
 function lg() { const s = $('.lb72 .lg72'), d = $('#darkRow'); if (!s || !d || $('#lgRow')) return; const r = document.createElement('div'); r.id = 'lgRow'; r.className = 'lgrow91'; r.innerHTML = '<span>언어</span>'; r.appendChild(s); const th = $('#thRow'); (th || d).insertAdjacentElement('afterend', r); }
 const lgT = setInterval(() => { lg(); if ($('#lgRow')) clearInterval(lgT); }, 400);
-css('css91l', '.lgrow91{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:6px 8px 6px 14px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);font-size:12.5px;font-weight:600}.lgrow91>span{flex:1}html.dark .lgrow91{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}.side.fold81 #lgRow{display:none}.lb72 .lg72{display:none}.lb72{height:auto;min-height:0;margin:0}.lb72:not(:has(#ln72:not(:empty))){display:none}');
+css('css91l', '.lgrow91{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:6px 8px 6px 14px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);font-size:12.5px;font-weight:600}.lgrow91>span{flex:1}html.dark .lgrow91{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}.side.fold81 #lgRow{display:none}.lb72 .lg72{display:none}#ct92a[hidden]{display:none!important}.lb72{height:auto;min-height:0;margin:0}.lb72:not(:has(#ln72:not(:empty))){display:none}');
 
 // 5-4 빈 카드는 낮게 (내용 없는 '내가 승인할 것' 같은 카드가 옆 카드 높이만큼 늘어나지 않게)
 css('css91e', '.grid>.c:has(>.empty50){align-self:start}.grid>.c>.empty50{padding:14px 0 4px;min-height:0}');
@@ -196,5 +219,12 @@ function skin(f) { let d; try { d = f.contentDocument; } catch (e) { return; } i
 function skinAll() { $$('#frames iframe').forEach(f => { if (!f._sk91) { f._sk91 = 1; f.addEventListener('load', () => setTimeout(() => skin(f), 300)); } skin(f); }); }
 setInterval(skinAll, 1500); skinAll();
 
-window.PBCT = { tasks, add: ctAdd, mark: ctMark, form: cform, mineOpen, CHS };
+// v92: 상품 서랍(이름 밑)에 이 상품의 진행 중 채널 작업
+function prLine() { const dr = $('#prdr'); if (!dr || !dr.classList.contains('on')) return; const n = dr.dataset.pn, hd = $('.hd', dr); if (!n || !hd) return; const L = tasks().filter(t => t.n === n && !isDone(t));
+  let w = $('.ct92p', hd); const h = L.length ? '<span class="l">채널 작업</span>' + L.map(t => '<span class="pill ' + (KC[t.k] || '') + '">' + E(t.k) + ' · ' + pend(t).length + '곳 남음' + (late(t) ? ' · 마감 지남' : '') + '</span>').join('') + '<button type="button" data-go="chtask">보기 →</button>' : '';
+  if (!h) { if (w) w.remove(); return; } if (!w) { w = document.createElement('div'); w.className = 'ct92p'; hd.appendChild(w); } if (w._h !== h) { w.innerHTML = h; w._h = h; } }
+csubs.add(prLine); document.addEventListener('click', () => setTimeout(prLine, 80), true); setInterval(prLine, 2500);
+css('css92p', '.ct92p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12px}.ct92p .l{font-weight:600;margin-right:2px}.ct92p button{font:inherit;font-size:12px;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--ink2)}');
+csubs.add(() => { if (window.PBNOTI) window.PBNOTI(); });
+window.PBCT = { tasks, add: ctAdd, mark: ctMark, form: cform, mineOpen, CHS, late, pend, isDone };
 })();
