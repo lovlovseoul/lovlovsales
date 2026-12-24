@@ -2535,8 +2535,10 @@ function sigPromo(DM,br,d){var M=DM&&DM[d.slice(0,7)];if(!M)return [];var c=M.co
 function dayAmt(DM,d){var M=DM&&DM[d.slice(0,7)],x=M&&M.combined.dayTotals[d];return x&&x.amt?x.amt:null}
 function cmp34(DM,br,d){var w=addD(d,-7),pw=sigPromo(DM,br,w);if(!pw.length||sigPromo(DM,br,d).length)return null;
  var amt=dayAmt(DM,d),old=pct(amt,dayAmt(DM,w)),nm=pw.map(function(p){return chT(p.ch,p.t)}).join('·');
- for(var k=2;k<=6;k++){var b=addD(d,-7*k);if(sigPromo(DM,br,b).length)continue;var ba=dayAmt(DM,b);if(!ba)continue;
-  return emv(pct(amt,ba),'평소 '+wdOf(d)+'요일('+md(b)+') 대비')+'<span class="cmpx">지난주('+md(w)+')는 '+nm+' 중'+(old!=null?' ('+(old>=0?'▲':'▼')+Math.abs(old).toFixed(0)+'%)':'')+'</span>'}
+ // v90: 행사 없던 같은 요일 하루가 아니라 최근 3번(2~8주 전) 평균과 비교 — 하루짜리는 들쭉날쭉해서
+ var B=[];for(var k=2;k<=8&&B.length<3;k++){var b=addD(d,-7*k);if(sigPromo(DM,br,b).length)continue;var ba=dayAmt(DM,b);if(ba)B.push([b,ba])}
+ if(B.length){var av=B.reduce(function(s,x){return s+x[1]},0)/B.length;
+  return '<span title="'+B.map(function(x){return md(x[0])+' '+Math.round(x[1]/1e4).toLocaleString()+'만'}).join(' · ')+'">'+emv(pct(amt,av),'평소 '+wdOf(d)+'요일'+(B.length>1?' '+B.length+'번 평균':'('+md(B[0][0])+')')+' 대비')+'</span><span class="cmpx">지난주('+md(w)+')는 '+nm+' 중'+(old!=null?' ('+(old>=0?'▲':'▼')+Math.abs(old).toFixed(0)+'%)':'')+'</span>'}
  return '<span class="cmpx">지난주('+md(w)+')는 '+nm+' 중 — 비교 생략</span>'}
 var _bh34=briefHTML;briefHTML=function(){var h=_bh34();if(!h||!DATA.L)return h;
  var a=lastDay(DATA.L),x=cmp34(DATA.L,'로브로브',a.d);if(x)h=h.replace(/(로브로브 실결제<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+x+p3});
@@ -2796,13 +2798,15 @@ function ret41(j){var el=$('#hRet');if(!el)return;var a=j.ret['로브로브']||{
  el.innerHTML=(el.querySelector('.hedt')?el.querySelector('.hedt').outerHTML:'')+h}
 function files41(j){var el=$('#hFiles');if(!el)return;var F=j.files||{},bad=0;
  var ch=function(L){return L.map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41(x.ch)+'</i>';if(x.st==='chk'){bad++;return '<i class="bad" title="평소엔 매일 팔리는데 0원 — 파일이 빠졌는지 확인">⚠ '+E41(x.ch)+' 0원</i>'}return '<i class="mu" title="판매 없음">'+E41(x.ch)+' 판매 없음</i>'}).join('')};
- var rt=(F.ret||[]).map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+'</i>';bad++;return '<i class="bad" title="반품 파일을 '+md(x.to)+'까지만 받음">⚠ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+' '+md(x.to)+'까지</i>'}).join('');
+ // v90: 안 들어온 반품 파일은 어디서 받는지 바로 보이게 (어사이드·사람 둘 다 같은 기준)
+ var RCP={'자사몰':'카페24 반품관리 · 기간 반품신청일 · CS상태 반품완료 · 양식 \'환불확인용\' + 네이버페이센터 반품관리 · 조회 반품요청일 · 반품완료','퀸잇':'파트너센터 반품 \'반품 완료\' 목록 엑셀 (암호 0508 · 접수일 기준)','지그재그':'파트너센터 반품 엑셀 — 스토어배송·직진배송 따로','네이버':'스마트스토어 반품관리 반품완료 엑셀 (암호 0000)','SSF':'파트너오피스 클레임 완료 목록 (클레임완료일·환불금액)'},rcpL=[];
+ var rt=(F.ret||[]).map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+'</i>';bad++;if(RCP[x.ch]&&rcpL.indexOf(x.ch)<0)rcpL.push(x.ch);return '<i class="bad" title="반품 파일을 '+md(x.to)+'까지만 받음'+(RCP[x.ch]?' · 받는 곳: '+RCP[x.ch]:'')+'">⚠ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+' '+md(x.to)+'까지</i>'}).join('');
  var stk=DATA.stock&&DATA.stock.asof,old=stk&&(Date.now()-new Date(stk.replace(' ','T')+':00+09:00'))>36e5*30;if(old)bad++;
  var pd=(F.pending||[]);bad+=pd.length;
  var h='<div class="ch"><h2>받을 파일</h2><span class="pill">'+md(j.day)+' 마감 기준'+(bad?' · 확인 '+bad+'건':' · 다 받음')+'</span></div><div class="x41">'+
  '<div class="lb">판매 · 로브로브</div><div class="chs">'+ch((F.sales||{})['로브로브']||[])+'</div>'+
  '<div class="lb">판매 · 레세터</div><div class="chs">'+ch((F.sales||{})['레세터']||[])+'</div>'+
- '<div class="lb">반품 완료 파일</div><div class="chs">'+rt+'</div>'+
+ '<div class="lb">반품 완료 파일</div><div class="chs">'+rt+'</div>'+(rcpL.length?'<div class="rcp90">'+rcpL.map(function(c){return '<div><b>'+E41(c)+'</b> '+E41(RCP[c])+'</div>'}).join('')+'<div class="sm muted">반품이 없던 날도 파일을 받아야 \'받음\'으로 바뀌어요</div></div>':'')+
  '<div class="lb">현재고 (이지어드민)</div><div class="chs"><i class="'+(old?'bad':'ok')+'">'+(old?'⚠ ':'✓ ')+(stk?E41(stk.slice(5).replace('-','/'))+' 파일':'없음')+'</i></div>'+
  pd.map(function(x){return '<div class="pd">⚠ '+E41(x.t)+'</div>'}).join('')+'</div>';
  el.innerHTML=(el.querySelector('.hedt')?el.querySelector('.hedt').outerHTML:'')+h}
@@ -3549,7 +3553,7 @@ function leavePage() {
   const used = mine.filter(l => !l.cx && DEDT(l.type) && l.status === "승인" && l.date.slice(0, 4) === Y).reduce((a, l) => a + (l.days || 0), 0);
   const wait = mine.filter(l => !l.cx && DEDT(l.type) && l.status === "대기").reduce((a, l) => a + (l.days || 0), 0);
   const todo = LST.leaves.filter(l => l.status === "대기" && (l.next || "").toLowerCase() === mail);
-  const qm = window.PBQ && PBQ.mine(Y), bal = '<div class="c s5"><div class="ch"><h2>내 연차</h2><span class="pill">' + Y + "년</span></div><div class=\"bal\"><div class=\"k dk\"><div class=\"l\">남은 연차</div>" + (qm && qm.set ? "<div class=\"v\">" + PBQ.fmt(qm.left) + "<small>일</small></div>" : "<div class=\"v\" style=\"font-size:15px\">일수 넣기 전</div>") + "</div><div class=\"k\"><div class=\"l\">사용 (승인)</div><div class=\"v\">" + (qm && qm.set ? PBQ.fmt(qm.est ? qm.used : qm.pm ? qm.used : qm.p + used) : used) + "<small>일</small></div></div><div class=\"k\"><div class=\"l\">승인 대기</div><div class=\"v\">" + wait + '<small>일</small></div></div></div><div class="sm muted" style="margin-top:12px">' + (qm && qm.set ? "총 " + PBQ.fmt(qm.t) + "일" + (qm.br && PBQ.brTxt ? " (" + PBQ.brTxt(qm.br) + ")" : "") + (qm.est ? " · 입사일로 계산한 예상" : qm.pm ? " · 연차관리대장" + (qm.at ? " " + qm.at : "") + " 기준" + (qm.gx ? " + 그룹웨어 휴가 " + PBQ.fmt(qm.gx) + "일" : "") : qm.p ? " · 그룹웨어 전에 쓴 " + PBQ.fmt(qm.p) + "일 포함" : "") : "총 연차 일수는 재무팀이나 관리자가 넣어요") + ' · 반차 = 0.5일 · 주말은 빼고 계산 (공휴일은 직접 빼서 신청)</div></div>';
+  const qm = window.PBQ && PBQ.mine(Y), bal = '<div class="c s5"><div class="ch"><h2>내 연차</h2><span class="pill">' + Y + "년</span></div><div class=\"bal\"><div class=\"k dk\"><div class=\"l\">남은 연차</div>" + (qm && qm.set ? "<div class=\"v\">" + PBQ.fmt(qm.left) + "<small>일</small></div>" : "<div class=\"v\" style=\"font-size:15px\">일수 넣기 전</div>") + "</div><div class=\"k\"><div class=\"l\">사용 (승인)</div><div class=\"v\">" + (qm && qm.set ? PBQ.fmt(qm.est ? qm.used : qm.pm ? qm.used : qm.p + used) : used) + "<small>일</small></div></div><div class=\"k\"><div class=\"l\">승인 대기</div><div class=\"v\">" + wait + '<small>일</small></div></div></div><div class="sm muted" style="margin-top:12px">' + (qm && qm.set ? "총 " + PBQ.fmt(qm.t) + "일" + (qm.br && PBQ.brTxt ? " (" + PBQ.brTxt(qm.br) + ")" : "") + (qm.est ? " · 입사일로 계산한 예상" : qm.pm ? " · 연차관리대장" + (qm.at ? " " + qm.at : "") + " 기준" + (qm.gx ? " + 그룹웨어 휴가 " + PBQ.fmt(qm.gx) + "일" : "") : qm.p ? " · 그룹웨어 전에 쓴 " + PBQ.fmt(qm.p) + "일 포함" : "") : "총 연차 일수는 재무팀이나 관리자가 넣어요") + ' · 반차 = 0.5일 · 주말은 빼고 계산 (공휴일은 직접 빼서 신청)</div>' + ((x => x ? '<div class="ex90m' + (x.hot ? '' : ' w') + '">' + E(PBQ.expTxt(x)) + (x.n > 0 ? ' <span>— 쓸 날을 정해 휴가 신청해 주세요</span>' : '') + '</div>' : '')(window.PBQ && PBQ.exp && qm && qm.set ? PBQ.exp(Y) : null)) + '</div>';
   const appr = '<div class="c s7"><div class="ch"><h2>내가 승인할 것</h2><span class="pill' + (todo.length ? " wait" : "") + '">' + todo.length + "</span></div>" + (todo.length ? '<div class="list">' + todo.map(l => '<div class="row"><div class="t" data-lo68="' + l.id + '" style="cursor:pointer"><b>' + E(l.name) + " · " + E(leaveTxt(l)) + "</b><span>" + E(TEAMN[l.team] || "팀 미지정") + (l.reason ? " · " + E(l.reason) : "") + " · " + lineTxt(l) + '</span></div><button class="btn pri" data-ok51="' + l.id + '">승인</button><button class="btn" data-no51="' + l.id + '">반려</button></div>').join("") + "</div>" : '<div class="empty50">승인할 휴가가 없어요.</div>') + "</div>";
   const hist = '<div class="c s12"><div class="ch"><h2>내 신청 내역</h2></div>' + (mine.length ? '<div class="list">' + mine.slice(0, 60).map(l => '<div class="row"><div class="t" data-lo68="' + l.id + '" style="cursor:pointer"><b>' + E(leaveTxt(l)) + "</b><span>" + lineTxt(l) + (l.reason ? " · " + E(l.reason) : "") + (l.why ? " · 반려 사유: " + E(l.why) : "") + (l.chW ? " · 변경 신청 결재 중" : "") + (+l.cn > 0 ? " · 메모 " + l.cn : "") + "</span></div>" + stPill(l.status) + (l.status === "승인" && !l.cx && !l.chW ? '<button class="btn" data-ch68="' + l.id + '">변경 신청</button>' : "") + (l.status === "대기" ? '<button class="btn" data-cx51="' + l.id + '">신청 취소</button>' : "") + "</div>").join("") + "</div>" : '<div class="empty50">아직 신청한 휴가가 없어요.</div>') + "</div>";
   const rq = isFinMe() ? LST.leaves.filter(l => l.status === "승인" && !l.recv) : [];
@@ -3702,8 +3706,8 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="appr_fs.js?v=1218c" defer></script>
 <script src="reqs_fs.js?v=1219a" defer></script>
 <script src="cost_fs.js?v=1221a" defer></script>
-<script src="leave_fs.js?v=1222d" defer></script>
-<script src="seat_fs.js?v=1222c" defer></script>
+<script src="leave_fs.js?v=1224a" defer></script>
+<script src="seat_fs.js?v=1224a" defer></script>
 <script src="cal_fs.js?v=1222b" defer></script>
 <script src="stop_fs.js?v=1224a" defer></script>
 <script src="lang.js?v=1224a" defer></script>
@@ -3730,4 +3734,26 @@ function sync(){var u=document.getElementById('upd');if(!u)return;var b=document
  var h='<span class="live'+(off?' off':'')+'"></span><span class="t">화면 · 데이터 업데이트</span>'+(f&&st?'<em>'+st.textContent+'</em>':'')+'<span class="cv">'+(f?'▸':'▾')+'</span>';
  if(b.innerHTML!==h)b.innerHTML=h;b.setAttribute('aria-expanded',String(!f))}
 var T;new MutationObserver(function(){clearTimeout(T);T=setTimeout(sync,30)}).observe(side,{childList:true,subtree:true,characterData:true});sync()})();</script>
+<style id="v90rcp">.rcp90{margin:6px 0 4px;padding:8px 10px;border-radius:12px;background:var(--card-2,rgba(17,17,17,.04));font-size:12px;line-height:1.6}.rcp90 b{font-weight:600;margin-right:4px}</style>
+<script id="v90dc">/* v90 (12/24 국주): 화면 맨 위 설명은 한 줄만 — 길면 '자세히'로 펼침 (휴가·전자결재·캘린더 등 3~4줄이라 첫 화면을 다 차지했음). 펼친 상태는 화면별로 이 브라우저에 기억 */
+(function(){var K='pbDc90',O={};try{O=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+var c=document.createElement('style');c.textContent='.ph p.dc90{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}.ph p.dc90.op{display:block;-webkit-line-clamp:unset}.dc90b{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:none;border:0;padding:2px 0;margin-top:2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}';document.head.appendChild(c);
+function run(){var pg=document.getElementById('page');if(!pg)return;var p=pg.querySelector('.ph>div>p');if(!p||p.dataset.dc90)return;p.dataset.dc90=1;var id=(location.hash||'#home').slice(1).split('/')[0]||'home';p.classList.add('dc90');if(O[id])p.classList.add('op');
+ requestAnimationFrame(function(){if(!p.isConnected)return;var over=p.scrollHeight>p.clientHeight+2;if(!over&&!p.classList.contains('op'))return;var b=document.createElement('button');b.type='button';b.className='dc90b';var lb=function(){b.textContent=p.classList.contains('op')?'접기':'자세히';b.setAttribute('aria-expanded',String(p.classList.contains('op')))};lb();
+  b.onclick=function(){p.classList.toggle('op');O[id]=p.classList.contains('op')?1:0;try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}lb()};p.insertAdjacentElement('afterend',b)})}
+var T;function go(){clearTimeout(T);T=setTimeout(run,40)}window.addEventListener('hashchange',go);document.addEventListener('DOMContentLoaded',function(){var pg=document.getElementById('page');if(pg)new MutationObserver(go).observe(pg,{childList:true,subtree:false});go()});go()})();</script>
+<script id="v90ver">/* v90 (12/24 국주): 새 버전 알림 띠 — 배포 뒤에도 옛 탭을 계속 쓰면 옛 계산(예: 연차)이 보여서.
+   10분마다 + 탭으로 돌아올 때(2분 간격) index.html 을 다시 받아 처음 받은 것과 다르면 아래 띠를 띄움.
+   로그인 페이지(Cloudflare Access)가 대신 오면 무시. 누르면 새로고침, '나중에'는 다음 변경 때까지 숨김 */
+(function(){if(window.__v90)return;window.__v90=1;var H0=null,last=0,hid='',shown=false;
+function hs(t){var x=0;for(var i=0;i<t.length;i+=3)x=(x*31+t.charCodeAt(i))|0;return t.length+':'+x}
+function chk(force){var n=Date.now();if(document.hidden||(!force&&n-last<12e4))return;last=n;
+ fetch(location.pathname.replace(/[^/]*$/,'')+'index.html?vc='+n,{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok&&!r.redirected?r.text():null}).then(function(t){
+  if(!t||t.length<2e5||t.indexOf('id="v90ver"')<0)return;var v=hs(t);if(H0==null){H0=v;return}if(v!==H0&&v!==hid)show(v)}).catch(function(){})}
+function show(v){if(shown)return;shown=true;var b=document.createElement('div');b.className='nv90';b.setAttribute('role','status');
+ b.innerHTML='<b>새 버전이 올라왔어요</b><span>새로고침하면 바뀐 화면·계산이 보여요</span><button type="button" class="go">새로고침</button><button type="button" class="no" aria-label="나중에">나중에</button>';
+ b.querySelector('.go').onclick=function(){location.reload()};b.querySelector('.no').onclick=function(){hid=v;shown=false;b.remove()};document.body.appendChild(b)}
+var c=document.createElement('style');c.textContent='.nv90{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-radius:999px;background:#111;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:13px;max-width:calc(100vw - 24px)}.nv90 span{opacity:.7;font-size:12.5px}.nv90 button{font:inherit;font-weight:600;border-radius:999px;padding:6px 14px;cursor:pointer;border:0;white-space:nowrap}.nv90 .go{background:#fff;color:#111}.nv90 .no{background:transparent;color:#fff;opacity:.7;padding:6px 8px}html.dark .nv90{background:#f4f4f2;color:#111}html.dark .nv90 .go{background:#111;color:#fff}html.dark .nv90 .no{color:#111}@media(max-width:760px){.nv90{bottom:96px;flex-wrap:wrap;border-radius:18px;gap:6px 10px}.nv90 span{display:none}}';document.head.appendChild(c);
+setTimeout(function(){chk(1)},4000);setInterval(function(){chk(1)},6e5);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+window.PBVER={chk:function(){chk(1)},show:show}})();</script>
 </body></html>

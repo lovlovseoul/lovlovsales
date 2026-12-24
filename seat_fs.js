@@ -85,8 +85,26 @@ function homeHTML() {
   return sec('전자결재', L1, 'approval', '처리할 전자결재가 없어요.') + sec('휴가', L2, 'leave', '처리할 휴가가 없어요.') + (L3.length ? sec('기능 요청', L3, 'reqs', '') : '')
     + hd('근무 현황', 0, 'where') + (o.length || l.length ? '<div>' + chips(o, l) + '</div>' : '<div class="sm muted">오늘 등록된 외근·휴가가 없어요.</div>');
 }
+// v90 (12/24 국주): 홈 맨 위 '나한테 온 것' 한 줄 — 결재·승인할 것, 내 연차 소멸, 오늘 자리 비운 사람·오늘 일정. 있을 때만 보이고 없으면 아예 안 그림
+function topHTML() {
+  if (!ST.ready || !ST.staff) return ''; const A = X.appr || { todo: () => [], recv: () => [] }, t = X.TODAY || today(), it = [];
+  const put = (g, k, v, hot, tt) => it.push('<button type="button" class="tp90' + (hot ? ' hot' : '') + '" data-go="' + g + '"' + (tt ? ' title="' + E(tt) + '"' : '') + '><em>' + k + '</em>' + v + '</button>');
+  const n1 = A.todo().length, n2 = A.recv().length, a = todo().length, b = recv().length, R = X.reqs, rw = R && R.wait ? R.wait().length : 0;
+  if (n1) put('approval', '결재할 문서', n1 + '건', 1); if (n2) put('approval', '처리할 문서', n2 + '건', 1); if (a) put('leave', '승인할 휴가', a + '건', 1); if (b) put('leave', '확인할 휴가', b + '건', 1); if (rw) put('reqs', '새 기능 요청', rw + '건', 0);
+  const ex = window.PBQ && PBQ.exp ? PBQ.exp(+t.slice(0, 4)) : null; if (ex && ex.n > 0) put('leave', '내 연차', ex.n + '일 12/31 소멸' + (ex.dd >= 0 ? ' · D-' + ex.dd : ''), ex.hot, PBQ.expTxt(ex));
+  const lv = offs(t), o = outs(t), aw = lv.map(x => x.n + ' ' + x.l.type + (x.w ? '(대기)' : '')).concat(o.map(x => x.n + ' ' + x.k));
+  if (aw.length) put('where', '오늘 자리 비움 ' + aw.length, E(aw.slice(0, 3).join(' · ')) + (aw.length > 3 ? ' 외 ' + (aw.length - 3) : ''), 0, aw.join(' · '));
+  if (window.PBCAL && PBCAL.list) { const ev = PBCAL.list().filter(c => c.cat !== 'leave' && c.cat !== 'out' && c.d <= t && t <= PBCAL.endOf(c)); if (ev.length) put('calendar', '오늘 일정 ' + ev.length, E(ev.slice(0, 2).map(c => (c.tm ? c.tm + ' ' : '') + (c.t || PBCAL.kindOf(c))).join(' · ')) + (ev.length > 2 ? ' 외 ' + (ev.length - 2) : ''), 0, ev.map(PBCAL.label).join(' · ')); }
+  return it.length ? '<div class="top90" role="region" aria-label="나한테 온 것"><b>나한테 온 것</b>' + it.join('') + '</div>' : '';
+}
+function top90() {
+  if (!X.cur || X.cur.id !== 'home') return;
+  const pg = $('#page'), qa = pg && $('.qa', pg); if (!qa) return; let el = $('.top90w', pg); const h = topHTML();
+  if (!h) { if (el) el.remove(); return; } if (!el) { el = document.createElement('div'); el.className = 'top90w'; qa.insertAdjacentElement('afterend', el); } if (el._h !== h) { el.innerHTML = h; el._h = h; }
+}
+if (!document.getElementById('css90t')) { const c = document.createElement('style'); c.id = 'css90t'; c.textContent = '.top90{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}.top90>b{font-size:12px;color:var(--ink2);font-weight:600;margin-right:2px}.tp90{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid var(--line-2,rgba(17,17,17,.1));background:var(--card,#fff);color:var(--ink);cursor:pointer;max-width:100%}.tp90 em{font-style:normal;font-weight:500;color:var(--ink2);font-size:12px;white-space:nowrap}.tp90:hover{border-color:var(--ink)}.tp90.hot{background:#111;color:#fff;border-color:#111}.tp90.hot em{color:rgba(255,255,255,.65)}html.dark .tp90.hot{background:#f4f4f2;color:#111}html.dark .tp90.hot em{color:rgba(0,0,0,.55)}@media(max-width:760px){.top90{gap:6px}.top90>b{width:100%}.tp90{font-size:12.5px;padding:6px 11px}}'; document.head.appendChild(c); }
 function home() {
-  if (!X.cur || X.cur.id !== 'home') return; const h = $$('#page .c h2').find(x => x.textContent.trim() === '결재 대기'), c = h && h.closest('.c'); if (!c) return;
+  if (!X.cur || X.cur.id !== 'home') return; try { top90(); } catch (e) { } const h = $$('#page .c h2').find(x => x.textContent.trim() === '결재 대기'), c = h && h.closest('.c'); if (!c) return;
   c.classList.remove('exc'); const pe = $('.ch .pill.ex', c); if (pe) pe.remove(); const mo = $('.ch .more', c); if (mo) mo.remove();
   let b = $('.seat59', c); if (!b) { Array.from(c.children).forEach(x => { if (!x.classList.contains('ch') && !x.classList.contains('hedt')) x.remove(); }); b = document.createElement('div'); b.className = 'seat59'; c.appendChild(b); } const n = homeHTML(); if (b._h !== n) { b.innerHTML = n; b._h = n; }
 }
@@ -100,6 +118,7 @@ function sync() {
   const n = ST.staff ? todo().length + recv().length : 0, q = ST.staff && X.appr ? X.appr.todo().length + X.appr.recv().length : 0, I = X.ITEM || {}; if (n + '|' + q !== last) { last = n + '|' + q; if (I.leave) I.leave.bd = n || 0; if (I.approval) I.approval.bd = q || 0; if (X.menu) X.menu(); }
   if (X.cur && X.cur.id === 'where') draw(); home(); evs();
 }
+['pb-cal', 'pb-quota'].forEach(x => window.addEventListener(x, () => { try { top90(); } catch (e) { } }));   // v90: 캘린더 일정이 바뀌면 홈 맨 위 줄도
 X.R.where = page; X.A.where = after; B.onPer('where', P, draw);
 const I = X.ITEM || {}; if (I.where) I.where.st = null; if (X.menu) X.menu();   // 전자결재 '3' 은 예시 숫자였음
 const ah = X.A.home; X.A.home = function () { if (ah) ah.apply(this, arguments); const f = () => { home(); evs(); }; f(); setTimeout(f, 400); setTimeout(f, 1500); };

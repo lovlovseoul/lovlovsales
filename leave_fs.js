@@ -14,7 +14,7 @@ function listen() {
   pendWatch(); migrate(); const L = ST.staff && LS.orgReady ? [...new Set([mail(), ...who()])].sort() : [], k = L.join(); if (k === key) return; key = k; uns.forEach(f => f()); uns = []; Object.keys(Q).forEach(x => delete Q[x]); err = '';
   L.forEach(e => uns.push(fs.onSnapshot(fs.doc(F.db, 'quota', e), s => { Q[e] = s.exists() ? s.data() : {}; redraw(); }, x => { err = x.code || x.message; redraw(); })));
 }
-let T; const redraw = () => { clearTimeout(T); T = setTimeout(() => { if (X.cur && X.cur.id === 'leave') F.refreshLeave(); }, 30); };
+let T; const redraw = () => { clearTimeout(T); T = setTimeout(() => { if (X.cur && X.cur.id === 'leave') F.refreshLeave(); window.dispatchEvent(new Event('pb-quota')); }, 30); };   // v90: pb-quota → 홈 맨 위 '내 연차 소멸'
 const n1 = v => String(Math.round(v * 10) / 10);
 // v79: 연차관리대장(엑셀)으로 넣은 사람은 월별 사용(pm)이 있어서, 달마다 '대장 vs 그룹웨어(승인 휴가+캘린더 연차)' 중 큰 쪽을 사용으로 셈
 //      → 소장님이 그룹웨어 휴가를 대장에도 적어 두어도 두 번 빠지지 않고, 대장에 아직 없는 그룹웨어 휴가는 더해짐
@@ -33,11 +33,21 @@ function of(e, Y) {
     used = pm.reduce((a, v, i) => a + Math.max(v, g[i]) + add[i], 0); gx = used - pm.reduce((a, v) => a + v, 0); }
   return { set: set || est != null, est: !set && est != null, t, p, u, w, c, hire, used, gx, pm: !!pm, br: set && q.br || null, at: set && q.at || '', src: set ? q.src || '' : est != null ? 'est' : '', base: set ? q.base || '' : 'fiscal', left: set || est != null ? t - used : 0 };
 }
+// v90 (12/24 국주): 연차 소멸 알림 — 회계연도 기준이라 올해 남은 연차는 12/31에 없어짐.
+// 단 입사 1년이 안 된 사람의 월차(대장 '금년월차' 또는 예상치)는 입사 1년 전날까지 쓸 수 있어 12/31 소멸에서 뺌.
+// 10월부터 보여 줌 (12월은 빨갛게). 사용 촉진을 안 했으면 수당 대상일 수 있음 → 재무팀 확인
+function expOf(r, Y) {
+  if (!r || !r.set || !(r.left > 0)) return null; const end = Y + '-12-31', now = dstr(new Date()); if (now > end || now < Y + '-10-01') return null;
+  let carry = 0, to = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(r.hire)) { const a1 = addM(r.hire, 12); if (a1 > end) { const mo = r.br && r.br.mo != null ? +r.br.mo || 0 : r.est ? r.t : 0; carry = Math.min(r.left, mo); const d = pdt(a1); d.setDate(d.getDate() - 1); to = dstr(d); } }
+  const n = Math.round((r.left - carry) * 2) / 2; if (n <= 0 && !carry) return null;
+  return { n: Math.max(0, n), d: end, dd: Math.round((pdt(end) - pdt(now)) / 864e5), hot: now >= Y + '-12-01', carry, to };
+}
+const expTxt = x => x ? (x.n > 0 ? '12/31에 ' + n1(x.n) + '일 소멸' + (x.dd >= 0 ? ' · D-' + x.dd : '') : '') + (x.carry ? (x.n > 0 ? ' · ' : '') + '월차 ' + n1(x.carry) + '일은 ' + x.to.slice(5).replace('-', '/') + '까지' : '') : '';
 function card(Y) {
   const L = who(); if (!L.length) return ''; const R = L.map(e => ({ e, n: F.nameByEmail(e), tm: F.teamOf(e), ...of(e, Y) })).sort((a, b) => OR.indexOf(a.tm) - OR.indexOf(b.tm) || (a.n < b.n ? -1 : 1));
   const ti = boss() ? '전 직원 연차' : myTeams().map(t => TN[t]).join('·') + ' 연차', anyC = R.some(r => r.c);
   return '<div class="c s12"><div class="ch" style="flex-wrap:wrap;gap:8px"><h2>' + ti + '</h2><span class="pill">' + Y + '년</span><div class="hb77">' + (canEdit() ? '<button type="button" class="btn" data-qx77>엑셀로 넣기</button><button type="button" class="btn" data-qe69>연차 일수 넣기</button>' : '') + '<button type="button" class="btn" data-qd77>엑셀 받기</button></div></div>' + (canEdit() ? '' : '<div class="sm muted" style="margin:-4px 0 8px">팀장·재무팀·대표에게만 보여요. 연차 일수는 재무팀·관리자가 넣어요.</div>') + (err && F.isAdminMe() ? '<div class="sm muted" style="padding:6px 0">연차 일수 저장 공간이 아직 안 열렸어요. 파이어베이스 규칙 v69를 게시하면 쓸 수 있어요.</div>' : '')
-    + '<div class="tblw"><table class="qt69"><tr><th>이름</th><th>팀</th><th>입사일</th><th class="r">총 연차</th><th class="r">사용</th>' + (anyC ? '<th class="r">캘린더 등록</th>' : '') + '<th class="r">승인 대기</th><th class="r">남은 연차</th></tr>' + R.map((r, i) => '<tr><td><span style="display:inline-flex;align-items:center;gap:8px">' + (X.av ? X.av(E(r.n.slice(0, 1)), i) : '') + E(r.n) + '</span></td><td class="sm">' + (TN[r.tm] || '미지정') + '</td><td class="sm">' + (r.hire ? E(r.hire) + ' <span class="muted">' + tenure(r.hire) + '</span>' : '<span class="muted">–</span>') + '</td>' + tdT(r) + '<td class="r"' + (r.pm ? ' title="연차관리대장 ' + n1(r.used - r.gx) + '일' + (r.gx ? ' + 대장에 없는 그룹웨어 휴가 ' + n1(r.gx) + '일' : '') + '"' : '') + '>' + n1(r.pm ? r.used : r.p + r.u) + '일' + (r.pm && r.gx ? '<small class="muted"> +' + n1(r.gx) + '</small>' : '') + '</td>' + (anyC ? '<td class="r">' + (r.c ? (r.pm ? '<span class="muted" title="대장 사용과 달마다 비교해서 사용에 셈">' + n1(r.c) + '일 포함</span>' : n1(r.c) + '일') : '–') + '</td>' : '') + '<td class="r">' + (r.w ? n1(r.w) + '일' : '–') + '</td><td class="r">' + (r.set ? '<b' + (r.left < 0 ? ' class="dn" title="초과 사용"' : '') + '>' + n1(r.left) + '일</b>' + (r.est ? '<small class="muted"> 예상</small>' : '') : '<span class="muted">일수 넣기 전</span>') + '</td></tr>').join('') + pendRows(Y, anyC) + '</table></div>'
+    + '<div class="tblw"><table class="qt69"><tr><th>이름</th><th>팀</th><th>입사일</th><th class="r">총 연차</th><th class="r">사용</th>' + (anyC ? '<th class="r">캘린더 등록</th>' : '') + '<th class="r">승인 대기</th><th class="r">남은 연차</th></tr>' + R.map((r, i) => '<tr><td><span style="display:inline-flex;align-items:center;gap:8px">' + (X.av ? X.av(E(r.n.slice(0, 1)), i) : '') + E(r.n) + '</span></td><td class="sm">' + (TN[r.tm] || '미지정') + '</td><td class="sm">' + (r.hire ? E(r.hire) + ' <span class="muted">' + tenure(r.hire) + '</span>' : '<span class="muted">–</span>') + '</td>' + tdT(r) + '<td class="r"' + (r.pm ? ' title="연차관리대장 ' + n1(r.used - r.gx) + '일' + (r.gx ? ' + 대장에 없는 그룹웨어 휴가 ' + n1(r.gx) + '일' : '') + '"' : '') + '>' + n1(r.pm ? r.used : r.p + r.u) + '일' + (r.pm && r.gx ? '<small class="muted"> +' + n1(r.gx) + '</small>' : '') + '</td>' + (anyC ? '<td class="r">' + (r.c ? (r.pm ? '<span class="muted" title="대장 사용과 달마다 비교해서 사용에 셈">' + n1(r.c) + '일 포함</span>' : n1(r.c) + '일') : '–') + '</td>' : '') + '<td class="r">' + (r.w ? n1(r.w) + '일' : '–') + '</td><td class="r">' + (r.set ? '<b' + (r.left < 0 ? ' class="dn" title="초과 사용"' : '') + '>' + n1(r.left) + '일</b>' + (r.est ? '<small class="muted"> 예상</small>' : '') + ((x => x && x.n > 0 ? '<div class="ex90' + (x.hot ? ' hot' : '') + '" title="' + E(expTxt(x)) + '">' + n1(x.n) + '일 12/31 소멸</div>' : '')(expOf(r, Y))) : '<span class="muted">일수 넣기 전</span>') + '</td></tr>').join('') + pendRows(Y, anyC) + '</table></div>'
     + '<div class="sm muted" style="margin-top:8px">남은 연차 = 총 연차 − 사용(그룹웨어 쓰기 전에 쓴 일수 + 승인된 휴가)' + (anyC ? ' − 캘린더에만 올린 연차·반차(같은 날 휴가 신청이 있으면 그쪽만 셈)' : '') + ' · 주말 빼고, 반차 0.5일' + (R.some(r => r.pm) ? ' · <b>대장</b>으로 넣은 사람: 대장 기준일까지는 달마다 대장과 그룹웨어(승인 휴가+캘린더) 중 큰 쪽, 기준일 뒤 날짜의 그룹웨어 휴가는 더해요 — 대장에 미리 적힌 휴가를 그룹웨어에 또 신청하면 두 번 빠져요' + (R.find(r => r.at) ? ' (대장 ' + E(R.find(r => r.at).at) + ' 기준)' : '') : '') + (R.some(r => r.est) ? ' · <b>예상</b> = 아직 일수를 안 넣어서 입사일로 계산한 값 (회계연도 · 지난해 못 쓴 월차 이월은 빠짐)' : '') + '</div></div>';
 }
 const BRN = { an: '연차', mo: '월차', co: '이월 월차' };
@@ -221,7 +231,10 @@ function rules() {
     + '<section><h3>생리휴가</h3><ul><li>여성 사원이 청구하면 <b>월 1일</b> · 무급</li></ul><h3 style="margin-top:14px">병가</h3><ul><li>업무 외 질병·부상으로 신청하면 <b>연 60일</b> 안에서 허가 · 무급</li><li>상해·질병으로 1주 이상 계속 결근하면 진단서를 붙여 주세요</li></ul><div class="sm muted" style="margin-top:10px">경조사·생리휴가·병가는 연차에서 빠지지 않아요.</div></section>'
     + '</div></details></div>';
 }
-window.PBQ = { of, card, mine: Y => of(mail(), Y), fmt: n1, auto, rules, brTxt };
+// 소멸 앞둔 사람 목록 (보이는 범위 = 연차 표와 같음: 본인 팀 · 재무 · 대표 · 관리자)
+const expList = Y => who().map(e => ({ e, n: F.nameByEmail(e), x: expOf(of(e, Y), Y) })).filter(o => o.x && o.x.n > 0).sort((a, b) => b.x.n - a.x.n);
+if (!document.getElementById('css90')) { const c = document.createElement('style'); c.id = 'css90'; c.textContent = '.ex90{font-size:11px;font-weight:600;color:#B54708;margin-top:2px;white-space:nowrap}.ex90.hot{color:#B42318}.ex90m{margin-top:10px;padding:9px 12px;border-radius:12px;background:#FEF3F2;color:#B42318;font-size:12.5px;font-weight:600}.ex90m.w{background:#FFFAEB;color:#B54708}.ex90m span{font-weight:400;opacity:.85}html.dark .ex90m{background:rgba(180,35,24,.2);color:#FDA29B}html.dark .ex90m.w{background:rgba(181,71,8,.2);color:#FEC84B}'; document.head.appendChild(c); }
+window.PBQ = { of, card, mine: Y => of(mail(), Y), fmt: n1, auto, rules, brTxt, exp: (Y, e) => expOf(of(e || mail(), Y), Y), expTxt, expList };
 document.addEventListener('toggle', e => { if (e.target && e.target.closest && e.target.closest('#leaveRules')) LS.rulesOpen = e.target.open; }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-qe69]')) form(); else if (e.target.closest('[data-qx77]')) importForm(); else if (e.target.closest('[data-qd77]')) exportForm(); });
 window.addEventListener('pb-cal', redraw);
