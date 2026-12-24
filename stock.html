@@ -388,6 +388,7 @@ function render(){
      <td class="${cls(sum(o,'st'))}">${N(sum(o,'st'))}</td><td class="${sum(o,'miss')?'neg':'zero'}">${N(sum(o,'miss'))}</td><td class="${cls(sum(o,'av'))}">${N(sum(o,'av'))}</td>
      <td class="l inl">${nx?N(o.flatMap(x=>x.in||[]).filter(y=>y.eta===nx.eta).reduce((a,y)=>a+y.q,0))+'장 '+md(nx.eta):''}${(()=>{if(!nx)return '';const L=o.flatMap(x=>x.in||[]).filter(y=>y.eta&&y.eta>nx.eta);if(!L.length)return '';const q=L.reduce((a,y)=>a+y.q,0),last=L.map(y=>y.eta).sort().pop();return ' <small class="zero">외 '+N(q)+'장 ~'+md(last)+'</small>'})()}${pend?(nx?' · ':'')+'일정 미정 있음':''}</td>
      <td class="hide-m inl">${o.length?soTxt(sum(o,'av'),p.v7||0):p.zzOnly?'<span class="zero">직진 창고에만 있음</span>':'<span class="bd risk warn" title="이지어드민에 이 상품 옵션이 없어 재고를 못 읽어요">이지어드민 미등록</span>'}</td><td class="hide-m inl">${(p.v7||0).toFixed(1)} / ${(p.v28||0).toFixed(1)}</td><td class="l inl hide-m">${rv?'예발 '+rv:''}</td></tr>`;
+    if(open)h+=act88(r.n);
     if(open)o.forEach(x=>{const a=alertsOf(r.n,x).find(a=>a.risk);const rvo=rsvOf(r.n,x);
       h+=`<tr class="o"><td class="l">${esc(x.c)} · ${esc(x.s)}${stopOpt(r.n,p,x)&&stopOf(r.n,p).c?' <span class="bd stop">'+esc(stopOf(r.n,p).k)+'</span>':''}</td><td class="${cls(x.st)}">${N(x.st)}</td><td class="${miss(x)?'neg':'zero'}">${N(miss(x))}</td><td class="${cls(x.av)}">${N(x.av)}</td><td class="l inl">${esc(inbTxt(x.in))}</td><td class="hide-m inl">${soTxt(x.av,(p.v7||0)*(x.sh||0))}</td><td class="hide-m inl zero">${x.sh!=null?'비중 '+Math.round(x.sh*100)+'%':''}</td><td class="l inl hide-m">${rvo?'예발 '+rvo:''}${a?(rvo?' · ':'')+'<span class="bd risk'+(a.risk[0]==='위험'?'':' warn')+'">'+esc(a.risk[0])+'</span> '+esc(a.risk[1]):''}${(()=>{const z=zzOf(r.n).filter(y=>norm(y.c)===norm(x.c)&&(norm(y.s)===norm(x.s)||szn(y.s)===szn(x.s)));const t=zzSum(z,'tot');return z.length?((rvo||a)?' · ':'')+'<span class="zzc">직진 '+N(t)+'</span>':''})()}</td></tr>`});
     if(open)h+=zzRows(r.n);
@@ -396,6 +397,11 @@ function render(){
   $('#more').innerHTML=R.length>LIM?`<button class="chip" id="mo">${R.length-LIM}개 더 보기</button>`:'';
   const mo=$('#mo');if(mo)mo.onclick=()=>{LIM+=100;render()};
 }
+// v88 (12/24 국주): 펼친 상품 밑에 '상품 서랍 열기' + 판매 상태 버튼(판매중단·소진 후 종료·리오더 안 함 — 그룹웨어 공용 목록에 바로 저장)
+let PS88=null,CS88=0;
+function ps88(){if(!PS88){try{if(parent!==window&&parent.PBSTOP&&parent.PBSTOP.quick)PS88=parent.PBSTOP}catch(e){}}if(PS88&&!CS88){CS88=1;const c=document.createElement('style');c.textContent=(PS88.css||'')+'.a88 td{background:var(--card-2,rgba(17,17,17,.03));padding:4px 12px 8px!important;text-align:left}.a88 .q87{margin:4px 0 0;background:transparent;padding:6px 0 2px}.a88 .ob88{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line,rgba(17,17,17,.12));background:var(--card,#fff);color:var(--ink,#111);cursor:pointer;margin-top:6px}';document.head.appendChild(c)}return PS88}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q87k]');if(b&&ps88()){e.preventDefault();e.stopPropagation();PS88.qClick(b)}},true);
+function act88(n){if(window.parent===window)return '';return `<tr class="o a88" data-nostp><td colspan="8"><button type="button" class="ob88" data-pbo="${esc(n)}">상품 서랍 열기 (판매·리오더·행사) →</button>${ps88()?PS88.quick(n):''}</td></tr>`}
 function qHint(){if(QM==='rng'){const a=QN!==''&&!isNaN(+QN),b=QX!==''&&!isNaN(+QX);return a&&b?`현재고 ${N(+QN)}~${N(+QX)}장`:a?`현재고 ${N(+QN)}장부터`:b?`현재고 ${N(+QX)}장까지`:'두 칸에 범위를 넣어요 (한 칸만 넣어도 돼요)'}if(QN===''||isNaN(+QN))return '숫자 넣으면 그 수량 기준으로 걸러요';const n=+QN;return QM==='ge'?`현재고 ${N(n)}장 이상`:QM==='le'?`현재고 ${N(n)}장 이하`:`현재고 ${N(n-nearTol(n))}~${N(n+nearTol(n))}장 (±${N(nearTol(n))}) · 가까운 순`}
 function chips(){
   const B=[['로브로브','로브로브'],['레세터','레세터']],X=[['miss','미송 있음'],['nrsv','미송인데 예발 없음'],['rsv','예발 걸린 것'],['out','품절·마이너스'],['avl','가용 있음'],['inb','입고 예정 있음'],['sell','최근 7일 팔린 것'],['stop','판매중단'],['nstop','판매중단 빼고']];
