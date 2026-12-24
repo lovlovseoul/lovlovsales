@@ -203,7 +203,7 @@ function openP(n){var p=list().filter(function(x){return x.n===n})[0]||J.P.filte
  var sh=S.map(function(m){return '<div class="sh"><span class="bdg '+(m.k==='stop'||m.d?'stop':'warn')+'" style="margin:0 6px 0 0">'+(m.d?'결정':m.k==='stop'?'MD 결정':'MD 메모')+'</span>'+esc(m.d?m.d+' — '+m.t:m.t)+' <span class="mu">'+esc(m.s||'')+'</span></div>'}).join('')+(S.some(function(m){return m.k==='stop'||m.d})?[]:N).map(function(x){return '<div class="sh"><span class="bdg noro" style="margin:0 6px 0 0">판매중단·리오더 없음</span>'+esc((x[1]?x[1]+' · ':'')+(x[2]||''))+' <span class="mu">'+esc(x[3]||'')+'</span></div>'}).join('');
  var oc=Object.keys(p.oc),sz={};Object.keys(p.op).forEach(function(o){var s=o.split(' / ')[1];if(s)sz[s]=(sz[s]||0)+p.op[o]});
  var h='<button class="x" aria-label="닫기">✕</button><div class="mu" style="font-size:12px;font-weight:700">'+esc(p.b)+' · 제품 이슈</div><h2>'+esc(p.n)+'</h2>'
- +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="lk" id="toProd">상품 서랍 열기 (판매·재고·리오더)</span></div>'
+ +q88(p.n)+'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="lk" id="toProd">상품 서랍 열기 (판매·재고·리오더)</span></div>'
  +'<div class="mk"><div><span>누적 반품</span><b>'+p.q+'장</b></div><div><span>누적 판매</span><b>'+p.s.toLocaleString()+'</b></div><div><span>반품률</span><b>'+(r==null?'-':r.toFixed(1)+'%')+'</b></div><div><span>불량률</span><b>'+(d==null?'-':d.toFixed(1)+'%')+'</b></div><div><span>최근 14일</span><b>'+p.r14+'장</b></div></div>'+stkLine(p)
  +'<div class="sec"><h4>결정·조치 · 메모</h4><div class="dec">'+(sh||'<div class="sh mu">공용 결정 없음</div>')
  +noteIn(p,M)+'<div id="nlist">'+noteList(p)+'</div></div></div>'
@@ -216,7 +216,7 @@ function openP(n){var p=list().filter(function(x){return x.n===n})[0]||J.P.filte
 }
 function opt(a,sel){return '<option'+(a===sel?' selected':'')+' value="'+esc(a)+'">'+esc(a)+'</option>'}
 function noteIn(p,M){var st=NB?NB.state:'off';
- if(st==='ok')return '<select id="act" aria-label="조치·결정 고르기"><option value="">메모만 남기기</option><optgroup label="조치 — 누구나">'+ACT1.map(function(a){return opt(a)}).join('')+'</optgroup>'+(NB.canDec?'<optgroup label="결정 — MD 팀장">'+ACT2.map(function(a){return opt(a)}).join('')+'</optgroup>':'')+'</select><textarea id="memo" maxlength="1000" aria-label="메모" placeholder="메모 (예: 물류 검수 강화 요청, 공장에 지퍼 사진 전달)"></textarea><div class="bt"><span class="nt" id="nmsg">이름·시각과 함께 팀 전체에 보여요.'+(NB.canDec?' 판매 중단을 재고 알림·현재고 검색 목록까지 넣으려면 채팅으로도 말해 주세요.':' 판매 중단 같은 결정은 MD 팀장만 남길 수 있어요.')+'</span><button id="save">저장</button></div>';
+ if(st==='ok')return '<select id="act" aria-label="조치·결정 고르기"><option value="">메모만 남기기</option><optgroup label="조치 — 누구나">'+ACT1.map(function(a){return opt(a)}).join('')+'</optgroup>'+(NB.canDec?'<optgroup label="결정 — MD 팀장">'+ACT2.map(function(a){return opt(a)}).join('')+'</optgroup>':'')+'</select><textarea id="memo" maxlength="1000" aria-label="메모" placeholder="메모 (예: 물류 검수 강화 요청, 공장에 지퍼 사진 전달)"></textarea><div class="bt"><span class="nt" id="nmsg">이름·시각과 함께 팀 전체에 보여요.'+(NB.canDec?' 판매중단 · 소진 후 종료 · 리오더 안 함은 맨 위 ‘판매 상태’ 버튼으로 — 누르면 모든 화면에 바로 표시돼요.':' 판매 중단 같은 결정은 MD 팀장만 남길 수 있어요.')+'</span><button id="save">저장</button></div>';
  return '<select id="act">'+ACT.map(function(a){return '<option'+(a===M.a?' selected':'')+' value="'+esc(a)+'">'+(a||'— 내 조치 선택 —')+'</option>'}).join('')+'</select><textarea id="memo" placeholder="메모 (예: 물류 검수 강화 요청, 공장에 지퍼 사진 전달)"></textarea><div class="bt"><span class="nt">'+({login:'지금은 이 브라우저에만 저장돼요. 그룹웨어 왼쪽 위에서 회사 계정으로 로그인하면 팀 전체에 보여요.',rule:'팀 공유 저장소가 아직 안 열렸어요(Firestore 규칙 v55 게시 전). 지금은 이 브라우저에만 저장돼요.',wait:'불러오는 중… 지금 저장하면 이 브라우저에만 남아요.',err:'팀 메모를 못 불러왔어요. 지금은 이 브라우저에만 저장돼요.'}[st]||'이 브라우저에만 저장돼요. 그룹웨어 안에서 열고 로그인하면 팀 전체에 보여요.')+'</span><button id="save">저장</button></div>'}
 function noteList(p){
  if(!live()){var M=mine(p);return (M.m||[]).length?'<div style="margin-top:8px">'+M.m.slice().reverse().map(function(x,i){return '<div class="memo"><span>'+esc(x.t)+'</span><span><em>'+esc(x.d)+'</em> <button class="del" data-i="'+(M.m.length-1-i)+'">삭제</button></span></div>'}).join('')+'</div>':''}
@@ -251,9 +251,16 @@ document.addEventListener('click',function(e){var t=e.target;
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 $('#q').addEventListener('input',function(e){Q=e.target.value;LIM=40;render()});
 var hp=new URLSearchParams(location.search);
+// v88 (12/24 연정 MD 요청): 판매중단 목록을 그룹웨어 공용 목록(부모 창 PBSTOP)에서 바로 읽고, 상세 창 이름 밑에 판매 상태 버튼
+var SP=null;try{if(parent!==window&&parent.PBSTOP)SP=parent.PBSTOP}catch(e){}
+function noroLive(){if(!SP||!SP.ready||!SP.ready()||!J)return;J.noro=SP.items().map(function(x){return [x.n,(x.c||[]).join(', '),x.k+(x.t?' · '+x.t:''),x.src==='doc'&&x.by?x.by:(x.since?x.since.slice(5).replace('-','/'):'')]})}
+function q88(n){return SP&&SP.quick?SP.quick(n):''}
+function st88(){if(!SP||window._st88)return;window._st88=1;var c=document.createElement('style');c.textContent=SP.css||'';document.head.appendChild(c);noroLive();
+ document.addEventListener('click',function(e){var b=e.target.closest('[data-q87k]');if(!b)return;e.preventDefault();e.stopPropagation();SP.qClick(b)},true);
+ SP.on(function(){if(!J)return;noroLive();render();var dr=$('#dr'),p=dr&&dr._p;if(p&&dr.classList.contains('on')){var m=$('#memo'),tv=m?m.value:'',y=dr.scrollTop;openP(p.n);if($('#memo'))$('#memo').value=tv;dr.scrollTop=y}})}
 Promise.all([fetch('issues.json?v='+Date.now()).then(function(r){return r.json()}),fetch('pmemo.json?v='+Date.now()).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(a){J=a[0];PM=a[1]||{};
  if(hp.get('b')==='레세터'){B='레세터';[].forEach.call(document.querySelectorAll('#btog button'),function(x){x.classList.toggle('on',x.getAttribute('data-b')==='레세터')})}
- render();var att=function(N){if(!N||window._nb)return;window._nb=1;NB=N;var was='';NB.on(function(){if(!J)return;var sm=NB.state===was;was=NB.state;render();var p=$('#dr')._p;if(p&&$('#dr').classList.contains('on')){if(sm){var n=$('#nlist');if(n)n.innerHTML=noteList(p)}else{var tv=$('#memo')?$('#memo').value:'',y=$('#dr').scrollTop;openP(p.n);if($('#memo'))$('#memo').value=tv;$('#dr').scrollTop=y}}})};window.pbNotes=att;try{if(parent!==window)att(parent.PBN)}catch(e){}
+ st88();render();var att=function(N){if(!N||window._nb)return;window._nb=1;NB=N;var was='';NB.on(function(){if(!J)return;var sm=NB.state===was;was=NB.state;render();var p=$('#dr')._p;if(p&&$('#dr').classList.contains('on')){if(sm){var n=$('#nlist');if(n)n.innerHTML=noteList(p)}else{var tv=$('#memo')?$('#memo').value:'',y=$('#dr').scrollTop;openP(p.n);if($('#memo'))$('#memo').value=tv;$('#dr').scrollTop=y}}})};window.pbNotes=att;try{if(parent!==window)att(parent.PBN)}catch(e){}
  var h0=location.hash?decodeURIComponent(location.hash.slice(1)):(hp.get('p')||'');if(h0)goP(h0)});
 function goP(n){var p=J&&J.P.filter(function(x){return nk(x.n)===nk(n)})[0];if(!p)return;if(p.b!==B){B=p.b;[].forEach.call(document.querySelectorAll('#btog button'),function(x){x.classList.toggle('on',x.getAttribute('data-b')===B)});render()}openP(p.n)}
 window.go=function(s){goP(decodeURIComponent(s||''))};

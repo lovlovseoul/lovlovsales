@@ -83,10 +83,46 @@ function form(dr, x) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-stop83]'); if (b) { e.preventDefault(); open(b.dataset.stop83 || ''); } });
 
+// ---------- v88 (12/24 연정 MD 요청·국주) 상품 이름 옆 버튼 한 번으로 판매중단 · 소진 후 종료 · 리오더 안 함 (공용 목록에 바로 저장)
+const who = () => (F.nameOf && F.ST && F.ST.user ? F.nameOf(F.ST.user) : '') + ' ' + today().slice(5).replace('-', '/');
+const put1 = (v, line) => T.save(LID, cur => { const it = { ...((cur && cur.items) || {}) }; it[nz(v.n)] = v; return { next: { items: it }, lines: [line] }; }, { n: nDoc, x: { kind: 'stoplist' } });
+async function set(n, k) { if (!can()) throw new Error('MD팀 · 관리자만 바꿀 수 있어요'); if (!KINDS.includes(k)) throw new Error('구분이 이상해요'); const o = find(n);
+  if (o && o.k === k) return; const v = nItem({ n: o ? o.n : n, k, c: o ? o.c : [], t: o ? o.t : '', since: today(), by: who(), at: new Date().toISOString().slice(0, 16) });
+  await put1(v, (o ? '수정 · ' + v.n + ' · ' + o.k + ' → ' + k : '추가 · ' + v.n + ' · ' + k) + (v.c.length ? ' (' + v.c.join(', ') + ')' : '')); }
+async function clear(n) { if (!can()) throw new Error('MD팀 · 관리자만 바꿀 수 있어요'); const o = find(n); if (!o) return; await put1(nItem({ ...o, off: true, by: who(), at: new Date().toISOString().slice(0, 16) }), '목록에서 뺌 · ' + o.n); }
+// 버튼 줄 HTML — 그룹웨어 상품 서랍(index.html) · 제품 이슈(issues.html iframe) 가 같이 씀
+function quick(n) {
+  const x = find(n), ed = can();
+  const st = x ? '<span class="q87st ' + KC[x.k] + '">' + E(x.k) + (x.c.length ? ' · 일부' : '') + '</span>' : '<span class="q87n">판매 중 · 리오더 계속</span>';
+  const info = x ? [x.c.length ? x.c.join(', ') + '만' : '', x.t, x.src === 'doc' && x.by ? x.by : x.since ? x.since.slice(5).replace('-', '/') : ''].filter(Boolean).map(E).join(' · ') : '';
+  const sig = (x ? [x.k, x.c.join(','), x.t, x.by, x.src].join('|') : '-') + '|' + (ed ? 1 : 0);   // 같은 내용이면 다시 안 그림 (해제 확인 중 상태가 안 풀리게)
+  return '<div class="q87" data-q87="' + E(n) + '" data-q87h="' + E(sig) + '" data-nostp><div class="q87r"><span class="q87l">판매 상태</span>' + st + (ed ? '<span class="q87b">' + KINDS.map(k => '<button type="button" class="q87k ' + KC[k] + (x && x.k === k ? ' on' : '') + '" data-q87k="' + k + '"' + (x && x.k === k ? ' aria-pressed="true"' : '') + '>' + k + '</button>').join('') + (x ? '<button type="button" class="q87x" data-q87k="-">해제</button>' : '') + '<button type="button" class="q87m" data-q87k="*">메모·컬러</button></span>' : '') + '</div>'
+    + (info ? '<div class="q87i">' + info + '</div>' : '') + (ed ? '' : '<div class="q87i">바꾸기는 MD팀 · 관리자만 할 수 있어요</div>') + '<div class="q87e" role="status"></div></div>';
+}
+// 눌렀을 때 — doc = 버튼이 있는 문서(iframe 이면 그 문서)
+async function qClick(b) {
+  const w = b.closest('[data-q87]'), n = w && w.dataset.q87, k = b.dataset.q87k; if (!n) return; const say = m => { const e = w.querySelector('.q87e'); if (e) e.textContent = m || ''; };
+  if (k === '*') { open(n); return; }
+  if (k === '-' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 해제'; say('해제하면 판매중단 목록에서 빠지고 리오더 계산에 다시 들어가요.'); return; }
+  w.querySelectorAll('button').forEach(y => { y.disabled = true; }); say('저장 중…');
+  try { if (k === '-') await clear(n); else await set(n, k); say(''); if (w.isConnected) reQ1(w); T.toast && T.toast(k === '-' ? n + ' — 판매중단 목록에서 뺐어요' : n + ' — ' + k + '(으)로 저장했어요 · 모두에게 보여요'); }
+  catch (e) { say(T.errTxt ? T.errTxt(e) : '저장 실패: ' + (e.code || e.message)); w.querySelectorAll('button').forEach(y => { y.disabled = false; }); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-q87k]'); if (b) { e.preventDefault(); e.stopPropagation(); qClick(b); } }, true);
+// 목록이 바뀌면 화면에 있는 버튼 줄을 다시 그림
+const reQ = doc => (doc || document).querySelectorAll('[data-q87]').forEach(w => { const t = document.createElement('div'); t.innerHTML = quick(w.dataset.q87); const q = t.firstChild; if (q.dataset.q87h === w.dataset.q87h && !w.querySelector('button:disabled')) return; [...w.querySelectorAll('.q87i')].filter(i => i.querySelector('[data-nr88]')).forEach(i => { if (!find(w.dataset.q87)) q.appendChild(i); }); w.replaceWith(q); });
+const reQ1 = w => { const t = document.createElement('div'); t.innerHTML = quick(w.dataset.q87); w.replaceWith(t.firstChild); };
+subs.add(() => reQ(document));
+const QCSS = `.q87{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:var(--card-2,rgba(17,17,17,.04))}.q87r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.q87l{font-size:12px;color:var(--ink2,#666);font-weight:500;margin-right:2px}.q87n{font-size:12.5px;color:var(--ink2,#666)}.q87b{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.q87 button{font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(17,17,17,.12));background:var(--card,#fff);color:var(--ink,#111);cursor:pointer;line-height:1.5}.q87 button:hover{border-color:#B42318}.q87 button:disabled{opacity:.5;cursor:default}
+.q87 .q87k.k1.on{background:#B42318;border-color:#B42318;color:#fff}.q87 .q87k.k2.on{background:#FDE7E4;border-color:#F4B4AC;color:#B42318}.q87 .q87k.k3.on{background:rgba(17,17,17,.1);border-color:transparent}.q87 .q87x{color:#B42318}.q87 .q87m{color:var(--ink2,#666);font-weight:500}
+.q87st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.6;background:#B42318;color:#fff}.q87st.k2{background:#FDE7E4;color:#B42318}.q87st.k3{background:rgba(17,17,17,.08);color:var(--ink2,#555)}html.dark .q87st.k2{background:rgba(180,35,24,.25);color:#FDA29B}html.dark .q87st.k3{background:rgba(255,255,255,.12)}
+.q87i{font-size:11.5px;color:var(--ink2,#666);margin-top:5px}.q87e{font-size:11.5px;color:#B42318}.q87e:empty{display:none}html.dark .q87 .q87k.k2.on{background:rgba(180,35,24,.25);color:#FDA29B}`;
+
 // ---------- 그룹웨어 화면 안 상품 이름 옆 표시 (stopmark.js 와 같은 방식, #page 안)
 const st = document.createElement('style'); st.textContent = `.l83{display:flex;flex-direction:column}.r83{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.r83>div{flex:1;min-width:0}.r83 b{font-weight:600}.c83{font-size:11.5px;color:var(--ink2);margin-left:4px}.f83{padding:12px 14px;border-radius:14px;background:var(--card-2);margin:12px 0}
 .stp83{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;line-height:1.6;vertical-align:1px;white-space:nowrap;background:#B42318;color:#fff}.stp83.k2{background:#FDE7E4;color:#B42318}.stp83.k3{background:rgba(17,17,17,.08);color:var(--ink2)}html.dark .stp83.k2{background:rgba(180,35,24,.25);color:#FDA29B}html.dark .stp83.k3{background:rgba(255,255,255,.12)}`;
-document.head.appendChild(st);
+st.textContent += QCSS; document.head.appendChild(st);
 function mark(root) {
   if (!root || !merged.length) return; const M = {}; merged.forEach(x => { M[nz(x.n)] = x; });
   root.querySelectorAll('.stp83').forEach(b => b.remove());
@@ -101,5 +137,5 @@ const remark = () => { clearTimeout(mt); mt = setTimeout(() => { const pg = docu
 const pg0 = document.getElementById('page'); if (pg0) new MutationObserver(ms => { if (busy) return; if (ms.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.nodeType === 1 && n.classList && n.classList.contains('stp83')))) return; remark(); }).observe(pg0, { childList: true, subtree: true });
 window.addEventListener('pb-stop', remark);
 
-window.PBSTOP = { items, find, ready, on: f => { subs.add(f); return () => subs.delete(f); }, open, can, mark, kinds: KINDS };
+window.PBSTOP = { items, find, ready, on: f => { subs.add(f); return () => subs.delete(f); }, open, can, mark, kinds: KINDS, set, clear, quick, qClick, reQ, css: QCSS };
 })();
