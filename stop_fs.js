@@ -105,7 +105,7 @@ async function qClick(b) {
   if (k === '*') { open(n); return; }
   if (k === '-' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 해제'; say('해제하면 판매중단 목록에서 빠지고 리오더 계산에 다시 들어가요.'); return; }
   w.querySelectorAll('button').forEach(y => { y.disabled = true; }); say('저장 중…');
-  try { if (k === '-') await clear(n); else await set(n, k); say(''); if (w.isConnected) reQ1(w); T.toast && T.toast(k === '-' ? n + ' — 판매중단 목록에서 뺐어요' : n + ' — ' + k + '(으)로 저장했어요 · 모두에게 보여요'); }
+  try { if (k === '-') await clear(n); else await set(n, k); say(''); if (w.isConnected) reQ1(w); window.dispatchEvent(new CustomEvent('pb-stopset', { detail: { n, k } }));   /* v91: 판매중단이면 채널 품절 요청 제안 */ T.toast && T.toast(k === '-' ? n + ' — 판매중단 목록에서 뺐어요' : n + ' — ' + k + '(으)로 저장했어요 · 모두에게 보여요'); }
   catch (e) { say(T.errTxt ? T.errTxt(e) : '저장 실패: ' + (e.code || e.message)); w.querySelectorAll('button').forEach(y => { y.disabled = false; }); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-q87k]'); if (b) { e.preventDefault(); e.stopPropagation(); qClick(b); } }, true);

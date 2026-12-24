@@ -1689,6 +1689,9 @@ function buildNoti(){var N=[],J=DATA.stock||{},al=J.alerts||[],tm=addD(TODAY,1),
   Object.keys(best).forEach(function(pl){var b=best[pl],seg=b.k.split('|').slice(1).filter(function(x){return x!=='전체'}).join(' ');add('ranking','랭킹 TOP10 — '+pl+(seg?' '+seg:'')+' '+b.r+'위',b.p[0]+' · '+b.p[1],'ranking','rn'+rk.date+pl)})}
  return N}
 var NOTIX=[];
+// v91: 알림 읽음을 계정(users/{내 uid}.ns91)에 저장 → PC에서 읽으면 폰에서도 읽음
+function ns91put(){var F=window.PBFS;if(!F||!F.ST||!F.ST.user||!F.ST.staff)return;var K=Object.keys(NSEEN);if(K.length>400){K=K.slice(-400);var o={};K.forEach(function(k){o[k]=1});NSEEN=o}try{F.fs.setDoc(F.fs.doc(F.db,'users',F.ST.user.uid),{ns91:K},{merge:true}).catch(function(){})}catch(e){}}
+window.addEventListener('pb-users',function(){var F=window.PBFS,u=F&&F.ST&&F.ST.user&&F.ST.users[F.ST.user.uid];if(!u||!Array.isArray(u.ns91))return;var ch=0;u.ns91.forEach(function(k){if(!NSEEN[k]){NSEEN[k]=1;ch=1}});if(ch){try{localStorage.setItem('pbSeen',JSON.stringify(NSEEN))}catch(e){}setBadge()}});
 function setBadge(){NCNT=NOTI16.filter(function(n){return !NSEEN[n.k]}).length;var c=$('#nbtn .cnt'),nb=$('#nbtn');if(nb){if(c)c.remove();if(NCNT)nb.insertAdjacentHTML('beforeend','<span class="cnt">'+NCNT+'</span>')}var t=$('#tbCnt');if(t){t.textContent=NCNT;t.hidden=!NCNT}}
 LOAD.then(function(){NOTI16=buildNoti();setBadge()});
 function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.id='noti';n.className='noti';document.body.appendChild(n)}
@@ -1696,9 +1699,9 @@ function openNoti(){var n=$('#noti');if(!n){n=document.createElement('aside');n.
  n.innerHTML='<div class="hd">'+ic('bell')+'<b>알림</b><span class="pill">'+(un?un+' 새 알림':'모두 읽음')+'</span><button class="x" style="margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card-2)" aria-label="닫기">✕</button></div><div class="ls">'
   +(NOTI16.length?NOTI16.map(function(x){return '<button class="it'+(NSEEN[x.k]?'':' un')+'" data-go="'+x.go+'"><span class="ic">'+ic(x.ic)+'</span><span><b>'+x.t+'</b><span>'+x.s+'</span></span></button>'}).join(''):'<div class="sm muted" style="padding:16px 20px">새 알림 없음</div>')
   +(NOTIX.length?'<div class="nsep">예시</div>':'')+NOTIX.map(function(x){return '<button class="it ex" data-go="'+x[3]+'"><span class="ic">'+ic(x[0])+'</span><span><b><u class="exu">예시</u> '+x[1]+'</b><span>'+x[2]+'</span></span></button>'}).join('')+'</div>'
-  +'<div class="sm muted" style="padding:12px 20px;border-top:1px solid var(--line)">위쪽은 대시보드 데이터로 자동 생성(행사 시작·종료, 출고 위험, 예발일 없는 미송, 입고, 랭킹 TOP10, 판매 업데이트). 열면 읽음 처리 — 이 브라우저 기준.</div>';
+  +'<div class="sm muted" style="padding:12px 20px;border-top:1px solid var(--line)">위쪽은 대시보드 데이터로 자동 생성(행사 시작·종료, 출고 위험, 예발일 없는 미송, 입고, 랭킹 TOP10, 판매 업데이트). 열면 읽음 처리 — 계정 기준이라 PC·폰 같이 읽음.</div>';
  requestAnimationFrame(function(){n.classList.add('on')});n.querySelector('.x').onclick=function(){n.classList.remove('on')};n.onclick=function(e){if(e.target.closest('[data-go]'))n.classList.remove('on')};
- NOTI16.forEach(function(x){NSEEN[x.k]=1});try{localStorage.setItem('pbSeen',JSON.stringify(NSEEN))}catch(e){}setBadge()}
+ NOTI16.forEach(function(x){NSEEN[x.k]=1;(x.kk||[]).forEach(function(k){NSEEN[k]=1})});try{localStorage.setItem('pbSeen',JSON.stringify(NSEEN))}catch(e){}setBadge();ns91put()}
 
 // ================= v17 =================
 // ---------- 이번에 바뀐 것 (닫으면 이 버전 동안 안 보임)
@@ -1813,8 +1816,25 @@ function pdrBody(p){var res=(PRES||{})[p.id],R=prepRows(p),S=p.sale,st=pstat(p),
    +'<div class="tblw"><table class="stbl"><tr><th>날짜</th><th class="r">실결제</th><th class="r">수량</th><th class="r">주문</th><th class="r">평소 대비</th></tr>'+res.days.map(function(d){return '<tr><td>'+md(d[0])+' ('+wdOf(d[0])+')'+hrMark(res,d[0])+'</td><td class="r">'+won(d[1])+'</td><td class="r">'+d[2]+'</td><td class="r">'+d[3]+'</td><td class="r">'+(res.base?(d[1]/(res.base*hrFrac(res,d[0]))).toFixed(1)+'배':'—')+'</td></tr>'}).join('')
    +'<tr class="tot"><td>합계</td><td class="r">'+won(res.amt)+'</td><td class="r">'+res.qty+'</td><td></td><td class="r">'+(res.lift?res.lift.toFixed(1)+'배':'')+'</td></tr></table></div>'
    +'<h4 class="ph4">많이 팔린 상품</h4><div class="tblw"><table class="stbl"><tr><th>상품</th><th class="r">수량</th><th class="r">실결제</th><th class="r">비중</th></tr>'+res.top.slice(0,10).map(function(t){var inS=S&&S.rows.some(function(r){return t[0].indexOf(r.n)===0});return '<tr><td>'+t[0]+(inS?' <span class="tgi">세일리스트</span>':'')+'</td><td class="r">'+t[1]+'</td><td class="r">'+won(t[2])+'</td><td class="r">'+(t[2]/Math.max(res.amt,1)*100).toFixed(0)+'%</td></tr>'}).join('')+'</table></div>';
+ if(res)rs='<div style="margin-bottom:10px"><button type="button" class="btn" data-rc91="'+p.id+'">결과 카드 (보고용)</button></div>'+rs;
+ if(res&&pstat(p)==='done')sum='<div style="margin-bottom:10px"><button type="button" class="btn pri" data-rc91="'+p.id+'">결과 카드 (보고용)</button></div>'+sum;
  var sec={sum:sum,sale:sale,prep:prep,res:rs};
  return h+'<div class="psec2">'+sec[PTAB]+'</div>'}
+// v91 (12/24 국주): 행사 결과 카드 — 목표 대비·평소 대비·TOP 5·취소·지금 품절 옵션을 한 장으로. 복사(카톡 보고)·인쇄/PDF
+function rc91(id){var p=PROMO.concat(CLRP).filter(function(x){return x.id===id})[0],res=p&&(PRES||{})[id];if(!res)return;var g=p.goal,S=p.sale,st=DATA.stock;
+ var top=res.top.slice(0,5),names={};(p.items||[]).forEach(function(n){names[n]=1});((S&&S.rows)||[]).forEach(function(r){names[r.n]=1});top.forEach(function(t){names[t[0]]=1});
+ var so=[];if(st)Object.keys(names).forEach(function(n){var P=st.P[n];if(!P)return;(P.o||[]).forEach(function(o){if((o.av||0)<=0)so.push(n+' '+o.c+(o.s&&o.s!=='FREE'?'/'+o.s:'')+(o.sj?' (미송 '+o.sj+')':''))})});
+ var ach=g?Math.round(res.amt/g*100):null,nm=(p.br==='레세터'?'레세터 · ':'')+pcn(p),per=md(res.days[0][0])+'–'+md(res.thru)+(res.full?'':' (진행 중)');
+ var txt='[행사 결과] '+nm+' ('+per+')\n실적 '+won(res.amt)+(g?' · 목표 '+won(g)+' · 달성 '+ach+'%':'')+(res.lift?' · 평소 대비 '+res.lift.toFixed(1)+'배':'')+'\n판매 '+res.qty+'장'+(res.cx&&res.cx[0]?' · 취소·환불 '+res.cx[0]+'건 '+won(res.cx[1]):'')+'\nTOP '+top.map(function(t,i){return (i+1)+') '+t[0]+' '+t[1]+'장 '+fm(t[2])}).join(' / ')+(so.length?'\n지금 품절 옵션 '+so.slice(0,8).join(', ')+(so.length>8?' 외 '+(so.length-8):''):'');
+ var kp=function(l,v,s2){return '<div><span>'+l+'</span><b>'+v+'</b>'+(s2?'<em>'+s2+'</em>':'')+'</div>'};
+ var o=document.getElementById('rc91');if(o)o.remove();o=document.createElement('div');o.id='rc91';o.setAttribute('role','dialog');o.setAttribute('aria-label','행사 결과 카드');
+ o.innerHTML='<div class="cd"><button class="x" type="button" aria-label="닫기">✕</button><div class="k0">행사 결과 · '+per+'</div><h2>'+esc20(nm)+'</h2>'
+  +'<div class="kg">'+kp('실적',fm(res.amt),res.full?'최종':md(res.thru)+'까지')+kp('목표 달성',ach!=null?ach+'%':'—',g?'목표 '+fm(g):'목표 없음')+kp('평소 대비',res.lift?res.lift.toFixed(1)+'배':'—',res.base?'평소 하루 '+fm(res.base):'')+kp('판매',res.qty+'장',res.cx&&res.cx[0]?'취소 '+res.cx[0]+'건':'')+'</div>'
+  +'<h4>많이 팔린 상품</h4><ol>'+top.map(function(t){return '<li><span>'+esc20(t[0])+'</span><b>'+t[1]+'장</b><em>'+fm(t[2])+' · '+(t[2]/Math.max(res.amt,1)*100).toFixed(0)+'%</em></li>'}).join('')+'</ol>'
+  +(so.length?'<h4>지금 품절 옵션 '+so.length+'</h4><div class="so">'+so.slice(0,12).map(function(x){return '<span>'+esc20(x)+'</span>'}).join('')+(so.length>12?'<span>외 '+(so.length-12)+'</span>':'')+'</div>':'<h4>지금 품절 옵션</h4><div class="sm muted">행사 상품 중 품절 옵션 없음</div>')
+  +'<div class="bt"><button type="button" class="btn pri" data-rc91c>보고용 글 복사</button><button type="button" class="btn" data-rc91p>인쇄 · PDF</button></div></div>';
+ document.body.appendChild(o);o.onclick=function(e){if(e.target===o||e.target.closest('.x'))o.remove();if(e.target.closest('[data-rc91c]')){var b=e.target.closest('[data-rc91c]');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent='복사했어요 ✓'}).catch(function(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='복사했어요 ✓'}catch(er){}t.remove()})}if(e.target.closest('[data-rc91p]')){document.documentElement.classList.add('rcp91');setTimeout(function(){window.print();document.documentElement.classList.remove('rcp91')},50)}}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-rc91]');if(b){e.preventDefault();e.stopPropagation();rc91(b.dataset.rc91)}},true);
 function openPromo(id){var p=PROMO.concat(CLRP).filter(function(x){return x.id===id})[0];if(!p)return;var dr=$('#pdr');if(!dr){dr=document.createElement('aside');dr.id='pdr';dr.className='drawer pdr';dr.setAttribute('role','dialog');document.body.appendChild(dr)}
  var s=pstatTxt(p);dr.dataset.pid=id;if(dr._last!==id)PTAB='sum';dr._last=id;
  var draw=function(){dr.innerHTML='<button class="x" aria-label="닫기">✕</button><div class="hd"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-right:44px"><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill" style="background:transparent;padding-left:0"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+pcol(p)+';margin-right:4px"></i>'+(p.br==='레세터'?'레세터 · ':'로브로브 · ')+p.ch+'</span>'+ptag(p)+(p.tbd?'<span class="tbd">TBD</span>':'')+'</div><h2 class="pdt">'+ptit(p)+'</h2><div class="sm muted">'+ptime(p)+'</div>'+(PBX.px?PBX.px.head(p):'')+'</div><div class="bd">'+pdrBody(p)+pfoot52(p)+'</div>'};
@@ -1828,8 +1848,14 @@ window.addEventListener('hashchange',function(){var d=$('#pdr');if(d)d.classList
 
 // ---------- 알림: 반품 경보 (ret/alert.py --json → ret_alert.json, 반품 업데이트 때 같이)
 var RETA=null,RETP=fetch('ret_alert.json?v='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){RETA=j&&j.items||[]}).catch(function(){RETA=[]});
-var _bn16=buildNoti;buildNoti=function(){var N=_bn16();(RETA||[]).forEach(function(x){(x.f||[]).forEach(function(f){if(f[0]!=='🔴'&&f[1].indexOf('급증')<0)return;
- N.push({ic:'returns',t:'반품 경보 · '+x.p+' — '+f[1],s:x.b+' · 반품 '+x.q+'/'+x.s+'장'+(x.rate?' ('+Math.round(x.rate*100)+'%)':'')+' · 반품 '+md(x.last)+'까지',go:'returns',k:'ra'+x.last+x.p+f[1]})})});return N};
+// v91 (12/24 국주): 반품 경보는 매일 같은 게 떠서 새 소식이 묻힘 → 한 줄로 묶고, 새로 생기거나 5%p 넘게 나빠진 것만 따로(2개까지). 열쇠에서 날짜 빼서 매일 '새 알림'이 안 되게
+var _bn16=buildNoti;buildNoti=function(){var N=_bn16(),A=[];(RETA||[]).forEach(function(x){(x.f||[]).forEach(function(f){if(f[0]!=='🔴'&&f[1].indexOf('급증')<0)return;
+ var up=f[1].indexOf('급증')>=0,kind=up?'up':f[1].replace(/[\d.,%()장→\s·]+/g,'');A.push({x:x,f:f[1],k:'ra2|'+x.p+'|'+kind+'|'+(x.rate?Math.floor(x.rate*20):0)})})});
+ if(!A.length)return N;var nw=A.filter(function(a){return !NSEEN[a.k]}),one=nw.length>0&&nw.length<=2?nw:[],rest=A.filter(function(a){return one.indexOf(a)<0});
+ one.forEach(function(a){var x=a.x;N.push({ic:'returns',t:'반품 경보 · '+x.p+' — '+a.f,s:x.b+' · 반품 '+x.q+'/'+x.s+'장'+(x.rate?' ('+Math.round(x.rate*100)+'%)':'')+' · 반품 '+md(x.last)+'까지',go:'issues/'+x.p,k:a.k})});
+ if(rest.length){var nn=rest.filter(function(a){return !NSEEN[a.k]}).length,ps=[];rest.forEach(function(a){if(ps.indexOf(a.x.p)<0)ps.push(a.x.p)});
+  N.push({ic:'returns',t:'반품 경보 '+ps.length+'개 상품'+(nn?' · 새로·나빠짐 '+nn:''),s:ps.slice(0,3).join(' · ')+(ps.length>3?' 외 '+(ps.length-3):'')+' · 제품 이슈에서 보기',go:'issues',k:'rag|'+rest.map(function(a){return a.k}).sort().join(','),kk:rest.map(function(a){return a.k})})}
+ return N};
 Promise.all([LOAD,RETP]).then(function(){NOTI16=buildNoti();setBadge()});
 
 // ---------- 홈 편집 (카드 숨기기·순서) — 이 브라우저에 저장
@@ -3707,10 +3733,11 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="reqs_fs.js?v=1219a" defer></script>
 <script src="cost_fs.js?v=1221a" defer></script>
 <script src="leave_fs.js?v=1224b" defer></script>
-<script src="seat_fs.js?v=1224a" defer></script>
+<script src="seat_fs.js?v=1224b" defer></script>
 <script src="cal_fs.js?v=1222b" defer></script>
-<script src="stop_fs.js?v=1224a" defer></script>
+<script src="stop_fs.js?v=1224b" defer></script>
 <script src="lang.js?v=1224a" defer></script>
+<script src="v91.js?v=1224a" defer></script>
 <script src="move_addr.js?v=1221a" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">
@@ -3734,6 +3761,7 @@ function sync(){var u=document.getElementById('upd');if(!u)return;var b=document
  var h='<span class="live'+(off?' off':'')+'"></span><span class="t">화면 · 데이터 업데이트</span>'+(f&&st?'<em>'+st.textContent+'</em>':'')+'<span class="cv">'+(f?'▸':'▾')+'</span>';
  if(b.innerHTML!==h)b.innerHTML=h;b.setAttribute('aria-expanded',String(!f))}
 var T;new MutationObserver(function(){clearTimeout(T);T=setTimeout(sync,30)}).observe(side,{childList:true,subtree:true,characterData:true});sync()})();</script>
+<style id="v91rc">#rc91{position:fixed;inset:0;z-index:10000;background:rgba(17,17,17,.35);display:grid;place-items:center;padding:16px}#rc91 .cd{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card,#fff);border-radius:24px;padding:26px 26px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}#rc91 .x{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:50%;border:0;background:var(--card-2,#eee);cursor:pointer}#rc91 .k0{font-size:12px;color:var(--ink2)}#rc91 h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:4px 40px 16px 0}#rc91 .kg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rc91 .kg>div{background:var(--card-2,#f3f3f1);border-radius:14px;padding:10px 12px}#rc91 .kg span{display:block;font-size:11px;color:var(--ink2)}#rc91 .kg b{display:block;font-size:22px;font-weight:300;letter-spacing:-.03em;margin-top:2px}#rc91 .kg em{font-style:normal;font-size:11px;color:var(--ink2)}#rc91 .kg>div:first-child{background:#111;color:#fff}#rc91 .kg>div:first-child span,#rc91 .kg>div:first-child em{color:rgba(255,255,255,.6)}#rc91 h4{font-size:13px;font-weight:600;margin:18px 0 8px}#rc91 ol{margin:0;padding:0;list-style:none;counter-reset:r}#rc91 li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px;counter-increment:r}#rc91 li:before{content:counter(r);width:16px;color:var(--ink2);font-size:12px}#rc91 li span{flex:1}#rc91 li em{font-style:normal;color:var(--ink2);font-size:12px;min-width:90px;text-align:right}#rc91 .so{display:flex;flex-wrap:wrap;gap:5px}#rc91 .so span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#FEF3F2;color:#B42318}#rc91 .bt{display:flex;gap:8px;margin-top:18px}@media(max-width:560px){#rc91 .kg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{html.rcp91 body>*:not(#rc91){display:none!important}html.rcp91 #rc91{position:static;background:none;padding:0}html.rcp91 #rc91 .cd{box-shadow:none;max-height:none}html.rcp91 #rc91 .x,html.rcp91 #rc91 .bt{display:none}}</style>
 <style id="v90rcp">.rcp90{margin:6px 0 4px;padding:8px 10px;border-radius:12px;background:var(--card-2,rgba(17,17,17,.04));font-size:12px;line-height:1.6}.rcp90 b{font-weight:600;margin-right:4px}</style>
 <script id="v90dc">/* v90 (12/24 국주): 화면 맨 위 설명은 한 줄만 — 길면 '자세히'로 펼침 (휴가·전자결재·캘린더 등 3~4줄이라 첫 화면을 다 차지했음). 펼친 상태는 화면별로 이 브라우저에 기억 */
 (function(){var K='pbDc90',O={};try{O=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
