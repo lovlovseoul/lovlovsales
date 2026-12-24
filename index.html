@@ -2799,7 +2799,7 @@ function ret41(j){var el=$('#hRet');if(!el)return;var a=j.ret['로브로브']||{
 function files41(j){var el=$('#hFiles');if(!el)return;var F=j.files||{},bad=0;
  var ch=function(L){return L.map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41(x.ch)+'</i>';if(x.st==='chk'){bad++;return '<i class="bad" title="평소엔 매일 팔리는데 0원 — 파일이 빠졌는지 확인">⚠ '+E41(x.ch)+' 0원</i>'}return '<i class="mu" title="판매 없음">'+E41(x.ch)+' 판매 없음</i>'}).join('')};
  // v90: 안 들어온 반품 파일은 어디서 받는지 바로 보이게 (어사이드·사람 둘 다 같은 기준)
- var RCP={'자사몰':'카페24 반품관리 · 기간 반품신청일 · CS상태 반품완료 · 양식 \'환불확인용\' + 네이버페이센터 반품관리 · 조회 반품요청일 · 반품완료','퀸잇':'파트너센터 반품 \'반품 완료\' 목록 엑셀 (암호 0508 · 접수일 기준)','지그재그':'파트너센터 반품 엑셀 — 스토어배송·직진배송 따로','네이버':'스마트스토어 반품관리 반품완료 엑셀 (암호 0000)','SSF':'파트너오피스 클레임 완료 목록 (클레임완료일·환불금액)'},rcpL=[];
+ var RCP={'자사몰':'카페24 반품관리 · 기간 반품신청일 · CS상태 반품완료 · 양식 \'환불확인용\' + 네이버페이센터 반품관리 · 조회 반품요청일 · 반품완료','퀸잇':'파트너센터 반품 \'반품 완료\' 목록 엑셀 (암호 걸린 파일 · 접수일 기준)','지그재그':'파트너센터 반품 엑셀 — 스토어배송·직진배송 따로','네이버':'스마트스토어 반품관리 반품완료 엑셀 (암호 걸린 파일)','SSF':'파트너오피스 클레임 완료 목록 (클레임완료일·환불금액)'},rcpL=[];
  var rt=(F.ret||[]).map(function(x){if(x.st==='ok')return '<i class="ok">✓ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+'</i>';bad++;if(RCP[x.ch]&&rcpL.indexOf(x.ch)<0)rcpL.push(x.ch);return '<i class="bad" title="반품 파일을 '+md(x.to)+'까지만 받음'+(RCP[x.ch]?' · 받는 곳: '+RCP[x.ch]:'')+'">⚠ '+E41((x.b==='레세터'?'레세터 ':'')+x.ch)+' '+md(x.to)+'까지</i>'}).join('');
  var stk=DATA.stock&&DATA.stock.asof,old=stk&&(Date.now()-new Date(stk.replace(' ','T')+':00+09:00'))>36e5*30;if(old)bad++;
  var pd=(F.pending||[]);bad+=pd.length;
