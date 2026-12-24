@@ -36,8 +36,10 @@ function of(e, Y) {
 // v90 (12/24 국주): 연차 소멸 알림 — 회계연도 기준이라 올해 남은 연차는 12/31에 없어짐.
 // 단 입사 1년이 안 된 사람의 월차(대장 '금년월차' 또는 예상치)는 입사 1년 전날까지 쓸 수 있어 12/31 소멸에서 뺌.
 // 10월부터 보여 줌 (12월은 빨갛게). 사용 촉진을 안 했으면 수당 대상일 수 있음 → 재무팀 확인
+// v90b (12/24 18:27 국주): 보류 — 회사가 사용촉진을 안 했고 남은 연차는 내년으로 이월할 듯. 기준 정해지면 EXP_ON = true
+const EXP_ON = false;
 function expOf(r, Y) {
-  if (!r || !r.set || !(r.left > 0)) return null; const end = Y + '-12-31', now = dstr(new Date()); if (now > end || now < Y + '-10-01') return null;
+  if (!EXP_ON || !r || !r.set || !(r.left > 0)) return null; const end = Y + '-12-31', now = dstr(new Date()); if (now > end || now < Y + '-10-01') return null;
   let carry = 0, to = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(r.hire)) { const a1 = addM(r.hire, 12); if (a1 > end) { const mo = r.br && r.br.mo != null ? +r.br.mo || 0 : r.est ? r.t : 0; carry = Math.min(r.left, mo); const d = pdt(a1); d.setDate(d.getDate() - 1); to = dstr(d); } }
   const n = Math.round((r.left - carry) * 2) / 2; if (n <= 0 && !carry) return null;
   return { n: Math.max(0, n), d: end, dd: Math.round((pdt(end) - pdt(now)) / 864e5), hot: now >= Y + '-12-01', carry, to };
