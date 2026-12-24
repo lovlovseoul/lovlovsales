@@ -68,6 +68,8 @@ function cpaint() {
 }
 X.R.chtask = cpage; if (X.A) X.A.chtask = () => cpaint();
 if (X.ITEM && X.ITEM.chtask) { X.ITEM.chtask.st = null; try { X.menu(); } catch (e) {} }
+// 처음부터 #chtask로 열었으면 예시 화면이 먼저 그려졌으니 다시 그림
+if (X.cur && X.cur.id === 'chtask' && !document.getElementById('ct91')) { try { X.go('chtask'); } catch (e) {} }
 function cform(pre) {
   const t = T(); if (!t || !t.dr_) return; pre = pre || {};
   const D = t.dr_('채널 작업 요청', '채널마다 칸이 생기고 처리한 사람이 체크해요', '<label>종류</label><select id="cf91k">' + KINDS.map(k => '<option' + (k === (pre.k || '품절') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>'
