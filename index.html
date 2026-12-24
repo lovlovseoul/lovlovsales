@@ -1011,6 +1011,7 @@ html.dark .pm37i{background:rgba(255,255,255,.06)}html.dark .pm37i b{background:
  .mtop{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(242,242,241,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
  .mtop button{background:#111;color:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600}
  .mtop b{font-size:14px;font-weight:600}
+ .mtop>button,.mtop .nv65{flex:none;white-space:nowrap}#mTitle{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .frames{border-radius:0;border:0;box-shadow:none;min-height:calc(100vh - 50px)}
  .wrap{padding:22px 16px 56px}
  .ph h1{font-size:34px}
@@ -1019,7 +1020,7 @@ html.dark .pm37i{background:rgba(255,255,255,.06)}html.dark .pm37i b{background:
  .kpi2{grid-template-columns:1fr}
  .wk{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto}
  .rk{grid-template-columns:repeat(2,minmax(0,1fr))}
- .bal{grid-template-columns:1fr}
+ .bal{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bal .k{padding:12px 10px;border-radius:14px}.bal .k .v{font-size:24px}   /* v89: 모바일도 세 칸 한 줄 (전엔 한 칸씩 세로로 길게) */
  .heat{grid-template-columns:80px repeat(31,minmax(7px,1fr));gap:2px}
  .cal .cd{min-height:70px;padding:4px}.cal .ev{font-size:9px;padding:1px 3px}
  .tblw{overflow-x:auto}
@@ -1188,7 +1189,7 @@ function WEEKEV(iso){var ev=REALEV.filter(function(e){return e.a===iso}).map(fun
  var st=DATA.stock;if(st&&st.P){var q=0,ps={};Object.keys(st.P).forEach(function(nm){(st.P[nm].o||[]).forEach(function(o){(o.in||[]).forEach(function(x){if(x.eta===iso){q+=x.q||0;ps[nm]=1}})})});
   var k=Object.keys(ps);if(k.length)ev.push({t:'물류 입고 '+q.toLocaleString()+'장 · '+inbLine78(iso,1),tt:'물류 입고(납기) 예정 — 입출고 시트 입고 예정일 기준: '+inbLine78(iso,30),c:'in',go:'inbound'})}
  return ev}
-function weekHTML(){return [0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=WEEKEV(iso);PROMO.forEach(function(p){if(iso>=p.a&&iso<=p.b&&!ev.some(function(e){return e.c==='promo'&&e.t.indexOf(p.ch)>=0}))ev.push({t:(p.t.indexOf(p.ch)>=0?p.t:p.ch+' '+p.t),c:'promo'})});
+function weekHTML(){return [0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=WEEKEV(iso);PROMO.forEach(function(p){if(iso>=p.a&&iso<=p.b&&!ev.some(function(e){return e.c==='promo'&&e.t.indexOf(p.ch)>=0}))ev.push({t:(p.t.indexOf(p.ch)>=0?p.t:chT(p.ch,p.t)),c:'promo'})});
   return '<div class="d'+(i===0?' today':'')+'"><div class="n"><b>'+d.getDate()+'</b>'+WD[d.getDay()]+'</div>'+ev.slice(0,4).map(function(e){return '<div class="ev"'+(e.go?' data-go="'+e.go+'"':'')+' style="border-left-color:'+CATC[e.c]+(e.go?';cursor:pointer':'')+'" title="'+(e.tt||e.t)+'">'+e.t+'</div>'}).join('')+'</div>'}).join('')}
 // ---------- 화면
 var R={},A={};
@@ -1545,7 +1546,9 @@ function dleft(iso){return Math.round((new Date(iso+'T12:00:00')-new Date(TODAY+
 function ptit(p){if(ptyp(p)!=='excl')return p.t;var t=p.t.replace(/\s*[\(\[]\s*단독전\s*[\)\]]\s*/g,' ').replace(/^\s*단독전\s*[\(\[](.+)[\)\]]\s*$/,'$1').replace(/^\s*단독전\s*\+\s*/,'').trim();return t||p.t}
 function ptx(p){return (ptyp(p)==='excl'?'[단독전] ':'')+ptit(p)}
 function ptag(p,s){var k=ptyp(p);return '<span class="ty47 ty47'+k+'">'+(s?{excl:'단독전',big:'대형',gen:'일반',clr:'클리어런스'}[k]:PTY[k])+'</span>'}
-function pname(p){return (p.br==='레세터'?'레세터 · ':'')+p.ch+' '+ptx(p)}
+function chT(c,t){t=String(t||'');return c&&t.replace(/^\s+/,'').indexOf(c)===0?t:(c?c+' ':'')+t}
+function pcn(p){var t=String(ptx(p)||''),c=p.ch||'';return c&&String(ptit(p)||'').replace(/^\s+/,'').indexOf(c)===0?t:c+' '+t}   // v89: 행사 이름이 '네이버 주말특가'처럼 채널로 시작하면 '네이버 네이버' 안 되게
+function pname(p){return (p.br==='레세터'?'레세터 · ':'')+pcn(p)}
 function ptime(p){if(p.tbd&&ptyp(p)==='clr'&&p.alt&&p.alt.length)return p.alt.map(function(x){return x.k+' '+ptime({a:x.a,ta:x.ta,b:x.b,tb:x.tb})}).join(' · ');if(p.tbd&&ptyp(p)==='clr')return (+p.a.slice(5,7))+'월 중 · 날짜 미정';return md(p.a)+(p.ta&&p.ta!=='00:00'?' '+p.ta:'')+' – '+md(p.b)+(p.tb&&p.tb!=='23:59'?' '+p.tb:'')}
 function wdOf(iso){return WD[new Date(iso+'T12:00:00').getDay()]}
 // 실적: 판매 대시보드 채널별 일 합계 (오전에 끝나는 행사는 마지막 날 제외)
@@ -1574,7 +1577,7 @@ function promoCard(){var tm=addD(TODAY,1),w7=addD(TODAY,7),m0=TODAY.slice(0,8)+'
   var when=kind==='run'?(p.b===TODAY?'<em class="hot">오늘'+hm(p.tb)+' 종료</em>':'<b>D-'+dleft(p.b)+'</b> · '+md(p.b)+hm(p.tb)+' 종료'):kind==='done'?md(p.b)+hm(p.tb)+' 종료':kind==='today'?'<em class="hot">오늘'+hm(p.ta)+' 시작</em>':kind==='tmr'?'<b>내일</b>'+hm(p.ta)+' 시작':'<b>D-'+dleft(p.a)+'</b> · '+md(p.a)+' ('+wdOf(p.a)+')'+hm(p.ta)+' 시작';
   var gs=g?'<div class="gl2"><span>목표 <b>'+fm(g)+'</b></span>'+(r?'<span>실적 <b>'+fm(r.amt)+'</b> · '+Math.round(pc)+'%'+(r.full?'':' <i>('+md(r.thru)+'까지)</i>')+'</span></div><span class="pbar"><i style="width:'+Math.min(100,pc).toFixed(1)+'%;background:'+pcol(p)+'"></i></span>':(kind==='run'?'<span class="muted">실적은 판매 업데이트 후</span>':'')+'</div>')
    :(r&&(kind==='run'||kind==='done')?'<div class="gl2"><span>실적 <b>'+fm(r.amt)+'</b>'+(r.full?'':' <i>('+md(r.thru)+'까지)</i>')+'</span><span class="muted">목표 없음</span></div>':'<div class="gl2"><span class="muted">목표 '+(p.tbd?'<span class="tbd">미정</span>':'—')+'</span></div>');
-  return '<div class="prw" data-promo="'+p.id+'" data-pid="'+p.id+'"><i class="dt" style="background:'+pcol(p)+'"></i><div class="t"><div class="tg58">'+ptag(p)+(p.tbd?'<span class="tbd">TBD</span>':'')+'</div><b>'+(p.br==='레세터'?'레세터 · ':'')+p.ch+' '+ptit(p)+'</b><span>'+when+(p.main?' · '+p.main:'')+'</span></div><div class="g">'+gs+'</div></div>'};
+  return '<div class="prw" data-promo="'+p.id+'" data-pid="'+p.id+'"><i class="dt" style="background:'+pcol(p)+'"></i><div class="t"><div class="tg58">'+ptag(p)+(p.tbd?'<span class="tbd">TBD</span>':'')+'</div><b>'+(p.br==='레세터'?'레세터 · ':'')+chT(p.ch,ptit(p))+'</b><span>'+when+(p.main?' · '+p.main:'')+'</span></div><div class="g">'+gs+'</div></div>'};
  var sec=function(t,arr,kind){return arr.length?'<div class="psec"><div class="pst">'+t+' <span>'+arr.length+'</span></div>'+arr.map(function(p){return row(p,kind)}).join('')+'</div>':''};
  var L=sec('진행 중',run,'run')+sec('오늘 시작',td,'today')+sec('내일 시작',tr,'tmr')+sec('7일 안 시작',sn,'soon')+sec('어제·오늘 끝남',en,'done');
  return '<div class="ch"><h2>프로모션</h2><span class="pill">'+md(TODAY)+' ('+WD[NOW.getDay()]+') 기준</span><a class="more" href="#promo">프로모션 캘린더 '+ic('arrow')+'</a></div>'
@@ -1644,7 +1647,7 @@ var CALX=[];   // v77 (12/22 국주): 예시 일정 지움 — 실제 일정은 
 var CALHIDE={};try{CALHIDE=JSON.parse(localStorage.getItem('pbCalHide')||'{}')}catch(e){}
 R.calendar=function(){var y=NOW.getFullYear(),m=NOW.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),cells=[];
  var mk=function(d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')},EV={},add=function(iso,e){(EV[iso]=EV[iso]||[]).push(e)};
- PROMO.forEach(function(p){add(p.a,{t:(p.br==='레세터'?'레세터 ':'')+p.ch+' '+ptx(p)+(p.ta&&p.ta!=='00:00'?' '+p.ta:''),c:'promo',pid:p.id,tt:pname(p)+' · '+ptime(p)+' — 누르면 상세'})});
+ PROMO.forEach(function(p){add(p.a,{t:(p.br==='레세터'?'레세터 ':'')+pcn(p)+(p.ta&&p.ta!=='00:00'?' '+p.ta:''),c:'promo',pid:p.id,tt:pname(p)+' · '+ptime(p)+' — 누르면 상세'})});
  REALEV.forEach(function(e){add(e.a,{t:e.t,c:'ban'})});
  CALX.forEach(function(e){if(e[0]<=dim)add(mk(e[0]),{t:e[1],c:e[2],ex:1})});
  for(var i=0;i<first;i++)cells.push({o:1,d:new Date(y,m,i-first+1).getDate()});for(var d=1;d<=dim;d++)cells.push({d:d,iso:mk(d)});while(cells.length%7)cells.push({o:1,d:cells.length-first-dim+1});
@@ -1663,8 +1666,8 @@ function inbLine78(d,n){var L=evInbound(d);return L.slice(0,n||2).map(function(x
 
 // ---------- 홈 '이번 주': 프로모션은 시작·종료만
 function weekHTML(){return [0,1,2,3,4,5,6].map(function(i){var d=new Date(NOW);d.setDate(d.getDate()+i);var iso=ISO(d);var ev=WEEKEV(iso);
- PROMO.forEach(function(p){if(p.a===iso)ev.push({t:'▶ '+(p.br==='레세터'?'레세터 ':'')+p.ch+' '+ptx(p)+(p.ta&&p.ta!=='00:00'?' '+p.ta:''),c:'promo',pid:p.id,tt:pname(p)+' · '+ptime(p)});
-  else if(p.b===iso&&p.a!==p.b)ev.push({t:'■ '+(p.br==='레세터'?'레세터 ':'')+p.ch+' '+ptx(p)+' 종료'+(p.tb&&p.tb!=='23:59'?' '+p.tb:''),c:'promo',pid:p.id,end:1,tt:pname(p)+' · '+ptime(p)})});
+ PROMO.forEach(function(p){if(p.a===iso)ev.push({t:'▶ '+(p.br==='레세터'?'레세터 ':'')+pcn(p)+(p.ta&&p.ta!=='00:00'?' '+p.ta:''),c:'promo',pid:p.id,tt:pname(p)+' · '+ptime(p)});
+  else if(p.b===iso&&p.a!==p.b)ev.push({t:'■ '+(p.br==='레세터'?'레세터 ':'')+pcn(p)+' 종료'+(p.tb&&p.tb!=='23:59'?' '+p.tb:''),c:'promo',pid:p.id,end:1,tt:pname(p)+' · '+ptime(p)})});
  return '<div class="d'+(i===0?' today':'')+'"><div class="n"><b>'+d.getDate()+'</b>'+WD[d.getDay()]+'</div>'+ev.slice(0,5).map(function(e){return '<div class="ev'+(e.end?' end':'')+'"'+(e.pid?' data-promo="'+e.pid+'"':e.go?' data-go="'+e.go+'"':'')+' style="border-left-color:'+CATC[e.c]+(e.go||e.pid?';cursor:pointer':'')+'" title="'+(e.tt||e.t)+'">'+e.t+'</div>'}).join('')+'</div>'}).join('')}
 
 // ---------- 알림함: 실데이터
@@ -2153,7 +2156,7 @@ var _wk24=wkTag;wkTag=function(){_wk24();document.querySelectorAll('#hWk .ev').f
 // ---------- 어제 하루: 그날·비교일(지난주 같은 요일)에 걸린 행사 표시 — 증감 오해 방지
 function promoOn(d,br){return PROMO.filter(function(p){return (p.br||'로브로브')===br&&p.a<=d&&d<=p.b})}
 var _bh24=briefHTML;briefHTML=function(){var h=_bh24();if(!h||!DATA.L)return h;var d=lastDay(DATA.L).d,w=addD(d,-7),a=promoOn(d,'로브로브'),b=promoOn(w,'로브로브');if(!a.length&&!b.length)return h;
- var nm=function(L){return L.length?L.map(function(p){return '<a href="#" data-promo="'+p.id+'"><i style="background:'+pcol(p)+'"></i>'+p.ch+' '+ptx(p)+'</a>'}).join(''):'<span class="muted">행사 없음</span>'};
+ var nm=function(L){return L.length?L.map(function(p){return '<a href="#" data-promo="'+p.id+'"><i style="background:'+pcol(p)+'"></i>'+pcn(p)+'</a>'}).join(''):'<span class="muted">행사 없음</span>'};
  return h.replace('<div class="brief">','<div class="bpro"><span class="bl">행사</span><span class="bd">'+md(d)+'</span>'+nm(a)+'<span class="bs">비교일 '+md(w)+'</span>'+nm(b)+'</div><div class="brief">')};
 
 // ---------- 알림: 꼭 볼 것 / 참고 로 나눠서
@@ -2531,10 +2534,10 @@ function sigPromo(DM,br,d){var M=DM&&DM[d.slice(0,7)];if(!M)return [];var c=M.co
  return promoOn(d,br).filter(function(p){if(!tot)return true;var a=(bp[p.ch]||{})[d];return a==null?br==='레세터':a/tot>=0.3})}
 function dayAmt(DM,d){var M=DM&&DM[d.slice(0,7)],x=M&&M.combined.dayTotals[d];return x&&x.amt?x.amt:null}
 function cmp34(DM,br,d){var w=addD(d,-7),pw=sigPromo(DM,br,w);if(!pw.length||sigPromo(DM,br,d).length)return null;
- var amt=dayAmt(DM,d),old=pct(amt,dayAmt(DM,w)),nm=pw.map(function(p){return p.ch+' '+p.t}).join('·');
+ var amt=dayAmt(DM,d),old=pct(amt,dayAmt(DM,w)),nm=pw.map(function(p){return chT(p.ch,p.t)}).join('·');
  for(var k=2;k<=6;k++){var b=addD(d,-7*k);if(sigPromo(DM,br,b).length)continue;var ba=dayAmt(DM,b);if(!ba)continue;
-  return emv(pct(amt,ba),'평소 '+wdOf(d)+'요일('+md(b)+') 대비')+'<span class="cmpx">지난주 '+md(w)+'는 '+nm+' 중'+(old!=null?' ('+(old>=0?'▲':'▼')+Math.abs(old).toFixed(0)+'%)':'')+'</span>'}
- return '<span class="cmpx">지난주 '+md(w)+'는 '+nm+' 중 — 비교 생략</span>'}
+  return emv(pct(amt,ba),'평소 '+wdOf(d)+'요일('+md(b)+') 대비')+'<span class="cmpx">지난주('+md(w)+')는 '+nm+' 중'+(old!=null?' ('+(old>=0?'▲':'▼')+Math.abs(old).toFixed(0)+'%)':'')+'</span>'}
+ return '<span class="cmpx">지난주('+md(w)+')는 '+nm+' 중 — 비교 생략</span>'}
 var _bh34=briefHTML;briefHTML=function(){var h=_bh34();if(!h||!DATA.L)return h;
  var a=lastDay(DATA.L),x=cmp34(DATA.L,'로브로브',a.d);if(x)h=h.replace(/(로브로브 실결제<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+x+p3});
  if(DATA.S){var b=lastDay(DATA.S),y=cmp34(DATA.S,'레세터',b.d);if(y)h=h.replace(/(<div class="l">레세터[^<]*<\/div><div class="v">[^<]*<\/div><div class="cmp">)([\s\S]*?)(<\/div>)/,function(m,p1,p2,p3){return p1+y+p3})}
@@ -3690,7 +3693,7 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 </script>
 
 <script src="t24.js?v=1221a"></script>
-<script src="promo_fs.js?v=1224a" defer></script>
+<script src="promo_fs.js?v=1224b" defer></script>
 <script src="slots_fs.js?v=1221a" defer></script>
 <script src="clr_fs.js?v=1218d" defer></script>
 <script src="notes_fs.js?v=1217a" defer></script>
@@ -3703,7 +3706,7 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="seat_fs.js?v=1222c" defer></script>
 <script src="cal_fs.js?v=1222b" defer></script>
 <script src="stop_fs.js?v=1224a" defer></script>
-<script src="lang.js?v=1221b" defer></script>
+<script src="lang.js?v=1224a" defer></script>
 <script src="move_addr.js?v=1221a" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">
