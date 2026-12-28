@@ -308,6 +308,7 @@ td.r,th.r{text-align:right}
  .tabbar svg.i{width:20px;height:20px}
  .tabbar .cnt{position:absolute;top:4px;right:22%;min-width:15px;height:15px;border-radius:999px;background:#D63B2F;color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;padding:0 3px}
  .frames{padding-bottom:78px}
+ .frames iframe{bottom:auto;height:calc(100% - 78px)}   /* v94: 폰에서 안에 띄우는 화면(계산기 키패드 등)이 아래 메뉴 줄에 가리던 것 */
  .flag{bottom:84px}
  .noti{left:0;top:0;bottom:0;width:100vw;border-radius:0}
  .ops{grid-template-columns:repeat(2,minmax(0,1fr))}.who,.pi{grid-template-columns:1fr}
@@ -1105,7 +1106,7 @@ var IA=[
   {t:'경쟁사',items:[{id:'comp',name:'경쟁사 제품',icon:'comp',st:'mock'},{id:'compad',name:'경쟁사 광고',icon:'ads',st:'mock'},{id:'compct',name:'경쟁사 콘텐츠',icon:'content',st:'mock'}]}]},
  {id:'tools',name:'매뉴얼·도구',icon:'tools',groups:[
   {t:'매뉴얼',items:[{id:'guide',name:'그룹웨어 사용법',icon:'info',src:'guide.html'},{id:'manual',name:'업무 매뉴얼',icon:'manual',src:'manual.html'}]},
-  {t:'도구',items:[{id:'calc',name:'레세터 가격 계산기',icon:'calc',src:'https://statuesque-lily-46a102.netlify.app/'},{id:'costlov',name:'로브로브 원가 계산기',icon:'calc',src:'tools/lovlov-cost-calc.html'},{id:'weather',name:'서울 날씨',icon:'weather',src:'weather.html'}]}]}
+  {t:'도구',items:[{id:'calc',name:'레세터 가격 계산기',icon:'calc',src:'tools/lessetter-price-calc.html'},{id:'costlov',name:'로브로브 원가 계산기',icon:'calc',src:'tools/lovlov-cost-calc.html'},{id:'weather',name:'서울 날씨',icon:'weather',src:'weather.html'}]}]}
 ];
 var ITEM={},SPACE_OF={};IA.forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(it){ITEM[it.id]=it;SPACE_OF[it.id]=s.id})})});
 var FAV=[];try{FAV=JSON.parse(localStorage.getItem('pbFav')||'["sales","promo","calendar","approval"]')}catch(e){FAV=['sales','promo','calendar','approval']}
