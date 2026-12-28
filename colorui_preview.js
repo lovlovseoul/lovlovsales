@@ -1,5 +1,6 @@
 (function(){
-  fetch('colors.json?cb='+Date.now()).then(function(r){return r.json();}).then(function(data){
+  function __ldCol(q){return fetch('colors.json'+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){if(!d.hist||!d.hist.file)return d;return fetch(d.hist.file+q).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(h){Object.keys(h.byPlat||{}).forEach(function(p){var b=d.byPlat[p]||(d.byPlat[p]={});Object.keys(h.byPlat[p]).forEach(function(k){var t=b[k]||(b[k]={});Object.assign(t,h.byPlat[p][k]);});});var s={};(d.days||[]).concat(h.days||[]).forEach(function(x){s[x]=1;});d.days=Object.keys(s).sort();return d;}).catch(function(){d.__histErr=d.hist.range;return d;});});}
+  __ldCol('?cb='+Date.now()).then(function(data){
     var BP=data.byPlat||{}, PLATS=data.platforms||Object.keys(BP), days=data.days||[];
     var range = days.length ? (days[0].slice(5).replace('-','/')+'~'+days[days.length-1].slice(5).replace('-','/')) : '';
     // 클릭 가능한 상품 집합 (아무 플랫폼에서라도 판매된)
@@ -30,6 +31,7 @@
     function platList(){var p=curPlat();return (p==='전체통합'||!BP[p])?PLATS:[p];}
     // 선택 스코프(플랫폼/일별)에서 상품의 {키:[q,a]} 병합
     function mdays_(){try{if(typeof curMonth!=='undefined'&&typeof DM!=='undefined'&&DM[curMonth])return DM[curMonth].days;}catch(e){}return days;}
+    function histMiss(daily,fw){var r=data.__histErr;if(!r||fw)return false;if(daily){var d=curD();return d>=r[0]&&d<=r[1];}return mdays_().some(function(d){return d>=r[0]&&d<=r[1];});}
     function getMap(prod,periodKey,dayKey,daily,fw){
       var out={},any=false,pl=fw?PLATS:platList(),d=curD(),mdays=mdays_();
       function acc(s){if(s)Object.keys(s).forEach(function(k){if(!out[k])out[k]=[0,0];out[k][0]+=s[k][0];out[k][1]+=s[k][1];any=true;});}
@@ -60,7 +62,8 @@
       var jd=getMap(name,'combos','dayCombos',daily,fw);
       var mdys=mdays_();var mrange=mdys.length?(mdys[0].slice(5).replace('-','/')+'~'+mdys[mdys.length-1].slice(5).replace('-','/')):range;var label=fw?('전채널 · 8/28~ 누적'):(scopeLabel()+' · '+(daily?('일별 · '+md(curD())+' 기준'):('기간 총 · '+mrange)));
       var h='<span class="cpclose">✕</span><h4>'+name+'</h4>';
-      if(!cd){pop.innerHTML=h+'<div class="cpsub">'+label+'</div><div class="cempty">이 조건 데이터가 없어요<br>(컬러 집계 '+range+' 커버)</div>';}
+      if(histMiss(daily,fw)){pop.classList.remove('wide');pop.innerHTML=h+'<div class="cpsub">'+label+'</div><div class="cempty" style="color:#d0524a">1~7월 컬러·사이즈 자료(colors_2026_01_07.json)를 못 불러왔어요 — 새로고침해 주세요</div>';}
+      else if(!cd){pop.innerHTML=h+'<div class="cpsub">'+label+'</div><div class="cempty">이 조건 데이터가 없어요<br>(컬러 집계 '+range+' 커버)</div>';}
       else{
         var tot=Object.keys(cd).reduce(function(s,k){return s+cd[k][0];},0)||1;
         h+='<div class="cpsub">'+label+' · 총 '+tot+'장</div>';
