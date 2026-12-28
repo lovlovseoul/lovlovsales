@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레세터 가격 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe0e4,#141517);--body:light-dark(#ececef,#1f2023);
+--key:light-dark(#fbfbfc,#2c2d31);--key2:light-dark(#ececef,#25262a);--edge:light-dark(#c3c4ca,#0d0e10);
+--ink:light-dark(#18191b,#efeff1);--sub:light-dark(#6c6e74,#a0a2a8);
+--scr:light-dark(#1d1f23,#0b0c0e);--scrink:#f2f3f5;--scrsub:#9aa0a8;
+--red:#e0322f;--rededge:#a11d1b;--good:#7ee0a8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 그룹웨어 안: 그룹웨어 다크 모드 버튼(pbDark)을 따라감 (로브로브 원가 계산기와 같은 방식) */
+:root.dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.calc{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.shell{background:var(--body);border-radius:28px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 12px}
+.top h1{font-size:18px;margin:0;font-weight:700}
+.top span{font-size:13px;color:var(--sub)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode{appearance:none;border:0;font:inherit;font-size:15px;font-weight:700;min-height:56px;border-radius:16px;cursor:pointer;color:var(--ink);
+background:linear-gradient(180deg,var(--key),var(--key2));box-shadow:0 5px 0 var(--edge);transition:transform .08s,box-shadow .08s;line-height:1.25}
+.mode small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
+.mode[aria-pressed=true]{background:#18191b;color:#fff;box-shadow:0 1px 0 #000;transform:translateY(4px)}
+.mode[aria-pressed=true] small{color:#b5b8be}
+.screen{background:var(--scr);color:var(--scrink);border-radius:20px;padding:18px 18px 14px;box-shadow:inset 0 3px 10px rgba(0,0,0,.5)}
+.screen .k{font-size:14px;color:var(--scrsub)}
+.big{font-size:clamp(44px,13vw,66px);font-weight:700;line-height:1.05;margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big.bad{color:#ff8f86}.big.wait{color:#5b6068}
+.say{font-size:16px;min-height:24px}.say b{color:#fff}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;border-top:1px solid #33363c;padding-top:12px}
+.mini div{font-size:12px;color:var(--scrsub)}
+.mini b{display:block;font-size:clamp(15px,4.2vw,18px);color:var(--scrink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini b.bad{color:#ff8f86}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:7.4em minmax(0,1fr) 6.4em;gap:8px;align-items:center;font-size:13px;color:var(--scrsub)}
+.bar .t{height:10px;background:#2e3137;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);border-radius:5px;transition:width .35s}
+.bar i.neg{background:#ff8f86}
+.bar .v{text-align:right;color:var(--scrink);font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 6px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:400;font-size:13px}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.key{appearance:none;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;
+background:linear-gradient(180deg,var(--key),var(--key2));border-radius:18px;padding:12px 14px;min-height:76px;
+box-shadow:0 6px 0 var(--edge),0 10px 16px rgba(0,0,0,.12);transition:transform .08s,box-shadow .08s;position:relative}
+.key:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge),0 3px 6px rgba(0,0,0,.12)}
+.key:focus-visible,.pill:focus-visible,.btn:focus-visible,.mode:focus-visible,.pad button:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+.key .n{display:block;font-size:14px;color:var(--sub);padding-right:26px}
+.key .v{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key .v u{text-decoration:none;font-size:14px;font-weight:500;color:var(--sub);margin-left:3px}
+.key .v.empty{color:var(--red);font-size:16px}
+.key::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;
+background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 14l1-3 6-6 2 2-6 6z' fill='white'/%3E%3C/svg%3E") center/14px no-repeat;opacity:.85}
+.key.wide{grid-column:1/-1}
+.src{font-size:13px;color:var(--sub);margin:10px 6px 0}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;margin-top:24px}
+.btn{appearance:none;border:0;font:inherit;font-size:17px;font-weight:700;min-height:60px;border-radius:18px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn.gray{background:linear-gradient(180deg,var(--key),var(--key2));color:var(--ink);box-shadow:0 6px 0 var(--edge),0 10px 16px rgba(0,0,0,.12)}
+.btn.red{background:linear-gradient(180deg,#f0453f,var(--red));color:#fff;box-shadow:0 6px 0 var(--rededge),0 10px 18px rgba(224,50,47,.35)}
+.btn:active{transform:translateY(5px)}.btn.gray:active{box-shadow:0 1px 0 var(--edge)}.btn.red:active{box-shadow:0 1px 0 var(--rededge)}
+.toast{text-align:center;font-size:14px;color:var(--sub);min-height:22px;margin-top:10px;white-space:pre-line}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.dim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);
+background:var(--body);border-radius:26px 26px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));z-index:11;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.sheet.open{transform:translate(-50%,0)}
+.grab{width:44px;height:5px;border-radius:3px;background:#b9bbc1;margin:0 auto 10px}
+.sh-name{font-size:15px;color:var(--sub);margin:0 4px}
+.sh-disp{background:var(--scr);color:var(--scrink);border-radius:16px;padding:12px 16px;margin:8px 0 10px;text-align:right;font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;min-height:66px;overflow:hidden;white-space:nowrap}
+.sh-disp u{text-decoration:none;font-size:18px;color:var(--scrsub);margin-left:6px;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.pill{appearance:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:14px;border:0;cursor:pointer;color:var(--ink);
+background:linear-gradient(180deg,var(--key),var(--key2));box-shadow:0 4px 0 var(--edge)}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pad button{appearance:none;border:0;font:inherit;font-size:26px;font-weight:600;min-height:62px;border-radius:16px;cursor:pointer;color:var(--ink);
+background:linear-gradient(180deg,var(--key),var(--key2));box-shadow:0 5px 0 var(--edge);transition:transform .06s,box-shadow .06s}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.pad .fn{font-size:18px;background:linear-gradient(180deg,#cfd0d5,#c2c3c8);color:#18191b}
+.pad .ok{grid-row:span 2;background:linear-gradient(180deg,#f0453f,var(--red));color:#fff;box-shadow:0 5px 0 var(--rededge);font-size:20px}
+.pad .ok:active{box-shadow:0 1px 0 var(--rededge)}
+.pad button:disabled{opacity:.3;cursor:default}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>(function(){var a=function(){try{var v=localStorage.getItem('pbDark');if(v===null)return;var on=v==='1';document.documentElement.dataset.theme=on?'dark':'light';document.documentElement.classList.toggle('dark',on)}catch(e){}};a();addEventListener('storage',function(e){if(e.key==='pbDark')a()})})();</script>
+</head>
+<body>
+<main class="calc">
+  <div class="shell">
+    <div class="top"><h1>레세터 가격 계산기</h1><span>LESSETTER</span></div>
+
+    <div class="modes" role="group" aria-label="계산 종류">
+      <button class="mode" type="button" data-m="buy" aria-pressed="true">사입할 때<small>얼마에 팔지</small></button>
+      <button class="mode" type="button" data-m="disc" aria-pressed="false">할인할 때<small>몇 장 더 팔아야 하나</small></button>
+    </div>
+
+    <section class="screen" aria-live="polite">
+      <div class="k" id="oK"></div>
+      <div class="big wait" id="oBig">—</div>
+      <div class="say" id="oSay"></div>
+      <div class="mini">
+        <div>장당 원가<b id="oCost">0원</b></div>
+        <div id="oM2k">원가 배수<b id="oM2">—</b></div>
+        <div>특가 최저선<b id="oFloor">—</b></div>
+      </div>
+      <div class="bars" id="oBars"></div>
+    </section>
+
+    <div id="secBuy">
+      <h2>1. 사입 정보 <small>눌러서 입력</small></h2>
+      <div class="keys" id="gBuy"></div>
+      <h2>2. 판매 기준</h2>
+      <div class="keys" id="gRule"></div>
+    </div>
+
+    <div id="secDisc" hidden>
+      <h2>1. 판매가 <small>눌러서 입력</small></h2>
+      <div class="keys" id="gPrice"></div>
+      <h2>2. 사입가</h2>
+      <div class="keys" id="gBuy2"></div>
+    </div>
+
+    <h2>3. 장당 원가에 들어가는 것 <small id="oCost2">0원</small></h2>
+    <div class="keys" id="gCost"></div>
+    <p class="src">기본값은 2026.11.29에 정한 숫자예요. 물류비는 장당 기본 3,000원(해운, 넉넉하게), 라벨·택·작업비는 장당 고정 금액, 혜림사는 장당 2,000원, 여유분은 장당 1,500원(중간 배송비 포함)이에요. 특가 최저선은 판매가의 15%가 남는 가격이에요. 관세 7%는 원산지 증명을 했을 때(9월 실제 청구서 기준), 증명이 없으면 13%예요. 부가세는 세금 기준을 맞췄어요: 수입할 때 낸 부가세는 공제받으니 원가에서 빼고, 판매가에서도 부가세(판매가의 1/11)를 빼고 이익을 계산해요.</p>
+
+    <h2 id="hSell">4. 수수료</h2>
+    <div class="keys" id="gSell"></div>
+
+    <div class="btns">
+      <button class="btn gray" type="button" id="bReset">처음부터</button>
+      <button class="btn red" type="button" id="bCopy">결과 복사하기</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</main>
+
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName">
+  <div class="grab"></div>
+  <div class="sh-name" id="shName"></div>
+  <div class="sh-disp" id="shDisp"></div>
+  <div class="pills" id="shPills"></div>
+  <div class="pad" id="pad">
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="fn" data-k="back" aria-label="한 글자 지우기">⌫</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="fn" data-k="clear">C</button>
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="ok" data-k="ok">확인</button>
+    <button type="button" data-k="00">00</button><button type="button" data-k="0">0</button><button type="button" data-k="." id="kDot">.</button>
+  </div>
+</div>
+
+<script>
+{
+const F=[
+ {id:'buy',g:['gBuy','gBuy2'],name:'사입가',unit:'위안',dec:true,wide:true},
+ {id:'reg',g:['gPrice'],name:'정상가',unit:'원'},
+ {id:'prev',g:['gPrice'],name:'기존 판매가',unit:'원'},
+ {id:'cur',g:['gPrice'],name:'현재 판매가 (할인 후)',unit:'원',wide:true},
+ {id:'mult',g:['gRule'],name:'정상가 = 원가의',unit:'배',dec:true,presets:[[4,'4배 (기본)'],[3.5,'3.5배 (티·기본템)'],[4.5,'4.5배 (아우터)']]},
+ {id:'disc',g:['gRule'],name:'평소 할인율',unit:'%',dec:true,presets:[[15,'15%'],[20,'20%'],[25,'25%']]},
+ {id:'ship',g:['gCost'],name:'물류비 (장당)',unit:'원',presets:[[3000,'기본 3,000'],[1000,'티 1,000'],[1500,'후드 1,500'],[2500,'아우터 2,500'],[5000,'항공 후드 5,000']]},
+ {id:'lab',g:['gCost'],name:'라벨·택·작업비',unit:'원',presets:[[500,'공장이 라벨 작업 500'],[1000,'十三行 교체 1,000']]},
+ {id:'rate',g:['gCost'],name:'환율 (1위안)',unit:'원',dec:true},
+ {id:'duty',g:['gCost'],name:'관세',unit:'%',dec:true,presets:[[7,'원산지 증명 7%'],[13,'증명 없음 13%']]},
+ {id:'hye',g:['gCost'],name:'혜림사 (장당)',unit:'원'},
+ {id:'buf',g:['gCost'],name:'여유분',unit:'원'},
+ {id:'fee',g:['gSell'],name:'무신사 수수료',unit:'%',dec:true},
+ {id:'qty',g:['gSell'],name:'기존 판매량',unit:'장',only:'disc'}
+];
+const DEF={mode:'buy',buy:'',reg:'',prev:'',cur:'',mult:'4',disc:'20',ship:'3000',lab:'1000',rate:'200',duty:'7',hye:'2000',buf:'1500',fee:'28',qty:'100',vat:true};
+const KEY='lessetter-price-calc-v7';
+let S={...DEF};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...DEF,...s}}catch(e){}
+const $=id=>document.getElementById(id);
+const n=k=>{const v=parseFloat(S[k]);return isFinite(v)?v:0};
+const fmt=s=>{if(s===''||s==null)return '';const [a,b]=String(s).split('.');const i=(a===''?'0':Number(a).toLocaleString('ko-KR'));return b!==undefined?i+'.'+b:i};
+const won=x=>(x<0?'-':'')+Math.round(Math.abs(x)).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r9=x=>x<=9000?9000:Math.ceil((x-9000)/10000)*10000+9000;
+const r100=x=>Math.ceil(x/100)*100;
+
+function keyHtml(f){
+  const v=S[f.id];
+  const val=v===''?'<span class="v empty">눌러서 입력</span>':`<span class="v">${esc(fmt(v))}<u>${f.unit}</u></span>`;
+  return `<button type="button" class="key${f.wide?' wide':''}" data-f="${f.id}"><span class="n">${f.name}</span>${val}</button>`;
+}
+function renderKeys(){
+  for(const g of ['gBuy','gBuy2','gRule','gPrice','gCost','gSell']){
+    $(g).innerHTML=F.filter(f=>f.g.includes(g)&&(!f.only||f.only===S.mode)).map(keyHtml).join('');
+  }
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  $('secBuy').hidden=S.mode!=='buy';$('secDisc').hidden=S.mode!=='disc';
+  $('hSell').textContent=S.mode==='disc'?'4. 수수료와 판매량':'4. 수수료';
+}
+
+function costOf(){
+  const goods=n('buy')*n('rate');
+  const base=goods+n('ship');
+  const duty=base*n('duty')/100;
+  return goods+n('ship')+n('lab')+duty+n('hye')+n('buf');
+}
+function bars(list){
+  const max=Math.max(1,...list.map(r=>Math.abs(r.pr)));
+  $('oBars').innerHTML=list.map(r=>`<div class="bar"><span>${esc(r.t)}</span><span class="t"><i class="${r.pr<0?'neg':''}" style="width:${Math.abs(r.pr)/max*100}%"></i></span><span class="v">${won(r.pr)}</span></div>`).join('');
+}
+let last={};
+function calc(){
+  const cost=costOf(),keep=1-n('fee')/100,big=$('oBig'),say=$('oSay');
+  const floor=keep>0.15&&cost>0?r100(cost*1.1/(keep-0.15)):0;
+  $('oCost').textContent=won(cost);$('oCost2').textContent=won(cost);
+  $('oFloor').textContent=floor&&n('buy')?won(floor):'—';
+  const pr=p=>p/1.1*keep-cost;
+  last={cost,floor,keep};
+  if(S.mode==='buy'){
+    $('oK').textContent='추천 정상가';$('oM2k').firstChild.textContent='평소가';
+    if(!n('buy')){big.textContent='—';big.className='big wait';say.textContent='아래 사입가 키를 눌러 숫자를 넣어주세요';$('oM2').textContent='—';$('oBars').innerHTML='';}
+    else{
+      const reg=r9(cost*n('mult')),every=r100(reg*(1-n('disc')/100));
+      big.textContent=won(reg);big.className='big';
+      say.innerHTML=`평소가 <b>${won(every)}</b>(${n('disc')}% 할인)에 팔면 장당 <b>${won(pr(every))}</b> 남아요`;
+      $('oM2').textContent=won(every);
+      bars([{t:'정상가',pr:pr(reg)},{t:`평소가 ${n('disc')}%`,pr:pr(every)},{t:'할인 30%',pr:pr(r100(reg*.7))},{t:'할인 40%',pr:pr(r100(reg*.6))}]);
+      last.reg=reg;last.every=every;
+    }
+  }else{
+    $('oK').textContent='같은 이익을 내려면 판매량이';$('oM2k').firstChild.textContent='현재 장당 이익';
+    const P=n('prev')?pr(n('prev')):null,C=n('cur')?pr(n('cur')):null,q=n('qty');
+    $('oM2').textContent=C==null?'—':won(C);$('oM2').className=C!=null&&C<0?'bad':'';
+    bars([['정상가','reg'],['기존','prev'],['현재','cur']].filter(([t,k])=>n(k)).map(([t,k])=>({t,pr:pr(n(k))})));
+    last.need=null;last.P=P;last.C=C;last.q=q;
+    if(!n('buy')){big.textContent='—';big.className='big wait';say.textContent='사입가를 넣어주세요';}
+    else if(P==null||C==null){big.textContent='—';big.className='big wait';say.textContent=P==null?'기존 판매가를 넣어주세요':'현재 판매가를 넣어주세요';}
+    else if(C<=0){big.textContent='손해';big.className='big bad';say.innerHTML='지금 가격은 <b>한 장 팔 때마다 '+won(-C)+' 손해</b>예요';}
+    else if(P<=0){big.textContent='이익↑';big.className='big';say.textContent='기존 가격이 손해였어서 지금이 더 남아요';}
+    else{const need=P/C-1;last.need=need;big.textContent=(need>=0?'+':'')+(need*100).toFixed(1)+'%';big.className='big';
+      say.innerHTML=q?`기존 <b>${q.toLocaleString('ko-KR')}장</b> → 지금 <b>${Math.ceil(q*P/C).toLocaleString('ko-KR')}장</b> 팔아야 같아요`:'';}
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+
+let cur=null,buf='',fresh=false;
+const fdef=id=>F.find(x=>x.id===id);
+function draw(){$('shDisp').innerHTML=esc(buf===''?'0':fmt(buf))+'<u>'+fdef(cur).unit+'</u>'}
+function openPad(id){
+  cur=id;const f=fdef(id);buf=String(S[id]??'');fresh=true;
+  $('shName').textContent=f.name;$('kDot').disabled=!f.dec;
+  $('shPills').innerHTML=(f.presets||[]).map(([v,t])=>`<button type="button" class="pill" data-v="${v}">${t}</button>`).join('');
+  draw();$('dim').classList.add('open');$('sheet').classList.add('open');
+  setTimeout(()=>$('pad').querySelector('.ok').focus(),50);
+}
+function closePad(save){
+  if(save&&cur){S[cur]=buf.replace(/\.$/,'');renderKeys();calc();}
+  $('dim').classList.remove('open');$('sheet').classList.remove('open');
+  const from=cur;cur=null;const b=document.querySelector(`.shell:not([hidden]) [data-f="${from}"]`);if(b)b.focus();
+}
+function press(k){
+  if(k==='ok')return closePad(true);
+  if(fresh&&k!=='back'&&k!=='clear')buf='';
+  fresh=false;
+  if(k==='clear')buf='';
+  else if(k==='back')buf=buf.slice(0,-1);
+  else if(k==='.'){if(!buf.includes('.')&&fdef(cur).dec)buf=(buf||'0')+'.'}
+  else if(buf.replace('.','').length<10){buf=(buf==='0'?'':buf)+k;if(/^0+\d/.test(buf))buf=buf.replace(/^0+/,'')}
+  draw();
+}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+$('shPills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(b){buf=b.dataset.v;fresh=false;closePad(true)}});
+$('dim').addEventListener('click',()=>closePad(false));
+document.addEventListener('keydown',e=>{if(!cur)return;
+  if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='.')press('.');else if(e.key==='Backspace')press('back');
+  else if(e.key==='Enter'){e.preventDefault();press('ok')}else if(e.key==='Escape')closePad(false);});
+
+document.querySelector('.shell').addEventListener('click',e=>{
+  const m=e.target.closest('.mode');if(m){S.mode=m.dataset.m;renderKeys();calc();return}
+  const k=e.target.closest('[data-f]');if(k)return openPad(k.dataset.f);
+});
+$('bReset').addEventListener('click',()=>{const m=S.mode;S={...DEF,mode:m};renderKeys();calc();$('toast').textContent='처음 값으로 돌렸어요';});
+$('bCopy').addEventListener('click',()=>{
+  calc();const L=[`[레세터 가격 계산] 사입가 ${fmt(S.buy)||0}위안 · 장당 원가 ${won(last.cost)}`];
+  if(S.mode==='buy'&&last.reg){L.push(`추천 정상가 ${won(last.reg)} (원가의 ${n('mult')}배)`,`평소가 ${won(last.every)} → 장당 이익 ${won(last.every/1.1*last.keep-last.cost)}`,`특가 최저선 ${won(last.floor)}`);}
+  if(S.mode==='disc'){for(const [t,k] of [['정상가','reg'],['기존','prev'],['현재','cur']])if(n(k))L.push(`${t} ${won(n(k))} → 장당 이익 ${won(n(k)/1.1*last.keep-last.cost)}`);
+    if(last.need!=null)L.push(`같은 이익을 내려면 판매량 +${(last.need*100).toFixed(1)}%${last.q?` (${last.q}장 → ${Math.ceil(last.q*last.P/last.C)}장)`:''}`);}
+  const t=L.join('\n');
+  try{navigator.clipboard.writeText(t).then(()=>{$('toast').textContent='복사했어요. 카톡에 붙여넣기 하면 돼요'},()=>{$('toast').textContent=t})}catch(e){$('toast').textContent=t}
+});
+renderKeys();calc();
+}
+</script>
+</body>
+</html>
