@@ -1093,7 +1093,7 @@ var IA=[
   {t:'일정',items:[{id:'calendar',name:'캘린더·일정',icon:'calendar'},{id:'promo_c',name:'프로모션 캘린더',icon:'promo',alias:'promo'}]}]},
  {id:'sales',name:'세일즈',icon:'sales',groups:[
   {t:'프로모션',items:[{id:'promo',name:'프로모션 캘린더',icon:'promo'},{id:'price',name:'가격 비교 · 최저가',icon:'promo',src:'price.html',nw:1}]},
-  {t:'매출',items:[{id:'sales',name:'판매 · 로브로브',icon:'sales',src:'sales.html'},{id:'lessetter',name:'판매 · 레세터',icon:'sales',src:'lessetter.html'}]},
+  {t:'매출',items:[{id:'sales',name:'판매 · 로브로브',icon:'sales',src:'sales.html'},{id:'lessetter',name:'판매 · 레세터',icon:'sales',src:'lessetter.html'},{id:'goal',name:'목표 · 연간 결산',icon:'sales',nw:1}]},
   {t:'반품·랭킹',items:[{id:'returns',name:'반품',icon:'returns',src:'returns.html'},{id:'issues',name:'제품 이슈',icon:'issues',src:'issues.html',nw:1},{id:'ranking',name:'랭킹·검색어',icon:'ranking',src:'ranking.html'}]},
   {t:'광고',items:[{id:'ads',name:'광고 성과',icon:'ads',st:'mock'}]}]},
  {id:'ops',name:'상품·운영',icon:'ops',groups:[
@@ -1148,7 +1148,7 @@ var PCH={'W컨셉':'#2563EB','29CM':'#EA5529','롯데온':'#16A34A','자사몰':
 var AVC=['#111','#3A3A38','#5E5E5B','#77756F','#8E8E8A','#A6A6A2'];
 var av=function(t,i){return '<span class="av" style="background:'+AVC[i%AVC.length]+'">'+t+'</span>'};
 function ph(o){return '<div class="ph"><div><div class="crumb">'+o.crumb+'</div><h1>'+o.title+'</h1>'+(o.desc?'<p>'+o.desc+'</p>':'')+'</div><div class="act">'+(o.act||'')+'</div></div>'+(o.mock?'<div class="mock-note">'+ic('approval')+'<span><b class="exb">예시 화면</b> 실제 데이터가 아니에요 — '+o.mock+'</span></div>':'')}
-var OWN={guide:'전 직원',issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 재무팀',files:'전 직원 · 정리 재무팀',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 재무팀',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'재무팀'};
+var OWN={goal:'MD팀 (목표 입력) · 전 직원 보기',guide:'전 직원',issues:'물류팀 · MD팀',inbound:'물류팀 · MD팀 · 디자인팀',chtask:'MD팀 (채널 담당) · 물류팀',pinfo:'디자인팀 · MD팀 · 물류팀(CS)',where:'전 직원',approval:'전 직원 · 승인 대표 · 처리 재무팀',files:'전 직원 · 정리 재무팀',leave:'전 직원',calendar:'전 직원',sales:'MD팀',lessetter:'MD팀',returns:'물류팀 · MD팀',ranking:'MD팀',ads:'MD팀',season:'디자인팀',seasonref:'디자인팀 · MD팀',prod:'디자인팀',payment:'디자인팀 · 재무팀',products:'MD팀',preorder:'MD팀 · 물류팀',inout:'물류팀',cs:'물류팀',qc:'물류팀',promo:'MD팀',mref:'MD팀',comp:'MD팀 · 디자인팀',compad:'MD팀',compct:'MD팀',t_md:'MD팀',t_design:'디자인팀',t_logi:'물류팀',t_fin:'재무팀'};
 var TC={'MD팀':'var(--t-md)','디자인팀':'var(--t-ds)','물류팀':'var(--t-lg)','재무팀':'var(--t-fn)'};
 function tdot(x){return x.replace(/MD팀|디자인팀|물류팀|재무팀/g,function(m){return '<i class="td" style="background:'+TC[m]+'"></i>'+m})}
 function crumbOf(id){var s=IA.filter(function(x){return x.id===SPACE_OF[id]})[0];return s.name+' <span>›</span> '+ITEM[id].name+(OWN[id]?' <span class="pill" style="margin-left:6px;font-weight:500">담당 '+tdot(OWN[id])+'</span>':'')}
@@ -3751,6 +3751,7 @@ if (!wire()) { const iv = setInterval(() => { if (wire()) clearInterval(iv); }, 
 <script src="stop_fs.js?v=1224b" defer></script>
 <script src="lang.js?v=1224a" defer></script>
 <script src="v91.js?v=1224c" defer></script>
+<script src="goal_fs.js?v=1229a" defer></script>
 <script src="move_addr.js?v=1221a" defer></script>
 <script src="auto_in.js?v=1217a" defer></script>
 <style id="v51nav">
