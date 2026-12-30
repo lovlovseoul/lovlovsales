@@ -288,7 +288,7 @@ let scope="전체"; // "전체" or a date string
 let topSort="구성비"; // 구성비 | 생애반품률 | 불량률
 const MINSALE=10; // (레거시)
 const LIFE_MIN=30; // 생애 반품률 표본 하한
-const MLAB=m=>m==="전체"?"전체 누적":((+m.slice(5))+"월");
+const MLAB=m=>m==="전체"?"전체 누적":((function(){var ys={};Object.keys(RD).forEach(function(c){(RD[c].months||[]).forEach(function(x){ys[x.slice(0,4)]=1})});return Object.keys(ys).length>1?m.slice(2,4)+"년 ":""})()+(+m.slice(5))+"월");
 function MD(){const C=RD[curChan];return curMonth==="전체"?C.all:C.byMonth[curMonth];}
 function salesKey(){return curMonth==="전체"?"all":curMonth;}
 function salesCov(){var c=(RD[curChan].salesCover||{})[salesKey()];return c||['',''];}
