@@ -5,6 +5,8 @@
 # 판매 규칙 = 판매 대시보드와 같음: 취소·환불·미입금취소 빼고, 반품은 안 뺌(반품 미차감), 교환후 줄은 원래 주문과 겹쳐서 뺌, [체험단] 뺌.
 # 금액 = 상품주문액 − 쿠폰 할인 (마일리지 안 뺌). 1+1·2PACK 은 수량 ×2. 상품명은 판매 대시보드와 같은 정리 규칙.
 # 구매자 이름·주문번호는 저장 안 함 (주문 수는 주문번호 해시로만 셈).
+# 12/30(24) 도윤: 새 줄 키는 상품주문번호 대신 확인용 코드(상품주문번호 sha256 앞 8자리). 예전 줄(상품주문번호 키)은 그대로 두고, 같은 줄이 다시 들어오면 그 키에 덮어씀.
+# 주문 ~ 시각(ordTo) = 판매로 남은 줄 중 가장 늦은 주문 (취소 줄은 안 셈).
 import sys, re, json, hashlib, collections, datetime
 
 NAME_MAP = {'버튼 져지 롱 스커트': '버튼 저지 롱 스커트', '허니 카멜 러버시블 무스탕&플러피 퍼 백 세트': '허니 카멜 리버시블 무스탕&플러피 퍼 백 세트', '스노우 블룸 집업': '스노우블룸 집업',
@@ -75,6 +77,7 @@ def opt(op, nm):
 mult = lambda nm: 2 if ('1+1' in nm or '2PACK' in nm.upper()) else 1
 num = lambda x: int(round(float(str(x).replace(',', '').replace('원', '') or 0))) if str(x).strip() not in ('', '-', 'None') else 0
 hid = lambda s: hashlib.sha1(str(s).encode()).hexdigest()[:10]
+ck = lambda s: hashlib.sha256(str(s).encode()).hexdigest()[:8]     # 확인용 코드
 
 
 def ymd(t):
@@ -118,7 +121,7 @@ if O['scan']:
         for r in sec['ZORD']['rows'][1:]:
             g = lambda h: r[ix[h]] if ix.get(h) is not None and ix[h] < len(r) else ''
             k, v = line(g('상품주문번호'), g('주문번호'), g('주문일시'), g('주문상태'), g('교환구분'), g('클레임상태'), g('상품명'), g('옵션정보'), g('수량'), g('상품주문액'), g('쿠폰할인'))
-            LINES[k] = v
+            LINES[k if k in LINES else ck(k)] = v
     # 입고 (정상수량, 입고 완료만) — 전표+옵션별로 쌓아 둠 (스캔은 최근 기간만 읽어도 됨)
     if 'ZIN' in sec:
         H = sec['ZIN']['rows'][0]; ix = {h: i for i, h in enumerate(H)}
@@ -157,7 +160,7 @@ if O['xlsx']:
         g = lambda h: r[ix[h]] if ix.get(h) is not None and ix[h] < len(r) and r[ix[h]] is not None else ''
         if not g('상품주문번호'): continue
         k, v = line(g('상품주문번호'), g('주문번호'), g('주문일시'), g('주문상태'), g('교환구분'), g('클레임상태'), g('상품명'), g('옵션정보'), g('수량'), g('상품주문액'), g('쿠폰 할인 금액'))
-        LINES[k] = v
+        LINES[k if k in LINES else ck(k)] = v
 
 # 날짜별 (판매 대시보드 모양: amt·qty·orders·top·cn)
 DAYS = {}
@@ -173,7 +176,7 @@ for d in sorted(agg):
     x = agg[d]
     top = sorted(({'name': n, 'qty': v[0], 'amt': v[1]} for n, v in x['top'].items()), key=lambda t: (-t['amt'], -t['qty']))
     DAYS[d] = {'amt': x['amt'], 'qty': x['qty'], 'orders': len(x['o']), 'top': top, 'cn': x['cn'] if x['cn'][0] else None, 'rt': x['rt'] if x['rt'][0] else None}
-if LINES: ordTo = max(v[0] + ' ' + v[1] for v in LINES.values())
+if LINES: ordTo = max((v[0] + ' ' + v[1] for v in LINES.values() if v[8] != 'X'), default=ordTo)
 
 # 옵션별 누적 판매·반품 (재고 줄에 붙임)
 SOLD = collections.defaultdict(lambda: [0, 0, 0])   # 판매수량(반품 포함), 반품수량, 최근 7일 판매
