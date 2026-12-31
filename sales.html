@@ -280,6 +280,13 @@ html td{padding-top:10px;padding-bottom:10px}
 html table tr:hover td{background:rgba(255,255,255,.55)}
 html .months{max-width:100%;min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}html .months::-webkit-scrollbar{display:none}html .mtab{flex:0 0 auto;white-space:nowrap}
 .cx-none{font-size:13px;color:var(--text-3);padding:6px 0 2px}
+/* 12/31 지그재그 직진 탭 */
+.zzmon{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.zzmon .zb,.zzmon .zb{padding:6px 14px;border-radius:999px;background:var(--card);color:var(--text-2);border:1px solid var(--line-2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}.zzmon .zb.on{background:var(--text-1);color:#fff;border-color:var(--text-1)}
+.zkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 10px}.zk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}.zkl{font-size:12px;color:var(--text-2);font-weight:600}.zkv{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zk.main .zkv{font-size:22px}.zk.neg .zkv{color:#C2410C}.zks{font-size:11.5px;color:var(--text-3);margin-top:2px}
+.zznote{font-size:12px;color:var(--text-3);line-height:1.5;margin:0 0 16px}
+.zzw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}.zt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.zt th,.zt td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}.zt th{font-size:12px;color:var(--text-2);font-weight:600}.zt th:first-child,.zt td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}.zt tfoot td{font-weight:700;border-top:1.5px solid var(--line-2)}.zt .neg{color:#C2410C}.zsm{font-size:11px;color:var(--text-3)}
+.zp .zpr{cursor:pointer}.zp .zpr:hover td{background:rgba(0,0,0,.025)}.zp .zpr.open td{font-weight:600}.zar{display:inline-block;width:14px;color:var(--text-3)}.zp .zop td{font-size:12.5px;color:var(--text-2);background:rgba(0,0,0,.018)}.zp .zop td:first-child{padding-left:28px}.zp td:first-child{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.zkv{font-size:17px}.zk.main .zkv{font-size:18px}.zt{font-size:12px}.zt th,.zt td{padding:7px 8px}.zp td:first-child{max-width:150px}}
 </style>
 <style id="pb-perf">html body .card,html body .ps,html body .v4-side,html body .v4-ref,html body .v7-search,html body .v7-date,html body .sbox,html body .stats>*,html body .tbl,html body .tw,html body .seg,html body .months,html body .scope{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:not(.dark) body .card,html:not(.dark) body .ps{background:rgba(255,255,255,.5)}html:not(.dark) body .sbox,html:not(.dark) body .stats>*{background:rgba(255,255,255,.47)}</style></head>
 <body><div class="wrap">
@@ -311,7 +318,7 @@ let cur='전체통합';
 // 12/21 국주: 지그재그 탭에서 직진배송(지그재그 물류센터 출고)만 따로 — zzd.json (stk/zzd_build.py). 스토어배송 = 지그재그 전체 − 직진
 let ZSUB='all',ZZD=null,ZC={};
 try{ZSUB=localStorage.getItem('pbZsub')||'all'}catch(e){}
-fetch('zzd.json?v='+Date.now()).then(r=>r.json()).then(j=>{ZZD=j;ZC={};if(cur==='지그재그'&&typeof render==='function')render()}).catch(()=>{});
+fetch('zzd.json?v='+Date.now()).then(r=>r.json()).then(j=>{ZZD=j;ZC={};if((cur==='지그재그'||cur==='지그재그 직진')&&typeof render==='function')render()}).catch(()=>{});
 function zlab(){return cur==='지그재그'&&ZSUB!=='all'&&ZZD?(ZSUB==='direct'?'지그재그 직진배송':'지그재그 스토어배송'):cur}
 function zsub(X){
   if(!X||!X.byPlat)return null;
@@ -334,10 +341,62 @@ function zbar(){if(cur!=='지그재그')return '';const md=s=>s?(+s.slice(5,7))+
   return '<div class="zsub"><span class="zl">배송 구분</span>'+B.map(b=>'<button class="zb'+(ZSUB===b[0]?' on':'')+'" data-zs="'+b[0]+'">'+b[1]+'</button>').join('')
    +'<span class="zn">'+(ZZD?'직진배송 = 지그재그 물류센터에서 나간 주문 · '+md(ZZD.from)+'부터 · 주문 '+md(ZZD.ordTo)+'까지 (파트너센터 기준) · 스토어배송 = 지그재그 전체 − 직진':'직진배송 데이터를 불러오는 중…')+'</span></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zs]');if(!b)return;ZSUB=b.dataset.zs;try{localStorage.setItem('pbZsub',ZSUB)}catch(x){}render()});
+// 12/31 국주·도윤: 판매처 탭 '지그재그 직진' — zzd.json 만 읽음(판매·취소·반품). 전채널 통합·지그재그 합계에는 더하지 않음(지그재그에 이미 포함).
+// 반품 날짜 = zzd.RD[줄 키](반품완료 확인일, 12/30분부터) · 없으면 주문일(12/29분까지 기준). 줄 상태: ''=판매 R=반품 X=취소 E=교환후 T=체험단(E·T 뺌)
+var ZZM=null,ZZOPEN={};
+function zzEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function zzLines(){var out=[],L=(ZZD&&ZZD.L)||{},R=(ZZD&&ZZD.RD)||{};for(var k in L){var v=L[k];if(v[8]==='E'||v[8]==='T')continue;out.push({k:k,d:v[0],o:v[2],n:v[3],c:v[4],s:v[5],q:v[6]||0,a:v[7]||0,st:v[8]||'',rd:v[8]==='R'?(R[k]||v[0]):null})}return out}
+function zzMonths(ls){var m={};ls.forEach(function(x){m[x.d.slice(0,7)]=1;if(x.rd)m[x.rd.slice(0,7)]=1});return Object.keys(m).sort()}
+function zzAgg(ls,mon){
+  var S={g:0,cx:0,cxn:0,ra:0,rq:0,sa:0,sq:0},D={},P={};
+  function day(d){return D[d]||(D[d]={g:0,cx:0,cxn:0,ra:0,rq:0,sq:0,o:{}})}
+  function prod(n){return P[n]||(P[n]={n:n,sq:0,sa:0,cxn:0,cx:0,rq:0,ra:0,op:{}})}
+  function op(p,c,s){var k=c+'|'+s;return p.op[k]||(p.op[k]={c:c,s:s,sq:0,sa:0,cxn:0,cx:0,rq:0,ra:0})}
+  ls.forEach(function(x){
+    var inM=x.d.slice(0,7)===mon;
+    if(inM){var t=day(x.d),p=prod(x.n),o=op(p,x.c,x.s);t.g+=x.a;S.g+=x.a;
+      if(x.st==='X'){t.cx+=x.a;t.cxn++;S.cx+=x.a;S.cxn++;p.cx+=x.a;p.cxn++;o.cx+=x.a;o.cxn++}
+      else{t.sq+=x.q;t.o[x.o]=1;S.sa+=x.a;S.sq+=x.q;p.sq+=x.q;p.sa+=x.a;o.sq+=x.q;o.sa+=x.a}}
+    if(x.rd&&x.rd.slice(0,7)===mon){var r=day(x.rd),pr=prod(x.n),or=op(pr,x.c,x.s);r.ra+=x.a;r.rq+=x.q;S.ra+=x.a;S.rq+=x.q;pr.rq+=x.q;pr.ra+=x.a;or.rq+=x.q;or.ra+=x.a}
+  });
+  return {S:S,D:D,P:P}
+}
+function zzStock(){var m={},t={};((ZZD&&ZZD.opt)||[]).forEach(function(o){var k=o.n+'|'+o.c+'|'+o.s;m[k]=(m[k]||0)+(o.tot||0);t[o.n]=(t[o.n]||0)+(o.tot||0)});return {o:m,p:t}}
+function renderZZ(){
+  var me=document.getElementById('months');if(me)me.style.display='none';
+  document.querySelectorAll('.tab').forEach(function(b,i){b.classList.toggle('on',TABS[i]==cur);b.style.opacity=''});
+  var K=document.getElementById('kpis'),V=document.getElementById('views');
+  if(!ZZD){K.innerHTML='<div class="v4-ref">지그재그 직진 자료(zzd.json) 불러오는 중…</div>';V.innerHTML='';return}
+  var ls=zzLines(),ms=zzMonths(ls);if(!ms.length){K.innerHTML='<div class="v4-ref">지그재그 직진 자료 없음</div>';V.innerHTML='';return}
+  if(!ZZM||ms.indexOf(ZZM)<0)ZZM=ms.indexOf(curMonth)>=0?curMonth:ms[ms.length-1];
+  var A=zzAgg(ls,ZZM),S=A.S,ST=zzStock(),net=S.g-S.cx-S.ra,md=function(s){return s?(+s.slice(5,7))+'/'+(+s.slice(8,10))+(s.length>10?' '+s.slice(11,16):''):''};
+  var mb='<div class="zzmon">'+ms.map(function(m){return '<button class="zb'+(m===ZZM?' on':'')+'" data-zzm="'+m+'">'+mLab(m)+'</button>'}).join('')+'</div>';
+  var note='<div class="zznote">지그재그 직진배송(지그재그 물류센터 출고)만 · zzd.json(파트너센터) 기준 · 금액 = 실결제(상품주문액 − 쿠폰) · 총매출액은 취소 전 · 반품은 12/29분까지 주문일, 12/30분부터 반품완료 확인일 · 지그재그 탭 합계에 이미 들어 있어 전채널 통합에 따로 안 더함 · 주문 '+md(ZZD.ordTo)+'까지 · 재고 '+md(ZZD.asof)+' 기준'+(ZZD.from?' · 자료 '+md(ZZD.from)+'부터':'')+'</div>';
+  function box(l,v,s,cl){return '<div class="zk'+(cl?' '+cl:'')+'"><div class="zkl">'+l+'</div><div class="zkv">'+v+'</div>'+(s?'<div class="zks">'+s+'</div>':'')+'</div>'}
+  K.innerHTML=mb+'<div class="zkg">'+box('총매출액',won(S.g),'취소 전')+box('취소액',S.cx?'−'+won(S.cx):'₩0',S.cxn+'건','neg')+box('반품액',S.ra?'−'+won(S.ra):'₩0',S.rq+'장','neg')+box('순매출',won(net),'총매출 − 취소 − 반품','main')+box('판매 장수',S.sq.toLocaleString()+'장','취소 뺀 판매')+box('반품 장수',S.rq.toLocaleString()+'장',S.sq?'판매 대비 '+(S.rq/S.sq*100).toFixed(1)+'%':'')+'</div>'+note;
+  var ds=Object.keys(A.D).sort().reverse(),c0=function(n){return n?n.toLocaleString():'-'},w0=function(n){return n?won(n):'-'},wn=function(n){return n?'−'+won(n):'-'};
+  var h='<div class="card"><h3>날짜별</h3><div class="cs">'+mLab(ZZM)+' · 판매·취소는 주문일, 반품은 위 기준 날짜</div><div class="zzw"><table class="zt"><thead><tr><th>날짜</th><th>총매출액</th><th>취소</th><th>반품</th><th>순매출</th><th>판매 장수</th><th>주문</th></tr></thead><tbody>';
+  var tq=0,to=0;
+  ds.forEach(function(d){var t=A.D[d],o=Object.keys(t.o).length;tq+=t.sq;to+=o;h+='<tr><td>'+md(d)+'</td><td>'+w0(t.g)+'</td><td class="neg">'+wn(t.cx)+(t.cxn?' <span class="zsm">'+t.cxn+'건</span>':'')+'</td><td class="neg">'+wn(t.ra)+(t.rq?' <span class="zsm">'+t.rq+'장</span>':'')+'</td><td><b>'+won(t.g-t.cx-t.ra)+'</b></td><td>'+c0(t.sq)+'</td><td>'+c0(o)+'</td></tr>'});
+  h+='</tbody><tfoot><tr><td>합계</td><td>'+won(S.g)+'</td><td class="neg">'+wn(S.cx)+(S.cxn?' <span class="zsm">'+S.cxn+'건</span>':'')+'</td><td class="neg">'+wn(S.ra)+(S.rq?' <span class="zsm">'+S.rq+'장</span>':'')+'</td><td><b>'+won(net)+'</b></td><td>'+c0(tq)+'</td><td>'+c0(to)+'</td></tr></tfoot></table></div></div>';
+  var ps=Object.keys(A.P).map(function(n){return A.P[n]}).sort(function(a,b){return b.sa-a.sa||b.sq-a.sq||b.ra-a.ra});
+  h+='<div class="card"><h3>상품별</h3><div class="cs">'+mLab(ZZM)+' · 상품을 누르면 컬러·사이즈별 · 직진 재고 = 지금 직진 창고 남은 수량('+md(ZZD.asof)+')</div><div class="zzw"><table class="zt zp"><thead><tr><th>상품</th><th>판매</th><th>판매 금액</th><th>취소</th><th>반품</th><th>반품 금액</th><th>직진 재고</th></tr></thead><tbody>';
+  ps.forEach(function(p,i){var open=!!ZZOPEN[ZZM+'|'+p.n],st=ST.p[p.n];
+    h+='<tr class="zpr'+(open?' open':'')+'" data-zzp="'+zzEsc(p.n)+'"><td><span class="zar">'+(open?'▾':'▸')+'</span>'+zzEsc(p.n)+'</td><td>'+c0(p.sq)+'</td><td>'+w0(p.sa)+'</td><td class="neg">'+(p.cxn?p.cxn+'건 '+wn(p.cx):'-')+'</td><td class="neg">'+c0(p.rq)+'</td><td class="neg">'+wn(p.ra)+'</td><td>'+(st==null?'-':st.toLocaleString())+'</td></tr>';
+    if(open){Object.keys(p.op).map(function(k){return p.op[k]}).sort(function(a,b){return b.sq-a.sq||b.rq-a.rq||(a.c+a.s<b.c+b.s?-1:1)}).forEach(function(o){var so=ST.o[p.n+'|'+o.c+'|'+o.s];
+      h+='<tr class="zop"><td>'+zzEsc(o.c)+(o.s&&o.s!=='FREE'?' · '+zzEsc(o.s):'')+(o.s==='FREE'?' · FREE':'')+'</td><td>'+c0(o.sq)+'</td><td>'+w0(o.sa)+'</td><td class="neg">'+(o.cxn?o.cxn+'건 '+wn(o.cx):'-')+'</td><td class="neg">'+c0(o.rq)+'</td><td class="neg">'+wn(o.ra)+'</td><td>'+(so==null?'-':so.toLocaleString())+'</td></tr>'})}
+  });
+  h+='</tbody></table></div></div>';
+  V.innerHTML=h;
+}
+document.addEventListener('click',function(e){
+  var m=e.target.closest('[data-zzm]');if(m){ZZM=m.dataset.zzm;renderZZ();return}
+  var p=e.target.closest('[data-zzp]');if(p&&cur==='지그재그 직진'){var k=ZZM+'|'+p.dataset.zzp;ZZOPEN[k]=!ZZOPEN[k];renderZZ()}
+});
 let curDay=D.days[D.days.length-1];
-const TABS=['전체통합','W컨셉','29CM','롯데온','자사몰','지그재그','무신사','퀸잇','SSF','네이버'];
+const TABS=['전체통합','W컨셉','29CM','롯데온','자사몰','지그재그','지그재그 직진','무신사','퀸잇','SSF','네이버'];
 const tabsEl=document.getElementById('tabs');
-TABS.forEach(t=>{const b=document.createElement('div');b.className='tab'+(t==cur?' on':'');b.innerHTML=(PCH[t]?'<i class="v4dot" style="background:'+PCH[t]+'"></i>':'')+(t=='전체통합'?'전채널 통합':t);b.onclick=()=>{cur=t;render();};tabsEl.appendChild(b);});
+TABS.forEach(t=>{const b=document.createElement('div');b.className='tab'+(t==cur?' on':'');var pc=PCH[t]||(t==='지그재그 직진'?PCH['지그재그']:null);b.innerHTML=(pc?'<i class="v4dot" style="background:'+pc+'"></i>':'')+(t=='전체통합'?'전채널 통합':t);b.onclick=()=>{cur=t;render();};tabsEl.appendChild(b);});
 function updateDR(){try{var el=document.getElementById("daterange");if(el&&D.days.length){el.textContent=D.days[0].replace(/-/g,".")+" – "+D.days[D.days.length-1].slice(5).replace("-",".");}}catch(e){}}
 // 12/30 국주·도윤: 월 버튼은 DM에 있는 달로 자동(직접 적지 않음). 해가 둘 이상이면 "26년 1월"처럼
 function mLab(k){var ys={};Object.keys(DM).forEach(function(x){ys[x.slice(0,4)]=1});return (Object.keys(ys).length>1?k.slice(2,4)+"년 ":"")+(+k.slice(5,7))+"월"}
@@ -416,8 +475,10 @@ function v4Kpis(src,isC,nd){
  return h}
 
 function render(){
+  if(cur==='지그재그 직진'){renderZZ();return;}
+  var _me=document.getElementById('months');if(_me)_me.style.display='';
   var miss=null;if(cur!=='전체통합'&&!D.byPlat[cur]){miss=cur;cur='전체통합';}
-  document.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('on',TABS[i]==cur);b.style.opacity=(TABS[i]=='전체통합'||D.byPlat[TABS[i]])?'':'0.35';});
+  document.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('on',TABS[i]==cur);b.style.opacity=(TABS[i]=='전체통합'||TABS[i]=='지그재그 직진'||D.byPlat[TABS[i]])?'':'0.35';});
   const isC=cur=='전체통합';
   const src=isC?D.combined:zsub(D);
   // KPIs
