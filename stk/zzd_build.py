@@ -2,11 +2,13 @@
 # 쓰는 법
 #   python3 stk/zzd_build.py zzd.json --scan zz_scan.txt [--stock stock.json]   # 파트너센터 스캔(po/zzd_scan.js 결과): 재고·입고 통째로 바꾸고 주문은 합침
 #   python3 stk/zzd_build.py zzd.json --xlsx zzd.xlsx  [--stock stock.json]     # 매일 받는 직진배송 주문내역 엑셀: 주문만 합침 (같은 상품주문번호면 새 값으로)
+#   [--retday YYYY-MM-DD]  이번에 새로 반품완료(R)가 된 줄의 확인일 → RD 에 적음 (12/31 도윤·국주: 12/30분부터 직진 반품은 반품완료 확인일 기준)
 # 판매 규칙 = 판매 대시보드와 같음: 취소·환불·미입금취소 빼고, 반품은 안 뺌(반품 미차감), 교환후 줄은 원래 주문과 겹쳐서 뺌, [체험단] 뺌.
 # 금액 = 상품주문액 − 쿠폰 할인 (마일리지 안 뺌). 1+1·2PACK 은 수량 ×2. 상품명은 판매 대시보드와 같은 정리 규칙.
 # 구매자 이름·주문번호는 저장 안 함 (주문 수는 주문번호 해시로만 셈).
 # 12/30(24) 도윤: 새 줄 키는 상품주문번호 대신 확인용 코드(상품주문번호 sha256 앞 8자리). 예전 줄(상품주문번호 키)은 그대로 두고, 같은 줄이 다시 들어오면 그 키에 덮어씀.
 # 주문 ~ 시각(ordTo) = 판매로 남은 줄 중 가장 늦은 주문 (취소 줄은 안 셈).
+# 12/31(31) 도윤: RET 는 '반품완료'만(반품수거중·수거완료는 아직 반품 아님). RD = {줄 키: 반품완료 확인일} — 다시 써도 지우지 않음. RD 없으면 반품일 = 주문일(12/29분까지 기준).
 import sys, re, json, hashlib, collections, datetime
 
 NAME_MAP = {'버튼 져지 롱 스커트': '버튼 저지 롱 스커트', '허니 카멜 러버시블 무스탕&플러피 퍼 백 세트': '허니 카멜 리버시블 무스탕&플러피 퍼 백 세트', '스노우 블룸 집업': '스노우블룸 집업',
@@ -15,15 +17,15 @@ NAME_MAP = {'버튼 져지 롱 스커트': '버튼 저지 롱 스커트', '허�
 # 판매 이름 → 현재고(이지어드민) 이름이 다른 것
 STOCK_ALIAS = {'프렌치 러플 블라우': '프렌치 러플 블라우스', '슬림 코듀로이 커브드 팬츠': '슬림코드 커브드 팬츠', '마이 애티튜드 브이 가디건': '마이 애티튜드 브이넥 가디건', '빅 카라 부클 퍼 자켓': '빅 카라 부클 퍼 자켓_2COLOR'}
 CANCEL = {'취소완료', '환불완료', '구매확정 후 취소완료'}
-RET = {'반품완료', '반품수거완료', '반품수거중'}
+RET = {'반품완료'}
 KO = {'멜란지 그레이': 'MELANGE GREY', '블랙': 'BLACK', '아이보리': 'IVORY', '그레이': 'GREY', '베이지': 'BEIGE'}
 
 
 def args():
     a = sys.argv[1:]
-    o = {'out': a[0], 'scan': None, 'xlsx': None, 'stock': 'stock.json'}
+    o = {'out': a[0], 'scan': None, 'xlsx': None, 'stock': 'stock.json', 'retday': None}
     for i, x in enumerate(a):
-        if x in ('--scan', '--xlsx', '--stock'): o[x[2:]] = a[i + 1]
+        if x in ('--scan', '--xlsx', '--stock', '--retday'): o[x[2:]] = a[i + 1]
     return o
 
 
@@ -107,6 +109,13 @@ old = {}
 try: old = json.load(open(O['out'], encoding='utf8'))
 except Exception: pass
 LINES = dict(old.get('L', {}))
+RD = dict(old.get('RD', {}))
+def put(k, v):
+    kk = k if k in LINES else ck(k)
+    was = LINES.get(kk, [None] * 9)[8]
+    LINES[kk] = v
+    if v[8] == 'R' and was != 'R' and O['retday'] and kk not in RD: RD[kk] = O['retday']
+    if v[8] != 'R': RD.pop(kk, None)
 INS = dict(old.get('IN', {}))
 SKU = old.get('sku', [])
 asof = old.get('asof', '')
@@ -121,7 +130,7 @@ if O['scan']:
         for r in sec['ZORD']['rows'][1:]:
             g = lambda h: r[ix[h]] if ix.get(h) is not None and ix[h] < len(r) else ''
             k, v = line(g('상품주문번호'), g('주문번호'), g('주문일시'), g('주문상태'), g('교환구분'), g('클레임상태'), g('상품명'), g('옵션정보'), g('수량'), g('상품주문액'), g('쿠폰할인'))
-            LINES[k if k in LINES else ck(k)] = v
+            put(k, v)
     # 입고 (정상수량, 입고 완료만) — 전표+옵션별로 쌓아 둠 (스캔은 최근 기간만 읽어도 됨)
     if 'ZIN' in sec:
         H = sec['ZIN']['rows'][0]; ix = {h: i for i, h in enumerate(H)}
@@ -160,7 +169,7 @@ if O['xlsx']:
         g = lambda h: r[ix[h]] if ix.get(h) is not None and ix[h] < len(r) and r[ix[h]] is not None else ''
         if not g('상품주문번호'): continue
         k, v = line(g('상품주문번호'), g('주문번호'), g('주문일시'), g('주문상태'), g('교환구분'), g('클레임상태'), g('상품명'), g('옵션정보'), g('수량'), g('상품주문액'), g('쿠폰 할인 금액'))
-        LINES[k if k in LINES else ck(k)] = v
+        put(k, v)
 
 # 날짜별 (판매 대시보드 모양: amt·qty·orders·top·cn)
 DAYS = {}
@@ -204,7 +213,7 @@ for k, so in SOLD.items():                       # 팔렸는데 재고 목록에
 OPTL = sorted((g for g in OPT.values() if g['inQ'] or g['tot'] or g['sold']), key=lambda g: (g['sn'], g['c'], g['s']))
 
 out = {'v': 1, 'asof': asof, 'ordTo': ordTo, 'from': min(DAYS) if DAYS else '', 'note': '지그재그 직진배송(지그재그 물류센터) — 재고는 파트너센터 직진배송>재고, 판매는 직진배송 주문 (취소 차감 · 반품 미차감)',
-       'days': DAYS, 'opt': OPTL, 'sku': SKU, 'IN': INS, 'L': LINES}
+       'days': DAYS, 'opt': OPTL, 'sku': SKU, 'IN': INS, 'L': LINES, 'RD': RD}
 json.dump(out, open(O['out'], 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 tot = sum(v['amt'] for v in DAYS.values())
 print(f"zzd.json · 재고 {asof} · 주문 ~{ordTo} · 주문줄 {len(LINES)} · 날짜 {len(DAYS)} · 판매 ₩{tot:,} · SKU {len(SKU)} → 옵션 {len(OPTL)} (재고 있는 {sum(1 for x in OPTL if x['tot']>0)}개, 남은 {sum(x['tot'] for x in OPTL)}장, 입고 {sum(x['inQ'] for x in OPTL)}장, 판매 {sum(x['sold'] for x in OPTL)}장)")
