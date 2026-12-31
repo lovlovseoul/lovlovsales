@@ -159,8 +159,7 @@ const finWait = () => ((ST && ST.notices) || []).filter(p => p.bd === 'fin' && !
 // [시작, 끝, 누구(fin|admin|md|all), 글, 이동]
 const DUE = [
   ['2027-01-02', '2027-01-16', 'fin', '2027 연차관리대장 새로 올리기', 'leave'],
-  ['2027-01-02', '2027-01-16', 'fin', '남은 2026 연차 이월 정리 · 직원 안내', 'leave'],
-  ['2027-01-02', '2027-01-09', 'admin', '연차 이월 기준 정해지면 소멸·미사용 알림 다시 켜기', 'leave'],
+  ['2027-01-02', '2027-01-16', 'fin', '2026 남은 연차 이월 확인 (휴가 화면에 자동 반영) · 직원 안내', 'leave'],
   ['2027-01-02', '2027-01-16', 'md', '롯데온 빠진 상품번호 정리 (상품 등록 현황)', 'products']
 ];
 function whoOk(w) { if (w === 'all') return true; const e = mail(); if (w === 'fin') return !!(F.isFinMe && F.isFinMe()) || !!(F.isAdminMe && F.isAdminMe()); if (w === 'admin') return !!(F.isAdminMe && F.isAdminMe()); if (w === 'md') return (F.teamOf ? F.teamOf(e) === 'md' : false) || !!(F.isAdminMe && F.isAdminMe()); return false; }
